@@ -1,0 +1,62 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  ctx/.style={draw, rounded corners=2pt, fill=softgrey, font=\footnotesize, align=center, minimum width=1.7cm, minimum height=7mm},
+  vec/.style={draw, minimum width=3mm, minimum height=11mm, inner sep=0pt}]
+  % ---- model side ----
+  \node[font=\small\bfseries, text=encC, anchor=west] at (-0.6,3.65) {world model};
+  \node[ctx] (bctx) at (0.3,2.85) {base\\context};
+  \node[ctx] (sctx) at (0.3,1.65) {source\\context};
+  \node[latent] (zb) at (2.3,2.85) {$z^{\mathrm b}$};
+  \node[latent,fill=imgC!25] (zs) at (2.3,1.65) {$z^{\mathrm{src}}$};
+  \draw[arr,encC] (bctx) -- node[above,lbl]{$E_\phi$} (zb);
+  \draw[arr,encC] (sctx) -- node[above,lbl]{$E_\phi$} (zs);
+  % swap block: rotated coordinates
+  \begin{scope}[shift={(4.2,2.25)}]
+    \fill[encC!20] (0,-0.55) rectangle (0.3,0.55);
+    \fill[imgC!35] (0.3,-0.55) rectangle (0.6,0.55);
+    \fill[encC!20] (0.6,-0.55) rectangle (0.9,0.55);
+    \draw (0,-0.55) rectangle (0.9,0.55);
+    \draw (0.3,-0.55) -- (0.3,0.55) (0.6,-0.55) -- (0.6,0.55);
+    
+    \coordinate (swapL) at (0,0); \coordinate (swapR) at (0.9,0);
+  \end{scope}
+  \draw[arr,encC] (zb) -- (4.15,2.45);
+  \draw[arr,imgC] (zs) -- (4.15,2.05);
+  \node[font=\footnotesize, align=center, text=black!80] at (4.65,3.55) {rotate by $\Ual$; copy the\\swapped block (red) from the source};
+  \node[imagined,fill=imgC!20,solid] (z0) at (6.25,2.25) {$\zhat_{0}$};
+  \draw[arr] (5.15,2.25) -- node[above,lbl]{$\Ual^{\top}$} (z0);
+  \node[imagined] (z1) at (8.05,2.25) {$\zhat_{1}$};
+  \node[imagined] (z2) at (9.85,2.25) {$\zhat_{2}$};
+  \node[font=\small] (zd) at (11.25,2.25) {$\cdots$};
+  \node[imagined] (zH) at (12.55,2.25) {$\zhat_{K}$};
+  \draw[darr,imgC] (z0) -- node[above,lbl]{$\Tr$} node[below,lbl,text=black]{$a_{t_0}$} (z1);
+  \draw[darr,imgC] (z1) -- node[above,lbl]{$\Tr$} node[below,lbl,text=black]{$a_{t_0+1}$} (z2);
+  \draw[darr,imgC] (z2) -- (zd);
+  \draw[darr,imgC] (zd) -- (zH);
+  % ---- simulator side ----
+  \node[font=\small\bfseries, text=trueC, anchor=west] at (-0.6,-0.45) {simulator};
+  \node[truestate] (sb) at (2.3,-1.25) {$s^{\mathrm b}_{t_0}$};
+  \node[truestate,fill=imgC!20] (ss) at (2.3,-2.35) {$s^{\mathrm{src}}_{t_0}$};
+  \node[draw, rounded corners=2pt, font=\footnotesize, align=center, fill=white] (set) at (4.2,-1.25) {copy the variable\\from the source state};
+  \draw[arr,trueC] (sb) -- (set);
+  \draw[arr,imgC] (ss) -| (set);
+  \node[truestate] (s0) at (6.25,-1.25) {$s_{0}$};
+  \node[truestate] (s1) at (8.05,-1.25) {$s_{1}$};
+  \node[truestate] (s2) at (9.85,-1.25) {$s_{2}$};
+  \node[font=\small] (sd) at (11.25,-1.25) {$\cdots$};
+  \node[truestate] (sH) at (12.55,-1.25) {$s_{K}$};
+  \draw[arr,trueC] (set) -- (s0);
+  \draw[arr,trueC] (s0) -- node[above,lbl]{$\Fdyn$} node[below,lbl,text=black]{$a_{t_0}$} (s1);
+  \draw[arr,trueC] (s1) -- node[above,lbl]{$\Fdyn$} node[below,lbl,text=black]{$a_{t_0+1}$} (s2);
+  \draw[arr,trueC] (s2) -- (sd);
+  \draw[arr,trueC] (sd) -- (sH);
+  % ---- comparisons ----
+  \foreach \a/\b in {z0/s0,z1/s1,z2/s2,zH/sH} {
+    \draw[<->,thick,headC,dash dot] (\a.south) -- (\b.north);
+  }
+  \node[font=\footnotesize, text=headC, anchor=west, align=left] at (12.95,0.5) {$d(\readout(\zhat_k),\vgt(s_k))\le\tau$\\$\Rightarrow\rIIA(k)$};
+  % null branch
+  \node[latent, draw=greyC, fill=softgrey, font=\scriptsize] (n0) at (4.65,0.35) {$z^{\mathrm b}$};
+  \node[font=\footnotesize, text=greyC, align=center] at (4.65,-0.3) {null branch:\\base, no swap};
+  \draw[->, thick, greyC] (zb.south east) .. controls (3.3,1.6) and (3.8,0.6) .. (n0);
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},thick,greyC] (6.0,-2.0) -- node[below=4pt,font=\scriptsize,text=greyC]{horizon $k=0,1,\dots,K$, same actions in both} (12.8,-2.0);
+\end{tikzpicture}

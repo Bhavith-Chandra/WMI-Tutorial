@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\input{preamble}
+% Set to true when the new-methods chapters in sections_new/ are final.
+\newif\ifincludenewpart
+\includenewparttrue
+
+\title{\textbf{World Model Interpretability: A Practical Guide}\\[8pt]\large\mdseries Auditing what a learned simulator believes about the world, and whether its agent should trust it}
+\author{%
+  \placeholder{Author names and affiliations}\\[2pt]
+  \small \placeholder{Contact address}
+}
+\date{Draft of 27 November 2026 (revision 5)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A world model is a network that has learned to imagine: it holds a belief about the state of the world, about how the world evolves and about what the agent's actions do, and an agent plans or learns inside that belief. Such models now generate interactive video, train robot policies before they touch hardware, and score candidate controllers. They can look excellent, by reward or by the realism of their rollouts, while believing in a world that differs from ours in ways that matter. This guide teaches how to find out. It is written for researchers and engineers who build or deploy world models in reinforcement learning, robotics and video generation, and for interpretability researchers who know probing and activation patching from language models. We assume graduate-level machine learning and linear algebra, and nothing about causal inference or control. You will learn to audit five things a world model believes (the \emph{state} of the world now, the \emph{laws} by which it evolves, the \emph{levers} its actions pull, which of these beliefs are at \emph{stake} in its decisions, and whether it can be \emph{trusted} to notice when it is wrong), and to accept a claim only when three kinds of evidence with different failure modes agree: what can be read from the model's state, what changes when you intervene on it, and what its imagined world does. Alongside the tools borrowed from language-model interpretability, we adapt tools from system identification, software testing, filtering and control to the imagined world. Our main contribution is a set of methods that exploit what language-model interpretability lacks: references supplied by the world itself. Each compares the model with the ideal Bayes observer of the same observations, with the true system identified in coordinate-free input--output terms, with the world's counterfactuals, or with the planner's measurable regret. A method is admitted only if it has a proved result, passes an exact check on a linear-Gaussian model, detects a planted positive control and rejects a negative one; eleven pass, and the candidates that failed are reported with the numbers that sank them. On one small recurrent world model of a two-dimensional toy world, with three training seeds, these methods settle a question the borrowed tools leave open: an ideal observer reads friction from the model's own observations at $R^2=0.99$, yet the model's state retains only 15\% of the variance of that estimate, and the model's counterfactual answers, decisions and regret show the cost. The borrowed tools are also applied to a small transformer world model. All results are on toy models and their limits are stated. The guide ends with a step-by-step audit protocol for your own model, including the common case in which there is no simulator at all, and with a mapping of its evidence onto safety-assurance practice.
+\end{abstract}
+
+\noindent\textbf{Keywords:} world models; interpretability; model-based reinforcement learning; causal intervention; system identification; auditing.
+
+\setcounter{tocdepth}{1}
+\begin{multicols}{2}\footnotesize\tableofcontents\end{multicols}
+
+\input{sections/s0_howto}
+
+\part{Foundations}\label{part:foundations}
+\input{sections/s1_why}
+\input{sections/s2_picture}
+\input{sections/s3_understand}
+
+\part{The toolkit}\label{part:toolkit}
+\input{sections/s4_state}
+\input{sections/s5_law}
+\input{sections/s6_lever}
+\input{sections/s7_intervene}
+\input{sections/s8_stake}
+\input{sections/s9_trust}
+
+\FloatBarrier
+\part{New Methods for World-Model Interpretability}\label{part:newmethods}
+\input{sections/p_newmethods}
+
+\FloatBarrier
+\part{Practice}\label{part:practice}
+\input{sections/s10_cases}
+\input{sections/s11_nosim}
+\input{sections/s12_playbook}
+\input{sections/s13_pitfalls}
+
+\FloatBarrier
+\part{Outlook}\label{part:outlook}
+\input{sections/s14_open}
+\input{sections/s15_takeaways}
+
+\FloatBarrier
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+\placeholder{Acknowledgments and funding statement.}
+
+\paragraph{Code and data availability.} Code, models, data and one-command reproduction: \url{https://github.com/Bhavith-Chandra/WMI-Tutorial}. The repository contains the PushBall environment, the trained world models of both case studies with their untrained twins, the analysis scripts, the results files from which every number in this guide is read, and the tested reference package \texttt{wmi\_audit}, whose excerpts appear in \cref{app:code}.
+
+\paragraph{Competing interests.} The first author is a co-author of WorldModelLens \citep{challagundla2026onelens,worldmodellens2026software}, one of the libraries discussed in \cref{subsec:libraries}. None of the numbers in this guide was produced with it; they were produced with the analysis code in the code repository. The authors declare no other competing interests.
+
+\renewcommand{\bibfont}{\scriptsize}\setlength{\bibsep}{1pt plus 0.5pt}
+\bibliographystyle{plainnat}
+\begin{multicols}{2}\raggedcolumns
+\bibliography{references}
+\end{multicols}
+
+\appendix
+\input{sections/a_proofs}
+\input{sections/b_experiments}
+\input{sections/c_notation}
+\input{sections/d_code}
+
+\end{document}

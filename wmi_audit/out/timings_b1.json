@@ -1,0 +1,224 @@
+{
+ "B1_representation": [
+  {
+   "seconds": 22.0259747505188,
+   "cpu_seconds": 8.682811899,
+   "threads": 2,
+   "loadavg_1min": 7.52490234375,
+   "episodes": 2100
+  },
+  {
+   "seconds": 21.483346223831177,
+   "cpu_seconds": 8.675866673999998,
+   "threads": 2,
+   "loadavg_1min": 8.07080078125,
+   "episodes": 2100
+  },
+  {
+   "seconds": 28.188368797302246,
+   "cpu_seconds": 11.471150538000003,
+   "threads": 2,
+   "loadavg_1min": 7.6318359375,
+   "episodes": 2100
+  },
+  {
+   "seconds": 25.123697757720947,
+   "cpu_seconds": 12.475191652999996,
+   "threads": 2,
+   "loadavg_1min": 7.1474609375,
+   "episodes": 2100
+  },
+  {
+   "seconds": 26.694806337356567,
+   "cpu_seconds": 12.96586515300001,
+   "threads": 2,
+   "loadavg_1min": 7.1240234375,
+   "episodes": 2100
+  },
+  {
+   "seconds": 16.873989582061768,
+   "cpu_seconds": 8.210443462,
+   "threads": 2,
+   "loadavg_1min": 6.09423828125,
+   "episodes": 2100
+  },
+  {
+   "seconds": 29.161309242248535,
+   "cpu_seconds": 14.571184218999974,
+   "threads": 2,
+   "loadavg_1min": 6.98828125,
+   "episodes": 2100
+  },
+  {
+   "seconds": 16.17181134223938,
+   "cpu_seconds": 8.188834884000016,
+   "threads": 2,
+   "loadavg_1min": 7.15380859375,
+   "episodes": 2100
+  },
+  {
+   "seconds": 21.541881799697876,
+   "cpu_seconds": 8.696771501,
+   "threads": 2,
+   "loadavg_1min": 7.0283203125,
+   "episodes": 2100
+  }
+ ],
+ "B1_behaviour": [
+  {
+   "seconds": 12.49451231956482,
+   "cpu_seconds": 5.080076709,
+   "threads": 2,
+   "loadavg_1min": 7.5439453125,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 6.6109068393707275,
+   "cpu_seconds": 3.2922627560000066,
+   "threads": 2,
+   "loadavg_1min": 7.75830078125,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 10.605584621429443,
+   "cpu_seconds": 5.247471246999993,
+   "threads": 2,
+   "loadavg_1min": 7.61474609375,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 8.582034826278687,
+   "cpu_seconds": 4.249285851999986,
+   "threads": 2,
+   "loadavg_1min": 7.2158203125,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 4.679263114929199,
+   "cpu_seconds": 2.358321450999995,
+   "threads": 2,
+   "loadavg_1min": 6.95361328125,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 0.6462395191192627,
+   "cpu_seconds": 0.3058267480000154,
+   "threads": 2,
+   "loadavg_1min": 6.09423828125,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 8.986317873001099,
+   "cpu_seconds": 4.419139175999987,
+   "threads": 2,
+   "loadavg_1min": 7.0703125,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 0.5684990882873535,
+   "cpu_seconds": 0.25962967299994943,
+   "threads": 2,
+   "loadavg_1min": 7.15380859375,
+   "episodes": 600,
+   "transitions": 24000
+  },
+  {
+   "seconds": 1.8157222270965576,
+   "cpu_seconds": 0.6957372219999911,
+   "threads": 2,
+   "loadavg_1min": 7.0283203125,
+   "episodes": 600,
+   "transitions": 24000
+  }
+ ],
+ "B1_intervention": [
+  {
+   "seconds": 38.72292351722717,
+   "cpu_seconds": 15.371746442000003,
+   "threads": 2,
+   "loadavg_1min": 7.97900390625,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 31.180874347686768,
+   "cpu_seconds": 13.198113018,
+   "threads": 2,
+   "loadavg_1min": 7.82080078125,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 31.466951608657837,
+   "cpu_seconds": 15.52321000100001,
+   "threads": 2,
+   "loadavg_1min": 7.42919921875,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 31.968340396881104,
+   "cpu_seconds": 15.837067734999977,
+   "threads": 2,
+   "loadavg_1min": 7.2314453125,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 14.43564224243164,
+   "cpu_seconds": 9.135711350999998,
+   "threads": 2,
+   "loadavg_1min": 6.45263671875,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 27.83634328842163,
+   "cpu_seconds": 13.699957299000005,
+   "threads": 2,
+   "loadavg_1min": 6.2998046875,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 29.55612277984619,
+   "cpu_seconds": 15.705480543000021,
+   "threads": 2,
+   "loadavg_1min": 7.0751953125,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 33.505051612854004,
+   "cpu_seconds": 16.13655220999999,
+   "threads": 2,
+   "loadavg_1min": 7.4921875,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  },
+  {
+   "seconds": 36.60798668861389,
+   "cpu_seconds": 14.404352203999963,
+   "threads": 2,
+   "loadavg_1min": 6.63525390625,
+   "episodes": 200,
+   "candidates": 256,
+   "horizon": 10
+  }
+ ]
+}

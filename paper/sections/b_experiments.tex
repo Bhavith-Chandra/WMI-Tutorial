@@ -1,0 +1,204 @@
+% ================================================================
+\section{Experimental settings and statistics}\label{app:experiments}
+% ================================================================
+\begingroup\sloppy
+
+Every PushBall number in this guide is read from the results files of the experiment code. Unless stated otherwise it is a mean over three training seeds, with a 95\% interval that is either a $t$-interval across seeds or a within-seed bootstrap over episodes (500 resamples, bounds averaged over seeds). Nothing was tuned to obtain an interpretability result; all training choices were made on prediction error alone.
+
+\paragraph{Models and data.} Environment, models and planner are described in \cref{subsec:pushball,subsec:caseB}. Data: 4{,}000 training, 200 validation, 600 test and 600 held-out episodes of 64 steps; observation noise 0.005; actions from a first-order autoregressive process (coefficient 0.9, unit stationary scale); a wall contact on about 11.5\% of training and 11.6\% of test steps; 7\% of steps occluded. Recurrent model: Adam, learning rate $5\times10^{-3}$, cosine schedule, 3{,}000 iterations, batch 64; environment step, noise level and input scaling were chosen so that the model clearly beats persistence. Transformer: AdamW, learning rate $10^{-3}$, 5{,}000 iterations (chosen on validation loss). Its ``one-step error'' is the root mean square of the Euclidean distance to the noise-free next position; the ablation and patching baselines use the mean distance.
+
+\paragraph{Oracles.} A Kalman filter with known friction and actions, with wall reflections applied to the mean and covariance; and the same filter on a 31-point friction grid with a uniform prior, estimating friction as a posterior mean. On test steps with $t\ge8$: $q_x$ 0.981, $q_y$ 0.970, friction 0.971 $[0.959,0.979]$. The filter is not optimal at walls, so these are lower bounds on the best achievable $R^2$; on occluded steps it is not a valid ceiling for $p_x$ (it ignores that the flag places the ball in the band).
+
+\paragraph{Probes and edits.} Affine ridge regressions in raw latent coordinates, penalty chosen per target on a 20\% split of time steps (the reference implementation in \cref{app:code} splits by episode instead), fitted on 1{,}500 training episodes for $t\in[8,63]$. Friction $R^2$ values in the text come from different probes, always named: the visible-regime encoded-state probe (0.165; 0.156 fitted on all steps), and the joint prior/posterior probe of the surprise decomposition (0.15 on encoded and 0.13 on imagined states). Hashed-input controls: fixed random cosine features (64 or 512) of the eight-step window. Edits at $t_0=24$; joint edits change one of the five probe readouts and hold the others; position edits are $+0.1$, or $-0.1$ when $p_x>0.9$. Support test: Mahalanobis and 10-nearest-neighbour distances against 20{,}000 real latents, 99th-percentile threshold; edited latents are flagged at 0.3--1.1\%, random edits at 0.4--2.7\%.
+
+\paragraph{Interchange.} Alignment trained on decoded positions for the first eight predicted steps ($H_{\mathrm{fit}}=8$); other settings as in \cref{subsec:interchange}. Intervals for twelve fits use a hierarchical bootstrap over seeds, restarts and episodes (1{,}000 resamples); with three seeds at the top level their coverage is approximate. Pre-declared summary: the informative-count-weighted mean margin over horizons with at least 10\% informative pairs.
+
+\paragraph{Planner and attacks.} Goals uniform on $[0.1,0.9]^2$, 200 test episodes per seed; 256 candidates of ten steps from the action process with scale 1 or 3; the selection-induced optimism subtracts the mean optimism over all candidates of the episode (an earlier estimator, one uniformly drawn candidate per episode, has the same expectation and a wider interval; both are listed in \cref{tab:intervals}). Attack: $L_\infty$ perturbation of visible observations in the sixteen steps before $t=32$, 30 projected-gradient steps, 400 episodes, maximizing the position probe's squared error minus $\omega$ times the model's residuals.
+
+\paragraph{Technique demonstrations (\cref{sec:state,sec:law,sec:lever,sec:nosim}).} Recurrent model only; start $t_0=24$ and horizon 16 unless stated.
+\emph{Belief diff}: imagination for 40 steps from $t_0=16$, positions decoded and differenced into velocities; friction fitted per episode as a scalar $c$ in $v_{k+1}-a_kh=c\,v_k$, pooled over both velocity components and over velocity pairs whose positions are at least 0.08 from every wall, $\hat\mu=(1-c)/h$; restitution at detected reversals. The no-push probe runs 40 imagined steps with zero force, longer than the 4--16-step masked spans seen in training.
+\emph{Metamorphic tests}: noise floor from resampling the observation noise; the translation test uses windows with no contact with the horizontal walls in the original rollout ($n=55$), with its own noise floor; composition feeds the model's decoded predictions back as noise-free observations, itself a slight shift.
+\emph{Surprise}: one probe fitted on prior and posterior states together ($R^2$ on prior states 0.998, 0.81, 0.81, 0.13 for position, $q_x$, $q_y$, friction); shares are ratios of mean absolute surprise over all five variables.
+\emph{Causal graph}: joint edits of 0.5 standard deviations in raw latent coordinates, with an isotropic random control of equal norm; 509 wall-free states per seed.
+\emph{Controllability}: horizon 8, 200 wall-free windows per seed; model side by automatic differentiation of refit imagined-state probes, world side by finite differences.
+\emph{Calibration of \cref{fig:caseA-imag}(b)}: the encoded-state velocity probe applied to encoded states with $t\ge8$ and to one-step imagined states from $t_0=24$, seed 2 (fitted lines: slope 0.86 and intercept 0.00 on encoded visible states; slope 0.84 and intercept $-0.175$ on imagined states). The per-seed values of \cref{tab:caseA-calib} use the 600 test episodes at $t_0=24$; recalibrations cross-fitted on training episodes agree to $\pm0.01$.
+
+\paragraph{Headline numbers with intervals.} \Cref{tab:intervals} lists the main numbers of \cref{sec:cases} with their intervals.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Headline numbers of the case studies, with 95\% intervals (B: episode bootstrap; S: across seeds; H: hierarchical over seeds, restarts and episodes).}
+\label{tab:intervals}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Quantity & Value & Interval \\
+\midrule
+visible margin $q_x$ / $q_y$ / $\mu$ & 0.069 / 0.052 / 0.102 & B $[0.062,0.076]$ / $[0.046,0.058]$ / $[0.085,0.119]$ \\
+occluded margin $p_x$ / $p_y$ / $q_x$ / $q_y$ & 0.270 / 0.145 / 0.009 / 0.442 & B $[0.23,0.32]$ / $[0.12,0.17]$ / $[0.006,0.013]$ / $[0.39,0.49]$ \\
+refit vs transferred $q_x$, $k=1$ & 0.82 vs 0.45 & gap B $[-0.46,-0.28]$; S $[-1.35,0.60]$ \\
+edit agreement $p_x$, $k=1$ & 0.94 & B $[0.93,0.95]$ \\
+friction edit at $k=6$: agreement / slope & 0.12 / 0.071 & B $[0.10,0.14]$ / $[0.061,0.082]$ \\
+interchange margin, velocity, first step & 0.38 & H $[0.33,0.44]$; S (seed means) $[0.24,0.53]$ \\
+interchange summary, velocity / friction & 0.086 / 0.0034 & H $[0.078,0.092]$ / $[0.0017,0.0047]$ \\
+action Jacobian diagonal ratio & 0.86 & S $[0.84,0.88]$ \\
+exploitability gap, training force / $3\times$ & 0.056 / 0.113 & S $[0.047,0.064]$ / $[0.094,0.132]$ \\
+selection-induced optimism, one random candidate, training force / $3\times$ & 0.046 / 0.102 & S $[0.037,0.056]$ / $[0.089,0.115]$ \\
+selection-induced optimism, candidate mean, training force / $3\times$ & 0.047 / 0.101 & S $[0.043,0.051]$ / $[0.078,0.125]$ \\
+exchangeable-error null gap / structured excess, training force & 0.080 / $-0.024$ & S $[0.075,0.085]$ / $[-0.034,-0.014]$ \\
+decision relevance: corr.\ with world, velocity / position & 0.11 / 0.22 & S $[-0.10,0.31]$ / $[-0.03,0.47]$ \\
+belief diff, no pushes: corr.\ / slope pooled & 0.23 / 0.39 & S $[0.16,0.30]$ / $[0.28,0.50]$ \\
+mirror violation, $k=16$ ($2\times$ floor 0.038) & 0.038 & S $[0.029,0.047]$ \\
+chosen-plan error percentile & 0.57 & S $[0.54,0.60]$ \\
+model error at chosen plans / all candidates & 0.052 / 0.046 & S $[0.050,0.054]$ / $[0.044,0.048]$ \\
+controllability of $\mu$ (weak leakage; twin 0.005) & 0.012 & S $[0.006,0.018]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection{Detailed results of Part~III}\label{app:p3-tables}
+
+The tables below hold the detailed numbers behind \cref{sec:obs,sec:novel-system}; the headline numbers and those of \cref{sec:novel-counterfactual} are in \cref{tab:cf-summary}. Numbers are read from the output files of the Part~III experiment scripts (one JSON file per chapter), which also hold every interval not shown here.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Spring-ball oracle, closed form (no sampling). $S$, $\iota$ and the gain ratio $K'/K^\star$ are for (position, velocity). $\mathsf X$ is the excess innovation ratio of the model's own one-step prediction, and of the best linear readout refitted to its state. $R^2_{8}$ and $R^2_\infty$ are the $R^2$ of the own residual (refitted residual for networks without their own prediction) from the last eight observations and from the whole past ($=1-1/\mathsf X$). The last row is the constructed predictor of \cref{prop:obs-ortho}(iii).}
+\label{tab:obs-lg}
+\begin{tabular}{lcccccc}
+\toprule
+model & $S$ & $\iota$ & gain ratio & $\mathsf X$ own / refit & $R^2_{8}$ & $R^2_\infty$\\
+\midrule
+exact Kalman & 1.000, 1.000 & 1.00, 1.00 & 1.000, 1.000 & 1.000 / 1.000 & 0.000 & 0.000\\
+gain $\times0.3$ & 0.986, 0.812 & 0.75, 0.65 & 0.219, 0.440 & 2.381 / 2.026 & 0.471 & 0.580\\
+gain $\times3$ & 0.999, 0.636 & 0.97, 0.44 & 1.272, 1.995 & 1.826 / 1.272 & 0.452 & 0.452\\
+friction $\hat\mu=2$ & 1.000, 1.000 & 1.00, 1.00 & 0.929, 0.884 & 1.043 / 1.001 & 0.042 & 0.042\\
+assumes $100\times$ obs.\ noise & 0.977, 0.622 & 0.68, 0.43 & 0.206, 0.112 & 4.455 / 2.851 & 0.707 & 0.776\\
+random RNN, $d=2$ & 0.996, 0.609 & 0.89, 0.42 & -- & -- / 1.608 & 0.378 & 0.378\\
+random RNN, $d=8$ & 1.000, 0.999 & 1.00, 1.00 & -- & -- / 1.001 & 0.000 & 0.000\\
+last 2 observations & 0.999, 0.499 & 0.98, 0.32 & -- & -- / 1.286 & 0.222 & 0.222\\
+\midrule
+Bayes $+\,\psi$, $c=1$ & -- & -- & -- & 2.000 / -- & 0.000 & 0.500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Belief sufficiency on PushBall. Main rows: 550 unflagged test episodes, $t\ge8$, three seeds; mean and 95\% hierarchical-bootstrap interval (seeds, then episodes). Probes are affine ridge, cross-fitted over two halves of the episodes. The $k$NN row gives in parentheses the same estimator applied to the ideal observer's own belief. Held-out rows: 564 unflagged episodes with $\mu\in[2.5,3.5]$, observer run with that prior. Last rows: all 600 test episodes, including the 50 the truth-free flag marks as observer failures.}
+\label{tab:obs-pb}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+ & $p_x$ & $p_y$ & $q_x$ & $q_y$ & $\mu$\\
+\midrule
+ideal observer $R^2_B$ & 1.000\,{\tiny[1.000,\,1.000]} & 1.000\,{\tiny[1.000,\,1.000]} & 0.991\,{\tiny[0.989,\,0.992]} & 0.992\,{\tiny[0.991,\,0.993]} & 0.989\,{\tiny[0.988,\,0.990]} \\
+$S$, trained & 1.000\,{\tiny[1.000,\,1.000]} & 0.999\,{\tiny[0.999,\,0.999]} & 0.880\,{\tiny[0.873,\,0.888]} & 0.866\,{\tiny[0.857,\,0.875]} & 0.150\,{\tiny[0.129,\,0.170]} \\
+$S$, friction head (planted) & 0.999\,{\tiny[0.999,\,0.999]} & 0.998\,{\tiny[0.997,\,0.998]} & 0.794\,{\tiny[0.789,\,0.800]} & 0.762\,{\tiny[0.749,\,0.775]} & 0.816\,{\tiny[0.807,\,0.827]} \\
+$S$, untrained twin & 0.998\,{\tiny[0.998,\,0.999]} & 0.966\,{\tiny[0.962,\,0.969]} & 0.622\,{\tiny[0.590,\,0.647]} & 0.462\,{\tiny[0.433,\,0.498]} & 0.045\,{\tiny[0.032,\,0.061]} \\
+$R^2(v\mid z)$ measured / identity, trained & 1.000 / 1.000 & 0.999 / 0.999 & 0.870 / 0.872 & 0.860 / 0.859 & 0.149 / 0.148 \\
+$\iota$, trained & -- & -- & 0.43\,{\tiny[0.42,\,0.45]} & 0.41\,{\tiny[0.38,\,0.43]} & 0.04\,{\tiny[0.03,\,0.04]} \\
+$\iota$, friction head & -- & -- & 0.33\,{\tiny[0.32,\,0.34]} & 0.29\,{\tiny[0.28,\,0.31]} & 0.36\,{\tiny[0.35,\,0.38]} \\
+$S_{k\mathrm{NN}}$, trained (estimator ceiling) & 0.995 (0.941) & 0.991 (0.939) & 0.827 (0.902) & 0.799 (0.900) & 0.117 (0.913) \\
+$S$ occluded, trained / twin & 0.729 / 0.158 & 0.991 / 0.626 & 0.960 / 0.885 & 0.718 / -0.178 & 0.037 / -0.004 \\
+\midrule
+\emph{held-out $\mu$:} $R^2_B$ & 1.000\,{\tiny[1.000,\,1.000]} & 1.000\,{\tiny[1.000,\,1.000]} & 0.990\,{\tiny[0.989,\,0.992]} & 0.993\,{\tiny[0.992,\,0.994]} & 0.962\,{\tiny[0.959,\,0.965]} \\
+\quad $S$, trained & 0.999\,{\tiny[0.999,\,1.000]} & 0.999\,{\tiny[0.998,\,0.999]} & 0.849\,{\tiny[0.843,\,0.855]} & 0.823\,{\tiny[0.812,\,0.830]} & -0.002\,{\tiny[-0.008,\,-0.001]} \\
+\quad $S$, friction head & 0.999\,{\tiny[0.999,\,0.999]} & 0.998\,{\tiny[0.998,\,0.999]} & 0.773\,{\tiny[0.764,\,0.782]} & 0.747\,{\tiny[0.731,\,0.756]} & 0.023\,{\tiny[-0.004,\,0.043]} \\
+\quad $S$, untrained twin & 0.999\,{\tiny[0.999,\,0.999]} & 0.971\,{\tiny[0.969,\,0.973]} & 0.740\,{\tiny[0.724,\,0.753]} & 0.633\,{\tiny[0.594,\,0.670]} & -0.000\,{\tiny[-0.006,\,-0.000]} \\
+\midrule
+\emph{flagged kept:} $R^2_B$ & 0.995\,{\tiny[0.993,\,0.997]} & 0.992\,{\tiny[0.988,\,0.995]} & 0.956\,{\tiny[0.943,\,0.968]} & 0.962\,{\tiny[0.950,\,0.972]} & 0.966\,{\tiny[0.956,\,0.974]} \\
+\quad $S$, trained & 0.995\,{\tiny[0.993,\,0.996]} & 0.991\,{\tiny[0.988,\,0.994]} & 0.850\,{\tiny[0.838,\,0.863]} & 0.840\,{\tiny[0.828,\,0.851]} & 0.134\,{\tiny[0.110,\,0.154]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Excess innovation ratio $\mathsf X$ on PushBall, own prediction / refitted readout, for ($p_x$, $p_y$); three-seed means (intervals in \texttt{novel\_observer.json}). ``Clear'': previous observation visible and the observer's prediction at least 0.08 from the occluder centre (fixed by the past). ``Visible'' and ``first visible after occlusion'' select on time-$t$ events and are descriptive. Planted predictor (Bayes $+\,\delta$, expected 2): 1.98, 1.99 (training range), 1.98, 1.99 (held-out).}
+\label{tab:obs-innov}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
+\toprule
+friction range & model & clear & visible & first visible after occlusion\\
+\midrule
+training range & trained & 4.08, 3.93 / 4.13, 3.99 & 4.25, 4.42 / 4.29, 4.50 & 10.96, 15.96 / 8.47, 19.43 \\
+training range & friction head & 8.02, 8.23 / 8.00, 8.23 & 8.12, 9.39 / 8.10, 9.42 & 14.59, 37.75 / 8.13, 43.42 \\
+training range & untrained twin & 4359, 3752 / 33.31, 37.25 & 4123, 3693 / 33.32, 106.82 & 194.8, 2163.8 / 16.56, 438.45 \\
+\midrule
+held-out $\mu$ & trained & 5.36, 5.76 / 3.03, 3.01 & 8.63, 7.91 / 4.00, 4.46 & 171.0, 80.5 / 6.86, 24.89 \\
+held-out $\mu$ & friction head & 5.97, 6.44 / 4.59, 4.74 & 7.43, 7.34 / 5.42, 5.55 & 80.1, 37.3 / 7.18, 27.24 \\
+held-out $\mu$ & untrained twin & 5234, 4341 / 8.62, 13.41 & 4974, 4269 / 8.97, 63.97 & 168.3, 2305.3 / 7.74, 348.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Simulator-free orthogonality on PushBall: held-out $R^2$ (5-fold, folds by episode) of the trained model's one-step residual (mean over $p_x,p_y$), and of the ideal observer's innovation under the identical protocol (must be $\le0$). Three seeds; hierarchical-bootstrap intervals. Rows on all 600 episodes include the 50 failed-observer episodes, which make the observer's own innovation predictable. The full grid (5 selections $\times$ 5 feature sets $\times$ 2 fold types $\times$ 2 episode sets) is in \texttt{novel\_observer\_conflict.csv}.}
+\label{tab:obs-conflict}
+\begin{tabular}{lllcc}
+\toprule
+features of the past & rows & episodes & model residual & observer innovation\\
+\midrule
+raw window of 8 steps & visible, $t\ge8$ & 550 & 0.002\,{\tiny[0.001,\,0.003]} & $-$0.002\,{\tiny[$-$0.002,\,$-$0.002]} \\
+residual lags, velocity, actions, walls & clear & 550 & 0.018\,{\tiny[0.015,\,0.021]} & $-$0.002\,{\tiny[$-$0.002,\,$-$0.001]} \\
+the two families together & clear & 550 & 0.019\,{\tiny[0.016,\,0.022]} & $-$0.002\,{\tiny[$-$0.003,\,$-$0.002]} \\
+residual lags, velocity, actions, walls & visible pair, no contact & 600 & 0.014\,{\tiny[0.011,\,0.017]} & 0.832\,{\tiny[0.764,\,0.852]} \\
+$o_t-o_{t-1}$ (contains $o_t$) & visible pair, no contact & 600 & 0.072\,{\tiny[0.063,\,0.080]} & 0.003\,{\tiny[0.000,\,0.005]} \\
+residual lags etc.\ $+\,(o_t-o_{t-1})$ & visible pair, no contact & 600 & 0.297\,{\tiny[0.282,\,0.310]} & 0.857\,{\tiny[0.797,\,0.873]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Spring-ball oracle checks for the three methods (exact quantities; all asserted in \texttt{tests/test\_novel\_system.py}).}
+\label{tab:sys-oracle}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & Check & Theory & Measured\\
+\midrule
+Realization & Ho--Kalman poles, $\mu=1$ & $0.945\pm0.0835i$ & error $4.5\times10^{-16}$\\
+ & wide model with 3 junk modes: Markov difference & 0 & $1.0\times10^{-16}$\\
+ & nonlinear conjugate model: Markov difference & 0 & $4.9\times10^{-17}$\\
+ & $\hat\mu$ from $\det\hat A$, models $\mu=0.5,1,2$ & $0.5,1,2$ & 0.5000, 1.0000, 2.0000\\
+ & two-physics model: free / forced $\hat\mu$ & $1$ / $2$ & 1.0000 / 2.0000\\
+Frequency & estimator vs window functional & 0 & $<10^{-16}$\\
+ & $\abs{H_{\mu=2}/H_{\mu=1}}$ at $\omega=0.1$ & $\approx0.5$ & 0.500\\
+ & FIR(4) rel.\ error at $\omega=3$, white / AR(1) & $d^4$ / larger & 0.57 / 5.00\\
+Conservation & undamped: conserved forms & 1 (shadow energy) & 1, residual $<10^{-16}$\\
+ & damped ($\mu=1$): conserved forms & 0 & 0 (smallest s.v.\ 0.069)\\
+ & gauge pull-back of the form & exact & $2.1\times10^{-15}$\\
+ & $|\lambda|^2$ for $\hat\mu=0.5$ & 0.95 & 0.9500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{PushBall results of the imagined-system audits: mean over three seeds of the per-seed medians, with 95\% two-level bootstrap intervals (seeds, then episodes). The world column is computed with the same code on the simulator. ``In range'': test split, $\mu\in[0.5,2]$; ``held out'': $\mu\in[2.5,3.5]$.}
+\label{tab:sys-realization}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Trained models & World\\
+\midrule
+first-step push gain $G_1/h^2$ & 0.82\,[0.79,\,0.86] & 1\\
+rel.\ Markov error, 12 steps (range / held out) & 0.19\,[0.18,\,0.21] / 0.67\,[0.64,\,0.70] & 0\\
+Hankel $\sigma_2/\sigma_1$, $\sigma_3/\sigma_1$, $\sigma_5/\sigma_1$ & 0.86\,[0.85,\,0.88], 0.093\,[0.089,\,0.095], 0.0045\,[0.0037,\,0.0053] & 1, 0.081, 0\\
+cross-axis lever at $k=12$ & 0.039\,[0.035,\,0.043] & 0\\
+$\hat\mu_{\rm forced}-\hat\mu_{\rm free}$ (range / held out) & 0.38\,[0.19,\,0.56] / 0.29\,[0.13,\,0.45] & 0\\
+linearity (push 0.3 / 0.6 vs linearised) & 0.995\,[0.986,\,1.005] / 0.991\,[0.972,\,1.011] & 1\\
+time-invariance error & 0.059\,[0.053,\,0.069] & 0\\
+action lesion $\times0.8$ recovered & 0.8000\,[0.8000,\,0.8000] & --\\
+\midrule
+FRF gain ratio at $\omega=0.15$ / $1$ / $3$ & 1.30\,[1.23,\,1.33] / 1.26\,[1.17,\,1.31] / 0.62\,[0.40,\,0.78] & 1\\
+FRF phase error at $\omega=1$ / $3$ (rad) & -0.52\,[-0.60,\,-0.46] / -2.61\,[-2.93,\,-2.00] & 0\\
+$\abs{\log\rho}$, high band: AR(1) / white-noise retrain & 2.29\,[1.51,\,2.83] / 0.81\,[0.80,\,0.83] & 0\\
+\midrule
+speed ratio $r_k$ at $k=5$ / $20$ / $30$ & 0.889\,[0.875,\,0.900] / 1.018\,[1.009,\,1.026] / 1.000\,[0.995,\,1.005] & 0.860\\
+speed kept at $k=39$: span 16 / span 40 & 0.27\,[0.23,\,0.31] / 0.031\,[0.027,\,0.035] & 0.0028\\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+\endgroup

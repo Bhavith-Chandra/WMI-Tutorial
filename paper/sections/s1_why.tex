@@ -1,0 +1,70 @@
+% ================================================================
+\section{Why world models need their own interpretability}\label{sec:why}
+% ================================================================
+
+Suppose you have trained a world model. It encodes what your agent sees into a compact internal state, it predicts how that state changes when the agent acts, and your agent plans inside it. Its predictions are accurate on held-out data and the agent earns high reward. Should you trust it on the next task, in the next environment, or on a real robot? Accuracy and reward do not tell you. They say how good the model's beliefs are on average, on the data you happened to collect, under the actions your agent happened to take. They do not say what the model believes, nor whether the beliefs your agent relies on are the right ones. This guide is about finding that out.
+
+\subsection{The problem in three stories}\label{subsec:stories}
+
+\paragraph{The friction that did not matter.} A recurrent world model of a simulated two-dimensional walker, of the kind used by the Dreamer agents \citep{hafner2025dreamerv3}, was trained with good returns. When the friction of the simulated floor was changed, the real dynamics changed with it, but a kinematic-consistency statistic of the model's imagined motion did not respond to friction at all, while the same statistic of the physics did \citep{schaefer2026kinematic}. The model had learned how bodies tend to move, not why.
+
+\paragraph{The object that vanished.} The predictor of a large video world model was asked to imagine a ball rolling behind a screen. Within about 0.3 seconds of occlusion its predictions lost a moving ball, while the model's own encoder could still tell where the ball was from the same frames \citep{tracking2026permanence}. The model knew where the ball was; its imagination did not keep it.
+
+\paragraph{The planner that found the bugs.} The first agent trained entirely inside its own world model learned strategies that worked only in the model, by exploiting its imperfections \citep{ha2018worldmodels}. A recent study made the same point sharply: rounding a world model's activations deterministically cut its planner's success by up to a hundred percentage points, while its one-step prediction error was mostly no worse than under random rounding, because the planner found and used the systematic error \citep{song2026dither}.
+
+In each story the usual measures of quality were good. What was wrong became visible only when someone asked what the model believed and how its beliefs were used.
+
+\subsection{Our thesis}\label{subsec:thesis}
+
+A world model is not just a feature extractor. It is a \emph{belief about how the world works that an agent acts on}. Interpreting it is therefore not mainly a matter of asking what a neuron means. It is a matter of asking:
+
+\begin{quote}
+\centering\emph{What world does this model believe in, where does that world differ from ours, and do the differences change what the agent does?}
+\end{quote}
+
+Three consequences shape everything that follows.
+
+\emph{The object of interpretation is the imagined world.} A world model can be queried like a simulator: you can set its state, push its actions and watch what it imagines. So you can study the world it believes in directly, with the tools science uses on physical systems: measurement, intervention, system identification and tests of symmetry. Several techniques in this guide do exactly that. Most have relatives elsewhere (system identification, software testing, filtering, control, and the circuit analyses of language models); what is particular to world models is that the imagined world can be run, set and compared with a real one.
+
+\emph{Every claim must be triangulated.} One line of evidence is never enough. We accept a claim about a world model only when three kinds of evidence, chosen so that they fail in different ways, agree: what can be read from its state (\emph{representation}), what changes when you change its state or its actions (\emph{intervention}), and what its imagined world does, checked against the real one or against laws it must obey (\emph{behaviour}). Agreement is our standard of validity; disagreement is a finding. \Cref{sec:understand} makes this precise.
+
+\emph{What matters is decided by decisions.} A world model need not be right about everything, only about what its agent's decisions depend on. Interpretation should be weighted by what is at stake.
+
+We argue that most published analyses of world models stop too early, at showing that a variable can be read from the latent state. That is the weakest claim one can make, because a variable can be readable and unused, used by the transition and ignored by the planner, or used correctly on the data and wrongly where the planner goes. We also argue that the imagined world should be studied as a system to be identified, the way physicists study an unknown apparatus: fit a law to it, test its symmetries, push it and measure the response. The obvious objection, which we take seriously in \cref{sec:open}, is that system identification needs named variables and a family of candidate laws, and that large video models offer neither. Our answer is that the two programmes are complementary rather than rivals. Label-free tools such as sparse dictionaries \emph{propose} variables; identification and intervention \emph{test} whether a proposed variable behaves like a variable of the world. A dictionary feature that no law and no intervention can confirm is a pattern in activations, not a belief about the world. The case studies in \cref{sec:cases} are evidence that this programme is practical on small models; whether it scales is open.
+
+\paragraph{Contributions.} The guide makes four (\cref{fig:overview}). (i) A standard of evidence for claims about world models, triangulation, with one corner assigned to every technique, an operational criterion for when two lines of evidence are independent, and positive controls for negative claims (\cref{sec:understand}). (ii) A toolkit organised by the five things a world model believes, in which borrowed tools are adapted to imagined rollouts and their world-model-specific failure modes are shown on a model where the answers are known (Part~II). (iii) Our main contribution: methods that compare a world model with references the world supplies and that language-model interpretability does not have, namely the ideal Bayes observer, the true system, the counterfactual and the planner's regret (Part~III). Eleven methods are admitted, each only after a proof, an exact check on a linear-Gaussian model and planted positive and negative controls; the candidates that failed are reported with their numbers. On our toy testbed, three seeds of one small recurrent model, they reframe a familiar finding. A probe reads friction poorly from the PushBall model, but an ideal observer of the same observations reads it almost perfectly ($R^2=0.99$), and the model's state retains only 15\% of the variance of that estimate, against 82\% in models planted to keep it. The low score measures what the model has discarded, not how hard friction is to infer; the counterfactual and planner audits then show that the model's counterfactual answers and decisions ignore what it discarded. (iv) A practical protocol with costs, thresholds derived from decisions, a route to safety-assurance evidence, and two complete audits of small models (Part~IV).
+
+\begin{figure}[!t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_overview}}
+\caption{The guide at a glance. Top: a world model in use; the encoder turns observations into a belief, the transition imagines forward under candidate actions, and a planner acts on the imagined outcomes; the next observation measures surprise. Middle: the five audit targets (\cref{sec:understand}) and the techniques of Part~\ref{part:toolkit} arranged by target and by the corner of the evidence triangle they supply (\cref{tab:corners}; grey entries are read through another column's instrument). Bottom: the four references the world supplies, against which the methods of Part~\ref{part:newmethods} compare the model.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{How this differs from interpreting a language model}\label{subsec:differs}
+
+If you know interpretability for language models, you already own many of the tools in this guide. What changes is the object, and the change breaks assumptions those tools rest on. \Cref{tab:llm-vs-wm} lists four differences in plain terms; the glossary in \cref{subsec:primer} explains the borrowed terms before we use them.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Four ways a world model differs from a language model as an object of interpretation, and what each means for the analyst.}
+\label{tab:llm-vs-wm}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+ & Language model & World model & Consequence \\
+\midrule
+What is run & one pass over a fixed input & a step function applied again and again to its own output & a tool checked on one step says little about step 20; errors compound; imagined states can differ from the states the tool was fitted on \\
+What a state means & text, readable in the model's own vocabulary & positions, speeds, contacts; no built-in vocabulary & meaning must come from a probe, a decoder or a simulator, and each can add or hide meaning \\
+Who can check an intervention & the analyst, by judging the output & the world, which accepts the same change of state or action & the world itself can say what \emph{should} happen after an intervention, so interventions can be scored, not just observed \\
+Who uses the output & usually a person; sometimes an optimizer, as in reward models & an optimizer (planner or policy learner) almost always & the optimizer seeks out the model's errors, so average error understates the error where decisions are made, as with over-optimized reward models \citep{gao2023scaling} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The third row is the source of this guide's optimism. A language model's ``world'' is rarely available for comparison. A world model's world often is, in a simulator, in a lab, or at least in the form of physical laws, and that turns interpretation from a matter of plausible stories into a matter of measurement.
+
+\subsection{Who this guide is for, and what you will be able to do}\label{subsec:audience}
+
+We write for three readers: people who build or use world models in reinforcement learning, robotics or video generation and want to know whether imagination can be trusted; interpretability researchers who want to apply their tools to models that act; and auditors who must decide whether a learned simulator is fit for a purpose. After reading the guide you will be able to tell whether a variable is present beyond what input and architecture provide (\cref{sec:state}), identify the physics a model imagines and test it against laws and symmetries (\cref{sec:law}), measure what the model believes its actions can and cannot change (\cref{sec:lever}), intervene on its state in ways that stay meaningful over many imagined steps (\cref{sec:intervene}), find which beliefs drive decisions and whether the planner exploits errors (\cref{sec:stake}), test whether the model's surprise can be trusted (\cref{sec:trust}), and run all of this on your own model, with or without a simulator (\cref{sec:nosim,sec:playbook}).
+
+\paragraph{What this guide is not.} It is not a survey; we cite work to support an argument or to point to a method, and the annotated reading list after \cref{sec:takeaways} (\cref{subsec:reading}) is the place to start reading more widely. It does not cover model-free policies, which have no transition to roll out, nor language models used as general simulators of text. Several techniques are our own proposals; each is marked \proposed, demonstrated on a small simulator with three training seeds, and should be read as a method that survived one test in a toy world, not as an established one.

@@ -1,0 +1,65 @@
+world 404 {'ratio_k5': np.float64(0.86), 'ratio_k20': np.float64(0.861), 'ratio_k30': np.float64(0.872)} {'w1_10': (0, False, np.float64(0.238)), 'w10_20': (0, False, np.float64(0.236)), 'w20_30': (0, False, np.float64(0.218)), 'w30_40': (0, False, np.float64(0.185))}
+undamped 404 {'ratio_k5': np.float64(1.0), 'ratio_k20': np.float64(1.0), 'ratio_k30': np.float64(1.0)} {'w1_10': (3, True, np.float64(0.0)), 'w10_20': (3, True, np.float64(0.0)), 'w20_30': (3, True, np.float64(0.0)), 'w30_40': (3, True, np.float64(0.0))}
+half_friction 404 {'ratio_k5': np.float64(0.93), 'ratio_k20': np.float64(0.93), 'ratio_k30': np.float64(0.93)} {'w1_10': (0, False, np.float64(0.126)), 'w10_20': (0, False, np.float64(0.126)), 'w20_30': (0, False, np.float64(0.126)), 'w30_40': (0, False, np.float64(0.125))}
+stops_after_16 404 {'ratio_k5': np.float64(0.86), 'ratio_k20': np.float64(1.0), 'ratio_k30': np.float64(1.0)} {'w1_10': (0, False, np.float64(0.238)), 'w10_20': (0, False, np.float64(0.206)), 'w20_30': (3, True, np.float64(0.0)), 'w30_40': (3, True, np.float64(0.0))}
+trained_s0 404 {'ratio_k5': np.float64(0.893), 'ratio_k20': np.float64(1.009), 'ratio_k30': np.float64(0.996), 'retained_speed_k39': np.float64(0.258)} {'w1_10': (0, False, np.float64(0.091)), 'w10_20': (0, False, np.float64(0.077)), 'w20_30': (0, False, np.float64(0.115)), 'w30_40': (1, True, np.float64(0.005))}
+untrained_s0 404 {'ratio_k5': np.float64(0.624), 'ratio_k20': np.float64(nan), 'ratio_k30': np.float64(nan), 'retained_speed_k39': np.float64(0.0)} {'w1_10': (0, False, np.float64(0.435)), 'w10_20': (None, None, np.float64(nan)), 'w20_30': (None, None, np.float64(nan)), 'w30_40': (None, None, np.float64(nan))}
+trained_s1 404 {'ratio_k5': np.float64(0.899), 'ratio_k20': np.float64(1.022), 'ratio_k30': np.float64(1.004), 'retained_speed_k39': np.float64(0.233)} {'w1_10': (0, False, np.float64(0.176)), 'w10_20': (1, True, np.float64(0.01)), 'w20_30': (0, False, np.float64(0.119)), 'w30_40': (0, False, np.float64(0.025))}
+untrained_s1 404 {'ratio_k5': np.float64(0.646), 'ratio_k20': np.float64(nan), 'ratio_k30': np.float64(nan), 'retained_speed_k39': np.float64(0.0)} {'w1_10': (0, False, np.float64(0.372)), 'w10_20': (None, None, np.float64(nan)), 'w20_30': (None, None, np.float64(nan)), 'w30_40': (None, None, np.float64(nan))}
+trained_s2 404 {'ratio_k5': np.float64(0.874), 'ratio_k20': np.float64(1.021), 'ratio_k30': np.float64(0.999), 'retained_speed_k39': np.float64(0.312)} {'w1_10': (0, False, np.float64(0.164)), 'w10_20': (0, False, np.float64(0.1)), 'w20_30': (0, False, np.float64(0.063)), 'w30_40': (1, True, np.float64(0.004))}
+untrained_s2 404 {'ratio_k5': np.float64(0.554), 'ratio_k20': np.float64(nan), 'ratio_k30': np.float64(nan), 'retained_speed_k39': np.float64(0.0)} {'w1_10': (0, False, np.float64(0.612)), 'w10_20': (None, None, np.float64(nan)), 'w20_30': (None, None, np.float64(nan)), 'w30_40': (None, None, np.float64(nan))}
+white_s0 404 {'ratio_k5': np.float64(0.928), 'ratio_k20': np.float64(1.013), 'ratio_k30': np.float64(0.991), 'retained_speed_k39': np.float64(0.156)} {'w1_10': (0, False, np.float64(0.125)), 'w10_20': (1, False, np.float64(0.002)), 'w20_30': (0, False, np.float64(0.053)), 'w30_40': (1, False, np.float64(0.016))}
+span40_s0 404 {'ratio_k5': np.float64(0.921), 'ratio_k20': np.float64(0.943), 'ratio_k30': np.float64(0.968), 'retained_speed_k39': np.float64(0.031)} {'w1_10': (0, False, np.float64(0.323)), 'w10_20': (0, False, np.float64(0.088)), 'w20_30': (1, False, np.float64(0.019)), 'w30_40': (1, True, np.float64(0.0))}
+yband_s1 404 {'ratio_k5': np.float64(0.912), 'ratio_k20': np.float64(1.056), 'ratio_k30': np.float64(1.003), 'retained_speed_k39': np.float64(0.116)} {'w1_10': (0, False, np.float64(0.552)), 'w10_20': (0, False, np.float64(0.055)), 'w20_30': (0, False, np.float64(0.071)), 'w30_40': (1, True, np.float64(0.013))}
+{
+"ratio_k1": [
+0.8454417486985525,
+0.8156910851597785,
+0.8821480122705301
+],
+"ratio_k3": [
+0.8946986794471741,
+0.8825712390244007,
+0.9065045995016893
+],
+"ratio_k5": [
+0.888623853524526,
+0.8747833458085855,
+0.8996776809295018
+],
+"ratio_k10": [
+0.9154658814271291,
+0.8995164821545283,
+0.9348479082187017
+],
+"ratio_k15": [
+0.9750944674015045,
+0.9535873867571354,
+1.0034020808835824
+],
+"ratio_k20": [
+1.0175997217496235,
+1.008525264263153,
+1.0263811285297075
+],
+"ratio_k25": [
+1.011262873808543,
+1.0033668910463651,
+1.019678535560767
+],
+"ratio_k30": [
+0.9999317526817322,
+0.9954757452011108,
+1.0051924909154573
+],
+"ratio_k35": [
+0.9953504800796509,
+0.9922937509914239,
+0.9986356769998869
+],
+"retained_speed_k39": [
+0.26742806533972424,
+0.2290530507142345,
+0.3119474676748117
+]
+}

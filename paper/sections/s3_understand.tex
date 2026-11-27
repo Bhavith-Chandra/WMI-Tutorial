@@ -1,0 +1,99 @@
+% ================================================================
+\section{What it means to understand a world model}\label{sec:understand}
+% ================================================================
+
+``Understanding'' a network can mean many things. For a world model we propose a concrete meaning: you understand it when you can say what it believes about five things, how well each belief matches the world, and what evidence supports each answer. This chapter names the five targets and sets the standard of evidence that the rest of the guide follows.
+
+\subsection{Five audit targets}\label{subsec:targets}
+
+Picture the PushBall model at the moment the ball enters the occluder. The model must hold \emph{where the ball is and how fast it moves}; it must know \emph{how a ball moves on its own}, slowing by friction and bouncing off walls; it must know \emph{what a push does}; the planner must rely on the \emph{right} parts of all this when it picks a push; and when the ball reappears somewhere unexpected, the model should \emph{notice}. These are the five targets of an audit, shaded in \cref{fig:anatomy}.
+
+\begin{description}[leftmargin=0.4cm, itemsep=3pt]
+\item[State: what does the model believe is true right now?] Which variables of the world can be read from the encoded latent, beyond what the raw input and an untrained network already provide, and does that remain true for imagined states? (\Cref{sec:state}.)
+\item[Law: how does the model believe the world evolves on its own?] What physics does imagination follow: which friction, which bounce, which symmetries, which variables drive which? (\Cref{sec:law}.)
+\item[Lever: what does the model believe its actions do?] Does imagination respond to actions as the world does, and does the model separate what the agent can change (where the ball is) from what it cannot (friction)? (\Cref{sec:lever}.)
+\item[Stake: which of these beliefs matter for decisions?] Which beliefs does the planner depend on, does it depend on them correctly, and does it exploit the model's errors? (\Cref{sec:stake}.)
+\item[Trust: does the model know when its beliefs are wrong?] Is its surprise at new observations a reliable warning, and can that warning be fooled or fail under shift? (\Cref{sec:trust}.)
+\end{description}
+
+\noindent We separate Law from Lever because the two fail independently: a model can know how a ball coasts and misjudge how hard a push moves it, or the reverse. And claims come in strengths: a belief can be \emph{readable} without being \emph{used}, used without being \emph{carried forward} through imagination, carried forward without being right \emph{where the planner goes}, and right there without \emph{surviving an adversary}. Most published analyses stop at the first of these (\cref{fig:ladder}).
+
+\begin{figure}[!t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_ladder}}
+\caption{The strengths in which a claim about a belief comes. Each rung is a stronger claim than the one below it and needs its own technique and its own control; a result on a lower rung says nothing about the rungs above it.}
+\label{fig:ladder}
+\end{figure}
+
+\subsection{Triangulation: the standard of evidence}\label{subsec:triangulation}
+
+A single measurement of a network rarely means what it seems to. A probe can succeed because the input already carries the variable; an edit can change a prediction by pushing the state somewhere it never goes; a rollout can match the world because the test episodes are easy. Each kind of evidence has its own way of fooling you. That is why we combine kinds that fail in different ways.
+
+\begin{definition}[Triangulated claim]\label{def:triangulated}
+A claim about what a world model believes is \emph{triangulated} when it is supported by all three of the following, each against its own strongest control (\cref{subsec:baselines}):
+\emph{representation} evidence, about what readouts can extract from the model's states;
+\emph{intervention} evidence, about how the model's predictions change when you change its state or its actions, compared with the same change made in the world;
+and \emph{behaviour} evidence, about what the model's imagined world does when left to run, compared with the real world or with laws the real world obeys.
+\end{definition}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_triangulation}
+\caption{Triangulation. A claim about a belief, such as ``the model believes the ball keeps its velocity through the occluder'', is accepted when the three kinds of evidence agree. Each corner can be fooled in a different way, which is what makes agreement informative, but only if the three lines do not share the instrument that could fool them all.}
+\label{fig:triangulation}
+\end{figure}
+
+\paragraph{One technique, one corner.} A reader can apply the definition only if every technique belongs to exactly one corner. \Cref{tab:corners} fixes the assignment used everywhere in this guide. The rule behind it is simple: a technique that reads states is \emph{representation}; a technique that \emph{changes} something (a latent, an action, an input) and compares the change in the model with the change in the world is \emph{intervention}; a technique that lets imagination run unaltered and compares what happens with the world or with a law is \emph{behaviour}. Derivatives count as interventions, because a Jacobian is the limit of small changes.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The corner of the triangle each technique supplies. Every chapter's summary of evidence uses this assignment.}
+\label{tab:corners}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X@{}}
+\toprule
+Corner & Techniques \\
+\midrule
+representation & probes with controls (\cref{subsec:probing}); transfer versus refit (\cref{subsec:transfer}); surprise decomposition (\cref{subsec:surprise}); attention patterns \\
+intervention & joint edits (\cref{subsec:jointedit,subsec:edits}); interchange and DAS (\cref{subsec:interchange}); latent causal graph (\cref{subsec:graph}); action counterfactuals and the action Jacobian (\cref{subsec:actioncf,subsec:actionjac}); controllability Gramian (\cref{subsec:controllability}); ablation and patching (\cref{subsec:patching}); decision relevance (\cref{subsec:relevance}); adaptive attacks on monitors (\cref{subsec:monitors}) \\
+behaviour & rollout error and its bound (\cref{subsec:rollout}); belief diff (\cref{subsec:physid}); metamorphic tests (\cref{subsec:metamorphic}); exploitation audit (\cref{subsec:exploit}); monitor quality on natural failures and under shift (\cref{subsec:monitors,subsec:shift}); cross-seed disagreement, which can only flag (\cref{subsec:crossseed}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{When are two lines independent?} The corners are only as independent as the instruments behind them. In our own case study almost every line reads the latent through the same linear probes fitted on encoded states, or through their pseudoinverse: the edits, the causal graph, the controllability Gramian and the surprise decomposition all do. A probe that points in the wrong direction can therefore make several corners fail together, which is the opposite of independent errors. We use an operational criterion: two lines of evidence count as independent when they differ in at least two of (i) the readout (a fitted probe, the model's own decoder, or raw outputs), (ii) the perturbation (none, a latent edit, an action change, an input change) and (iii) the data (episodes, seeds, regimes). Each chapter's summary says which of its lines meet this criterion and which share an instrument. In Case~A the belief diff, which reads imagination through the decoder, is the line most independent of the probe-based ones.
+
+\paragraph{Agreement on a null needs a positive control.} Three instruments that each fail to detect an effect are not three confirmations that it is absent, if none of them could have detected it. Before counting agreement on a negative claim (``the model does not use friction''), run the same three instruments on a \emph{planted} model known to have the property, and check that each corner lights up. We did this for friction in PushBall (\cref{subsec:planted}), and the result was sobering: on a model planted to use friction, the belief diff and a four-step causal graph detected it, but the one-step graph, the probe and decision relevance did not. Those three instruments therefore cannot support a negative claim about friction, and the guide's earlier verdicts that rested on them are downgraded accordingly.
+
+\paragraph{Disagreement is diagnostic.} When the three corners disagree, the pattern says what kind of finding you have. A variable that is readable but whose edits do nothing is \emph{present but unused}; one whose edits work for a step but whose imagined physics is wrong is \emph{used but misbelieved}; one that behaves correctly in imagination but cannot be read linearly may be stored in a form your probe cannot see. The case studies contain all three patterns.
+
+We argue that triangulation, rather than any single metric, is the right standard for world models, because the three corners fail for \emph{different} reasons when, and only when, you choose different instruments for them: probes fail through the capacity and direction of the reader, interventions through leaving the states the network normally visits, and behavioural tests through the choice of test cases. A single number hides which failure you are looking at. We do not claim that the corners are independent by construction; the shared-probe problem above shows they are not, and the independence achieved is the independence designed. We also argue that the behaviour corner is the most neglected and, for world models, the cheapest, since imagination can be run and measured directly.
+
+\subsection{Where ground truth comes from}\label{subsec:groundtruth}
+
+Every comparison above needs something to compare with. There are five sources, in decreasing order of strength. A \emph{simulator with a state interface} lets you read the true state, set it, and roll it forward, and supports every technique in this guide; PushBall is such a simulator. \emph{Paired real-world interventions} (apply a known push to a real ball and record what happens) support intervention and behaviour checks on the cases you can stage. \emph{Laws and symmetries} that the world is known to obey (mirror symmetry, conservation, causal ordering) support behaviour checks without any labels. \emph{Partial ground truth}, a few variables measured on some episodes, supports representation checks of those variables. And \emph{decision outcomes}, whether plans chosen in the model work in reality, support the Stake target. \Cref{sec:nosim} shows how far the last four carry you when there is no simulator.
+
+\subsection{The one habit: compare with the right baseline}\label{subsec:baselines}
+
+All the techniques in this guide do the same thing underneath. They set something in the model and the matching thing in the world, let both run for some steps under the same actions, read the model out, and measure how far apart the two are. Fitting a readout makes that distance small, and a flexible enough readout makes it small for any network, including one that has learned nothing. A small distance is therefore evidence only when it is smaller than the distance obtained by comparisons that should \emph{not} match. \Cref{tab:controls} lists the comparisons we use; each technique names its own. Our rule: \emph{report every result against its strongest control, not against the control you beat; name the control; and if no control could have succeeded either, call the test uninformative rather than passed or failed.}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Common controls. Each replaces one ingredient of a measurement with something that should do worse; the strongest is the one that comes closest. The last row is the positive control needed before a negative result counts.}
+\label{tab:controls}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Control & Replaces & Asks \\
+\midrule
+observation window & the latent, by recent raw inputs & does the model add anything to its input? \\
+untrained twin & the trained network, by its initialization & does the architecture alone suffice? \\
+shuffled labels & the variable, by labels permuted across episodes & can the probe fit noise? \\
+null intervention & the edit, by no edit (the world is still intervened on) & what does the model get right without the edit? \\
+random intervention & the edit direction, by a random one of equal size & would any change of that size do? \\
+random plan or action & the chosen plan, by an unselected one & is the effect due to selection? \\
+oracle & the model, by the best possible estimator & how much is there to find? \\
+planted model & the model, by one built to have the property & could the instrument have detected it at all? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\summaryev A belief is established only when representation, intervention and behaviour evidence agree, each against its strongest control, using instruments that do not share a readout; a negative claim additionally needs a positive control. \Cref{tab:corners} says which corner each tool supplies.

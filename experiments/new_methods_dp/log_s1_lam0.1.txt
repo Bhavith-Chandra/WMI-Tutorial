@@ -1,0 +1,155 @@
+P1 {
+"lam": 0.1,
+"ess_model_median": 39.6851806640625,
+"ess_world_median": 38.57697919960944,
+"covariance_identity_max_rel_err": 1.8195424900113721e-07,
+"per_variable": {
+"x": {
+"mean_abs_model": 1.2818664789879728,
+"mean_abs_world": 1.9072307086413847,
+"corr": 0.14170747401401565,
+"slope_model_on_world": 0.05640821730978039
+},
+"y": {
+"mean_abs_model": 0.8825506962474511,
+"mean_abs_world": 2.1483299929583497,
+"corr": 0.10585557359193276,
+"slope_model_on_world": 0.018292030572210103
+},
+"u": {
+"mean_abs_model": 0.16874684203314935,
+"mean_abs_world": 0.8020869828398584,
+"corr": 0.3375951664227701,
+"slope_model_on_world": 0.05986794286886496
+},
+"w": {
+"mean_abs_model": 0.20205148832675426,
+"mean_abs_world": 0.7826729234941818,
+"corr": 0.40567853834009215,
+"slope_model_on_world": 0.08348893708106554
+},
+"mu": {
+"mean_abs_model": 0.03912919587475392,
+"mean_abs_world": 0.3088839752507294,
+"corr": 0.09179186151701481,
+"slope_model_on_world": 0.006666459995280681
+}
+},
+"dark_fraction_unweighted_mean": 0.6253422832344255,
+"dark_fraction_random_baseline": 0.921875,
+"natural_variation_R2_explained_by_probe_span": 0.7894902433267271,
+"sens_per_unit_latent_norm_random_dir": 0.1827658759866708,
+"sens_per_unit_latent_norm_probe_lift": {
+"x": 0.3845084738806081,
+"y": 0.37184075334265915,
+"u": 0.4454995967067504,
+"w": 0.5389066452997616,
+"mu": 0.13820342085372783
+},
+"first_action_corr_model_vs_world": 0.9799719031922773
+}
+P2 {
+"shapley": {
+"pos": 0.0016877371367734271,
+"vel": 0.015619474719835965,
+"mu": 0.011945446660504625,
+"dyn": 0.014175344156993126
+},
+"total_regret": 0.043428002674107145,
+"regret_all_corrected": 0.0,
+"shapley_sum": 0.043428002674107145,
+"coalition_values": {
+"none": 0.043428002674107145,
+"pos": 0.043075699241704866,
+"vel": 0.04069764276657274,
+"mu": 0.04096781226494853,
+"dyn": 0.048299642741966534,
+"pos,vel": 0.0409247427476636,
+"mu,pos": 0.037931432120739364,
+"dyn,pos": 0.04948248623527635,
+"mu,vel": 0.03906036052040852,
+"dyn,vel": 0.026932213909700877,
+"dyn,mu": 0.03434949439030894,
+"mu,pos,vel": 0.03814928365298347,
+"dyn,pos,vel": 0.024416306934585286,
+"dyn,mu,pos": 0.032956236687361605,
+"dyn,mu,vel": 0.004249752376259277,
+"dyn,mu,pos,vel": 0.0
+},
+"planted_x_bias": {
+"shapley": {
+"pos": 0.08797393274094802,
+"vel": 0.012419117857444907,
+"mu": 0.011216882794794701,
+"dyn": 0.021495842288043368
+},
+"total_regret": 0.133105775681231,
+"delta_phi": {
+"pos": 0.0862861956041746,
+"vel": -0.0032003568623910576,
+"mu": -0.0007285638657099237,
+"dyn": 0.007320498131050242
+},
+"delta_total": 0.08967777300712385
+},
+"belief_read_rmse": {
+"x": 0.008417284905173439,
+"y": 0.01095620474424109,
+"u": 0.14526682572452324,
+"w": 0.12930467054608677,
+"mu": 0.3836039345330759
+}
+}
+P3 {
+"B=world_best": {
+"n_pairs": 125,
+"completeness_model_max_abs": 0.0028317049145698547,
+"completeness_world_median_abs": 1.301034190505368e-05,
+"completeness_world_frac_abs_gt_0p01": 0.28,
+"frac_decided_by_error": 1.0,
+"mean_pred_margin": 0.0632817370146513,
+"mean_true_margin": -0.06948480427857143,
+"median_corr_attr": -0.35875602895591313,
+"frac_corr_positive": 0.392,
+"median_corr_attr_when_flipped": -0.35875602895591313,
+"median_corr_attr_when_not_flipped": null,
+"error_attr_by_step_abs_mean": [
+0.04279946557432413,
+0.03775201981049031,
+0.0346519220340997,
+0.02717236818699166,
+0.025468546884600072,
+0.02568631193973124,
+0.025167508102254942,
+0.02031518518179655,
+0.014999543644487858,
+0.007825045679579489
+]
+},
+"B=model_runner_up": {
+"n_pairs": 200,
+"completeness_model_max_abs": 0.005650343373417854,
+"completeness_world_median_abs": 2.969042283910983e-06,
+"completeness_world_frac_abs_gt_0p01": 0.225,
+"frac_decided_by_error": 0.335,
+"mean_pred_margin": 0.029959717167075725,
+"mean_true_margin": 0.02746359893918103,
+"median_corr_attr": 0.7602489729674765,
+"frac_corr_positive": 0.75,
+"median_corr_attr_when_flipped": 0.4959313791073087,
+"median_corr_attr_when_not_flipped": 0.8202542775472439,
+"error_attr_by_step_abs_mean": [
+0.029832582690287383,
+0.02472420217352919,
+0.017643386732670477,
+0.014507256256329128,
+0.015788221075781622,
+0.01451950944494456,
+0.014630243849242107,
+0.012326945041422732,
+0.00925192878305097,
+0.006114471856853924
+]
+}
+}
+done 74.7830138206482

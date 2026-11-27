@@ -1,0 +1,12 @@
+/usr/local/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (60) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (60) reached and the optimization hasn't converged yet.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (60) reached and the optimization hasn't converged yet.
+  warnings.warn(
+exp1 54.30859851837158
+exp2
+exp3 17.61093044281006
+exp4
+exp5 3.4544012546539307
+done {'exp1': 54.30859851837158, 'exp2': 0.14390802383422852, 'exp3': 17.61093044281006, 'exp4': 0.04380679130554199, 'exp5': 3.4544012546539307, 'exp6': 6.257340431213379, 'total': 82.94242811203003}

@@ -1,0 +1,136 @@
+% ================================================================
+\section{World models in one picture}\label{sec:picture}
+% ================================================================
+
+Think of a physics engine. It holds a state (positions, velocities, masses), advances the state by one step when given an action, and renders the state as an image. A world model does the same three things, but it has learned them from data, and it holds its state in coordinates of its own choosing. Where the engine stores ``the ball is at $(0.3,0.7)$ moving right'', the world model stores a vector of, say, 64 or 4{,}096 numbers in which that information may be present, absent, spread across many coordinates, or mixed with things the engine never stored. This chapter fixes the vocabulary for that picture and introduces the two examples that run through the guide.
+
+\subsection{The parts of a world model}\label{subsec:tuple}
+
+We write $s_t$ for the true state of the world at time $t$, $a_t$ for the agent's action and $o_t$ for what the agent observes. A world model has four parts.
+
+\begin{definition}[World model]\label{def:world-model}
+A world model is a tuple $\M=(E_\phi,T_\theta,D_\psi,\pi)$ acting on a latent space $\Lat\subseteq\R^{n_z}$:
+\begin{align}
+  \text{encoder}\qquad & z_t\sim q_\phi(z_t\mid o_{\le t},a_{<t}),\label{eq:enc}\\
+  \text{transition}\qquad & \hat z_{t+1}\sim p_\theta(\hat z_{t+1}\mid z_{\le t},a_t),\label{eq:trans}\\
+  \text{heads}\qquad & \hat o_t\sim p_\psi(o_t\mid z_t)\ \text{ and/or }\ \hat r_t,\ \hat V_t=D_\psi(z_t),\label{eq:heads}\\
+  \text{planner or policy}\qquad & a_t\sim\pi(a_t\mid z_t)\ \text{ or }\ a_{t:t+H-1}=\argmax_{a_{t:t+H-1}}\ \textstyle\sum_{k=1}^{H}\hat r_{t+k}.\label{eq:policy}
+\end{align}
+When the encoder or transition is deterministic we write $z_t=E_\phi(o_{\le t},a_{<t})$ and $\hat z_{t+1}=T_\theta(z_t,a_t)$.
+\end{definition}
+
+The model is used through its \emph{rollout}: the transition applied repeatedly from an encoded state, with no further observations,
+\begin{equation}\label{eq:rollout}
+  \hat z_t=z_t,\qquad \hat z_{t+k}\sim p_\theta(\cdot\mid\hat z_{\le t+k-1},a_{t+k-1}),\qquad k=1,\dots,H.
+\end{equation}
+This gives two kinds of latent state (\cref{fig:anatomy}, blue and red). An \emph{encoded} state $z_t$ is computed from real observations. An \emph{imagined} state $\hat z_{t+k}$ is computed by the transition from an earlier state, without new observations. The model is trained mostly on the first kind and used mostly on the second. In some models the two are computed by the same network with different inputs; in others, by different networks altogether. Much of this guide turns on the difference.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_targets}}
+\caption{A world model in use, and the five things an audit asks about it. Up to time $t$ the encoder $E_\phi$ turns observations into an encoded latent state (blue). After $t$ the transition $T_\theta$ imagines latent states without observations (red, dashed), under the actions the planner proposes. In a simulator the true state (green row) is available at every step, and a readout of any latent can be compared with it (grey dash-dot arrows). The shaded regions are the five audit targets of \cref{sec:understand}: State (what the encoded latent holds), Law (how imagined states evolve), Lever (how actions enter the transition), Stake (which beliefs the planner's choices depend on) and Trust (whether the model's surprise at a new observation signals its errors).}
+\label{fig:anatomy}
+\end{figure}
+
+\subsection{Families of world model}\label{subsec:families}
+
+Five families of world model cover most published work, and a sixth dominates driving (\cref{tab:families,fig:families}). What matters for interpretation is how the state is represented and what the training objective forces it to contain, because these decide which tools apply and what a negative result means. Two terms recur. In a recurrent state-space model the state computed after seeing the current observation is called the \emph{posterior} state, and the state predicted without it is the \emph{prior} state; they are our encoded and imagined states. The last column of the table gives our recommendations for applying the toolkit to each family; except for the recurrent and token rows, which our case studies cover, they are untested.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Families of world model. ``Forced to contain'' says what the training objective requires the state to hold; a variable outside it may legitimately be missing. The toolkit column is our recommendation and, outside the first and third rows, untested.}
+\label{tab:families}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Family & Examples & State; forced to contain & Toolkit notes \\
+\midrule
+recurrent state-space (RSSM) & PlaNet, Dreamer \citep{hafner2019planet,hafner2025dreamerv3} & a deterministic recurrent vector plus a stochastic vector; posterior (encoded) and prior (imagined) states come from different networks; whatever reconstructs observations and rewards & probe the concatenation; refit on prior states; edit the deterministic part \\
+value-equivalent & MuZero, TD-MPC2 \citep{schrittwieser2020muzero,hansen2024tdmpc2} & an unconstrained vector, no decoder; only what affects rewards, values and policies \citep{grimm2020value} & target reward-relevant variables only; absent physics may be correct \\
+token sequence & IRIS, Genie, Othello models \citep{micheli2023iris,bruce2024genie,li2023othello} & activations of a causal transformer over observation and action tokens, spread over positions and layers & attention, ablation and patching apply; probe per layer \\
+joint-embedding (JEPA) & V-JEPA 2 \citep{assran2025vjepa2} & embeddings of a learned encoder mapped forward by a predictor; no pixel decoder & read imagination through refit probes; surprise is native \citep{garrido2025intuitive} \\
+generative video & DIAMOND \citep{alonso2024diamond} & latents of recent frames refined by iterative denoising; dynamics only as far as likelihood needs them & probe per noise level and region; finite differences instead of gradients \\
+driving: occupancy / BEV & OccWorld, GAIA-1 \citep{zheng2024occworld,hu2023gaia1} & a bird's-eye-view grid or scene tokens of many agents & object-centric variables need slot- or box-conditioned probes; mirror tests must also mirror traffic rules \\
+\bottomrule
+\end{tabularx}
+
+
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_families}}
+\caption{Five families of world model, schematically; blue: states computed from observations (encoded), red dashed: states computed by the transition (imagined), grey: observations, purple: heads. (a) A recurrent state-space model with a deterministic path $h_t$ and a stochastic state $s_t$ whose prior is imagined and whose posterior also sees $o_t$; adapted from \citet[Fig.~2c]{hafner2019planet}. (b) A value-equivalent model: representation $h$, dynamics $g$ and prediction $f$ of policy and value, with no decoder; adapted from \citet[Fig.~1]{schrittwieser2020muzero}. (c) A token world model: a tokenizer turns frames into discrete tokens and a causal transformer predicts the next frame's tokens and the reward; adapted from \citet{micheli2023iris}. (d) A joint-embedding predictive model: a predictor maps the current embedding and action to the next embedding, trained against the encoder's embedding of the next frame, with no pixel decoder; adapted from \citet{assran2025vjepa2}. (e) A generative video model: a denoiser refines the next frame from noise, conditioned on past frames and actions, over several noise levels; adapted from \citet{alonso2024diamond}. All panels are redrawn; the driving family of \cref{tab:families} is omitted.}
+\label{fig:families}
+\end{figure}
+
+
+\subsection{Running example 1: a ball on a spring, solved exactly}\label{subsec:lg}
+
+Before any neural network, consider a world model in which every question can be answered with a pencil. Its role is the role linear regression plays in a deep learning course: the answers are exact, and they show which effects come from the problem rather than from the network.
+
+\paragraph{The world.} A ball on a spring, with friction. Its state $s_t=(p_t,q_t)$, position and velocity, evolves as
+\begin{equation}\label{eq:lg-world}
+  s_{t+1}=A\,s_t+B\,a_t+w_t,\quad A=\begin{pmatrix}1-\kappa h^2 & h(1-\mu h)\\ -\kappa h & 1-\mu h\end{pmatrix},\quad B=\begin{pmatrix}h^2\\ h\end{pmatrix},\quad o_t=C s_t+\nu_t ,
+\end{equation}
+with $C=(1,0)$: only position is observed. The force $a_t$ is known to the agent; unknown pushes $w_t\sim\mathcal N(0,Q)$ enter through the velocity, and the observation noise is $\nu_t\sim\mathcal N(0,\sigma_\nu^2)$. We use $h=0.1$, spring constant $\kappa=1$, friction $\mu=1$, pushes of standard deviation $0.1$ and $\sigma_\nu=0.02$. Both eigenvalues of $A$ have modulus $0.949$, so the system is stable.
+
+\paragraph{What you need to know about the Kalman filter.} For this world, the best possible estimate of the state from the observations so far is the \emph{Kalman filter}. In the long run it becomes a fixed linear recursion,
+\begin{equation}\label{eq:kalman}
+  m_t=(I-KC)(A\,m_{t-1}+B\,a_{t-1})+K\,o_t ,
+\end{equation}
+where the \emph{gain} $K$ is a fixed matrix that one library call computes (it solves the discrete algebraic Riccati equation; in SciPy, \texttt{solve\_discrete\_are}) \citep{kalman1960new,anderson1979optimal}. Read the recursion as ``predict, then correct'': $Am_{t-1}+Ba_{t-1}$ is the prediction, and $K$ times the prediction error corrects it. \emph{Imagination is the same recursion without the correction}: with no observation, the best guess of the next state is $\hat m_{t+1}=Am_t+Ba_t$. Two further quantities appear later, and you only need to know they are computable. The \emph{stationary covariance} $\Sigma_s$, the spread of states in the long run, solves the linear equation $\Sigma_s=A\Sigma_sA^\top+Q$ (\texttt{solve\_discrete\_lyapunov}); and every $R^2$ in this guide's linear-Gaussian figures follows from such covariances, with no sampled data.
+
+\paragraph{The best possible world model, and the first lesson.} \Cref{eq:kalman} is a two-dimensional linear recurrent network. A linear world model of any width that predicts all future observations as well as possible, and keeps nothing that does not help, must compute the filter's estimate in some coordinates: its encoded state is $z_t=P\,m_t$ for some injective matrix $P$, and its transition is $T(z,a)=PAP^+z+PBa$ on the range of $P$, where $P^+$ is the pseudoinverse. (This needs the model to predict \emph{every} future observation well; a model trained only on the next observation, or one that carries extra unused components, can store less or more.) The data do not determine $P$: every injective $P$ predicts equally well. So \emph{claims about individual latent coordinates are meaningless; claims about readouts and subspaces are not.} We return to this in \cref{subsec:invariance}.
+
+\subsection{Running example 2: PushBall}\label{subsec:pushball}
+
+The second example is a small simulated environment, simple enough that every quantity can be checked and rich enough to make every tool fail in an instructive way. A ball moves on the unit square, pushed by an agent (\cref{fig:pushball,fig:pushball-data}). Its position $p_t=(p_x,p_y)$ and velocity $q_t=(q_x,q_y)$ are the state variables, and a friction coefficient $\mu$ is drawn once per episode and never observed. With force $a_t\in\R^2$ and time step $h=0.1$, between wall contacts,
+\begin{equation}\label{eq:pushball}
+  q_{t+1}=(1-\mu h)\,q_t+a_t h,\qquad p_{t+1}=p_t+q_{t+1}h,
+\end{equation}
+and at a wall the normal velocity is reflected. The agent sees the ball's position with small noise, except while the ball is behind a vertical band, when it sees nothing and an occlusion flag is set.
+
+Each feature has a purpose. Position is visible in one observation, so any competent encoder holds it. Velocity needs two observations, so the question is whether the model holds it beyond its recent input; under occlusion it cannot be read from the input at all. Friction can be inferred only from how motion decays under known forces, so it tests whether a hidden parameter is learned and used. The occluder tests whether the transition carries state, the walls are the one nonlinearity, and frictions outside the training range define a shifted test distribution.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_pushball}
+\caption{PushBall. A ball with position $p_t$ and velocity $q_t$ moves on a walled table under a force $a_t$ and a per-episode friction $\mu$ that is never observed. Inside the grey band the model receives no observation and must carry the ball through its transition.}
+\label{fig:pushball}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_pushball_data.pdf}
+\caption{PushBall data, as generated for training and evaluation. (a) Three test episodes: true path, observed positions (dots), true positions while the ball is behind the occluder and unobserved (crosses), and the start (square). (b) The friction of each episode is drawn uniformly from $[0.5,2.0]$ for training and test episodes and from $[2.5,3.5]$ for the held-out episodes. (c) The blue episode of (a) over time: position, its noisy observations, velocity, the force, and wall contacts (dashed), where the normal velocity is reflected. Over the test split, 7\% of steps are occluded and 12\% follow a wall contact.}
+\label{fig:pushball-data}
+\end{figure}
+
+
+\paragraph{The model.} Our main model (Case~A of \cref{sec:cases}) is a small recurrent state-space model without the stochastic part \citep{hafner2019planet}. An encoder embeds the observation and the occlusion flag; a gated recurrent unit with a 64-dimensional state updates on this embedding and the previous action; the transition is the \emph{same} update applied to the embedding of an empty observation, so imagination and total occlusion are the same computation; a decoder head maps a state to a predicted position. It is trained to predict the next observation, and in half of the training episodes a span of 4 to 16 steps is masked, so that part of its training is imagination. Three models are trained from different seeds, and each model's initialization is kept as its \emph{untrained twin}. The model is good but not perfect: its one-step position error is 0.0185, against 0.052 for predicting no motion and 0.030 for a linear regression on recent observations (\cref{fig:training}). A second model, a small transformer trained on the same data, is Case~B.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_training.pdf}
+\caption{The two case-study models. (a) Training and validation loss (mean squared error of the next observation) for three seeds of the recurrent model of Case~A and the transformer of Case~B. (b) One-step position error on test episodes, by whether the predicted step is visible or occluded, against persistence (predicting no motion); bars are means over seeds with 95\% seed intervals.}
+\label{fig:training}
+\end{figure}
+
+\paragraph{The planner.} To study decisions we give the agent a goal position and a \emph{random-shooting} planner: it draws 256 candidate ten-step force sequences from the same random process that generated the training actions, imagines each with the world model, and executes the one whose imagined final position is closest to the goal. Because every candidate can also be run in the simulator, we can always ask what the same planner would have chosen with the true world as its model.
+
+\subsection{A glossary of borrowed and technical terms}\label{subsec:primer}
+
+The guide borrows vocabulary from the interpretability of language models and from filtering, control and statistics. Here is each term in a sentence or two, with a pointer to where it is used. Skim it now and come back when a term appears.
+
+\begin{description}[leftmargin=0.3cm, itemsep=1pt, font=\normalfont\bfseries]
+\item[Hashed-input control.] A fixed random nonlinear map of the recent input window (random cosine features). It can memorize any function of the window but has no notion of the world, so a probe that does as well from it as from the latent shows that the input window, not the model, carries the variable.
+\item[Persistence.] The baseline predictor that says nothing moves: the next position equals the last one. A world model that does not beat persistence has learned no dynamics.
+\item[Edit, steering.] Changing an internal state directly, for example by adding a direction, and watching the output change \citep{turner2023activation} (\cref{subsec:jointedit,subsec:edits}).
+\item[Ablation, mean-ablation.] Removing a component's contribution to see whether it matters; mean-ablation replaces its output by its average output over the data, which removes information while keeping the scale the next layer expects (\cref{subsec:caseB}).
+\item[Activation patching.] Run the network on two inputs, copy one internal activation from one run into the other, and measure how much of the difference in output moves with it \citep{meng2022locating,heimersheim2024patching}. \emph{Path patching} copies only the part of an activation's effect that flows along one chosen route \citep{wang2023ioi,goldowsky2023path} (\cref{subsec:caseB}).
+\item[Causal abstraction, interchange intervention.] A network \emph{implements} a simple causal model if setting part of the network has the same effect as setting the corresponding variable of the simple model; an interchange intervention tests this by copying that part from one input's run into another's \citep{geiger2021causal,geiger2025jmlr}. \emph{Distributed alignment search (DAS)} learns which subspace to copy \citep{geiger2024das} (\cref{subsec:interchange}).
+\item[Lipschitz constant.] How much one step of a map $F$ can stretch a small difference: the smallest $L$ with $d(F(x),F(y))\le L\,d(x,y)$ for all $x,y$. With $L>1$ small errors can grow step after step (\cref{subsec:rollout}).
+\item[Mahalanobis distance.] Distance measured in units of the data's own spread, $\sqrt{(z-\bar z)^\top\Sigma^{-1}(z-\bar z)}$; a state with a large distance lies off the cloud of states the network normally visits (\cref{subsec:edits}).
+\item[Total variation (TV).] A distance between two probability distributions: the largest difference in the probability they give to any event, $\sup_A\abs{P(A)-Q(A)}$ (\cref{subsec:exploit}).
+\item[Random shooting, cross-entropy method (CEM).] Two simple planners: random shooting samples many action sequences and keeps the best; CEM repeats this, refitting the sampling distribution to the best few each round (\cref{subsec:pushball,subsec:relevance}).
+\end{description}

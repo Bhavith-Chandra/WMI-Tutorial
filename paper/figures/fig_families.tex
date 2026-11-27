@@ -1,0 +1,83 @@
+% Schematics of five world-model families, redrawn (not copied) after the cited papers' architecture figures.
+% Colours: blue = state computed from observations (encoded), red = state computed by the transition (imagined),
+% grey = observations, purple = heads / outputs.
+\begin{tikzpicture}[x=1cm,y=1cm, font=\scriptsize,
+  st/.style={circle, draw=encC, fill=encC!12, thick, minimum size=6.5mm, inner sep=0pt},
+  im/.style={circle, draw=imgC, fill=imgC!10, thick, dashed, minimum size=6.5mm, inner sep=0pt},
+  dt/.style={rectangle, rounded corners=1pt, draw=encC, fill=encC!25, thick, minimum size=6mm, inner sep=0pt},
+  ob/.style={rectangle, draw=greyC, fill=softgrey, minimum size=5.5mm, inner sep=1pt},
+  hd/.style={rectangle, rounded corners=1pt, draw=headC, fill=headC!10, minimum height=5mm, inner sep=1.5pt},
+  nn/.style={rectangle, rounded corners=2pt, draw=black!70, fill=white, thick, minimum height=6mm, inner sep=2pt, align=center},
+  a/.style={->, >={Stealth[length=1.6mm]}, thin},
+  ttl/.style={font=\footnotesize\bfseries, anchor=north west, align=left},
+  sub/.style={font=\scriptsize, anchor=north west, align=left, text=black!70}]
+% ---------- (a) RSSM ----------
+\begin{scope}[shift={(0,0)}]
+\node[ttl] at (-0.2,3.55) {(a) recurrent state-space};
+\node[sub] at (-0.2,3.15) {PlaNet, Dreamer};
+\node[dt] (h1) at (0.3,1.6) {$h_{t-1}$}; \node[dt] (h2) at (2.1,1.6) {$h_t$};
+\node[st] (s1) at (0.3,0.4) {$s_{t-1}$}; \node[st] (s2) at (2.1,0.4) {$s_t$};
+\node[ob] (o2) at (2.1,-0.8) {$o_t$};
+\node[hd] (d2) at (3.15,0.4) {$\hat o_t,\hat r_t$};
+\draw[a, thick] (h1) -- node[above]{$a_{t-1}$} (h2); \draw[a] (s1) -- (h2);
+\draw[a, imgC, dashed] (h2) to[bend left=35] node[left, pos=0.4]{prior} (s2);
+\draw[a, encC] (o2) -- node[right, pos=0.4]{posterior} (s2); \draw[a, encC] (h2) to[bend right=35] (s2);
+\draw[a, headC] (s2) -- (d2); \draw[a, headC] (h2) -- (d2);
+\end{scope}
+% ---------- (b) value-equivalent ----------
+\begin{scope}[shift={(4.3,0)}]
+\node[ttl] at (-0.2,3.55) {(b) value-equivalent};
+\node[sub] at (-0.2,3.15) {MuZero, TD-MPC2};
+\node[ob] (o) at (0.1,-0.8) {$o_{\le t}$};
+\node[st] (s0) at (0.1,0.55) {$s^0$}; \node[im] (s1) at (1.35,0.55) {$s^1$}; \node[im] (s2) at (2.6,0.55) {$s^2$};
+\draw[a, encC] (o) -- node[right]{$h$} (s0);
+\draw[a, imgC] (s0) -- node[above]{$g$} node[below]{$a^1$} (s1); \draw[a, imgC] (s1) -- node[above]{$g$} node[below]{$a^2$} (s2);
+\foreach \n/\x in {s0/0.1, s1/1.35, s2/2.6}{ \node[hd] at (\x,1.75) (p\n) {$p,v$}; \draw[a, headC] (\n) -- node[left, pos=0.45]{$f$} (p\n); }
+\node[font=\scriptsize, text=black!60, align=center] at (1.95,-0.75) {no decoder};
+\end{scope}
+% ---------- (c) token sequence ----------
+\begin{scope}[shift={(8.45,0)}]
+\node[ttl] at (-0.2,3.55) {(c) token sequence};
+\node[sub] at (-0.2,3.15) {IRIS, Genie};
+\node[ob] (x1) at (0.1,-0.8) {$x_t$}; \node[nn, font=\tiny, inner sep=1pt] (tok) at (0.1,0.25) {tokenizer};
+\draw[a] (x1) -- (tok);
+\node[nn, minimum width=2.6cm, draw=imgC, fill=imgC!5] (tf) at (1.6,1.35) {causal transformer};
+\foreach \i/\x in {1/-0.15, 2/0.2, 3/0.55}{ \node[rectangle, draw=encC, fill=encC!20, minimum size=2.6mm, inner sep=0pt] (z\i) at (\x+1.05,0.25) {}; }
+\node[rectangle, draw=orange!80!black, fill=orange!25, minimum size=2.6mm, inner sep=0pt] (at) at (1.95,0.25) {};
+\node[font=\tiny] at (1.95,-0.08) {$a_t$}; \node[font=\tiny] at (1.25,-0.1) {$z_t^{1..K}$};
+\draw[a] (tok) -- (0.8,0.25);
+\foreach \i in {1,2,3}{ \draw[a] (z\i) -- (z\i |- tf.south); } \draw[a] (at) -- (at |- tf.south);
+\node[hd] (out) at (1.6,2.45) {$\hat z_{t+1}^{1..K},\ \hat r_t$};
+\draw[a, headC] (tf) -- (out);
+\node[font=\scriptsize, text=black!60] at (2.5,0.25) {$\cdots$};
+\end{scope}
+% ---------- (d) JEPA ----------
+\begin{scope}[shift={(12.75,0)}]
+\node[ttl] at (-0.2,3.55) {(d) joint-embedding (JEPA)};
+\node[sub] at (-0.2,3.15) {V-JEPA 2};
+\node[ob] (xa) at (0.2,-0.8) {$x_t$}; \node[ob] (xb) at (2.4,-0.8) {$x_{t+1}$};
+\node[nn, font=\tiny] (ea) at (0.2,0.2) {encoder}; \node[nn, font=\tiny, fill=softgrey] (eb) at (2.4,0.2) {encoder};
+\node[st] (ezt) at (0.2,1.3) {$e_t$}; \node[st] (ez2) at (2.4,1.3) {$e_{t+1}$};
+\node[nn, font=\tiny, draw=imgC] (pr) at (1.3,2.05) {predictor};
+\node[im] (eh) at (2.4,2.55) {$\hat e_{t+1}$};
+\draw[a] (xa) -- (ea); \draw[a] (xb) -- (eb); \draw[a, encC] (ea) -- (ezt); \draw[a, encC] (eb) -- (ez2);
+\draw[a, imgC] (ezt) |- (pr); \draw[a, imgC] (pr) -| (eh);
+\node[font=\tiny, orange!70!black] at (0.75,2.35) {$a_t$};
+\draw[<->, >={Stealth[length=1.4mm]}, thick, black!60] (eh) -- node[right, align=left, font=\tiny]{loss in\\embedding\\space} (ez2);
+\node[font=\tiny, text=black!60] at (1.3,0.2) {(frozen / EMA)};
+\end{scope}
+% ---------- (e) generative video ----------
+\begin{scope}[shift={(17.1,0)}]
+\node[ttl] at (-0.2,3.55) {(e) generative video};
+\node[sub] at (-0.2,3.15) {DIAMOND};
+\node[ob] (xp) at (0.15,-0.8) {$x_{\le t}$}; \node[font=\tiny, orange!70!black] (ap) at (1.05,-0.8) {$a_{\le t}$};
+\node[ob, fill=white, dashed] (xn) at (2.05,-0.8) {$x^{\sigma}_{t+1}$};
+\node[nn, draw=imgC, fill=imgC!5, minimum width=2.4cm] (den) at (1.1,0.45) {denoiser $D_\theta$};
+\node[im] (xo) at (1.1,1.75) {$\hat x_{t+1}$};
+\node[font=\tiny, text=black!60, align=center] at (1.1,2.45) {next frame};
+\draw[a] (xp) -- (xp |- den.south); \draw[a] (ap) -- (ap |- den.south); \draw[a] (xn) -- (xn |- den.south);
+\draw[a, imgC] (den) -- (xo);
+\draw[a, imgC, dashed] (den.east) to[out=0, in=0, looseness=1.6] node[right, font=\tiny, align=left]{repeat\\over\\noise\\levels} ($(den.east)+(0,-0.05)$);
+\node[hd, align=center, font=\tiny] (rw) at (2.75,1.75) {$\hat r_t$: separate\\model};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,188 @@
+% ================================================================
+\section{The audit playbook}\label{sec:playbook}
+% ================================================================
+
+This chapter turns the guide into a procedure you can run on your own model. It assumes you have read \cref{sec:understand}; it points back to each technique rather than repeating it. Defaults are ours: reasonable starting points that worked on PushBall, to be declared and, where your problem demands, changed before you look at results.
+
+\subsection{Before you start: declare}\label{subsec:declare}
+
+Write down, before computing anything: the decisions and hazards the audit serves; the variables you will look for and where their ground truth comes from (\cref{subsec:groundtruth}); the readout class (linear ridge, penalty chosen by episode-split cross-validation, whitened latents); the tolerance $\tau$ and the horizons $H$; the thresholds below with their rationale; the shifted regime you will test on; and the numbers of seeds, episodes and pairs. Changing any of these after seeing results turns the evaluation set into a training set; a weather-model correction that looked useful with its strength tuned in hindsight was worse than no correction under proper selection \citep{gu2026auditing}.
+
+\paragraph{Two orders of work.} The research order of this guide (State, Law, Lever, Stake, Trust) builds understanding from the bottom up. For an assurance audit we recommend the reverse, \emph{Stake first}: list the decisions and hazards; find which beliefs those decisions depend on (decision relevance, or analysis of the planner); then audit only the beliefs at stake for State, Law, Lever and Trust; and write one row of the reporting card per belief. In driving, the variables come from the hazard analysis (lateral position at a time-to-collision threshold, the yielding of a cut-in vehicle), not from what is easy to probe.
+
+\paragraph{Defaults.} \emph{Seeds}: at least three trained models, each with its untrained twin, or the stand-ins of \cref{subsec:crossseed} with their limitation stated. \emph{Sample sizes}: at least 500 test episodes and 1{,}000 base--source pairs per seed, and four restarts of every fitted alignment; bootstrap over episodes, never over time steps within an episode. For rare regimes, mine or construct enough episodes that each regime's interval is useful, and report $n$ per regime. \emph{Present}: a variable is learned beyond its controls if its margin over the strongest control is at least $0.05$ in $R^2$ and its 95\% interval excludes zero; separately, it is available to the planner if its score reaches a declared fraction of the oracle's. \emph{Informative}: report an intervention score only at horizons where at least half the pairs are informative, and call a test uninformative when the attainable gain is below 0.05. \emph{Horizons}: at least the planner's horizon, reported as curves up to twice that, with horizons beyond those used in fitting labelled as extrapolation. \emph{Violations}: a metamorphic relation is violated if the whole interval of its violation lies above twice its noise floor. \emph{Zero}: an entry that should be zero (an exogenous variable's controllability, a false edge) counts as zero when the interval of its difference from its null includes zero.
+
+\subsection{Deriving thresholds from decisions}\label{subsec:thresholds}
+
+The defaults above are tuned on PushBall. For your system, derive each threshold from what the decision can tolerate, and write the derivation into the declaration. Three examples show the pattern.
+
+\paragraph{Tolerance $\tau$.} Start from the hazard: the smallest error in a variable that would change a safety-relevant decision (for a vehicle, the lateral error at which a lane-keeping decision flips at the time-to-collision threshold). Set $\tau$ below it, and above the numerical floor of the simulator or the measurement noise of the real system. In PushBall, where the task is to reach a goal, we set $\tau=0.02$, two per cent of the table and four observation-noise standard deviations.
+
+\paragraph{The counterfactual-ratio band.} In the spring-ball model a wrong action gain $\beta$ scales every action-induced displacement by exactly $\beta$ (\cref{subsec:actioncf}). A planner that commands a displacement $d$ therefore lands $\abs{1-\beta}\,d$ away from where it intended. If the task tolerates a terminal error $\varepsilon$ for commanded displacements up to $d_{\max}$, the ratio must lie within $1\pm\varepsilon/d_{\max}$. For PushBall, with $\varepsilon=\tau=0.02$ and an assumed $d_{\max}$ of 0.4 (a large ten-step move), the band is $[0.95,1.05]$, much narrower than the generic default $[0.8,1.25]$. Case~A's model fails it at the first step (ratio 0.88) and passes at eight steps (0.99). The same reasoning applies to any gain-like parameter in a belief diff.
+
+\paragraph{Monitor operating points.} Fix the false-alarm rate the operation can afford (alarms per hour that an operator or fallback can absorb), then require a detection rate on natural failures, under the declared shift and under an adaptive attack, at that false-alarm rate. AUROC is a useful summary but not a pass rule for a rare-event monitor.
+
+\subsection{The protocol}\label{subsec:protocol}
+
+\Cref{tab:protocol} is the protocol. Each step names what to do, the controls, the default pass rule, and what the step needs beyond the model; steps marked ``sim.'' need a simulator with a state interface, or real executions. Steps 2--8 can be run in any order once Step~1 is done.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{The audit protocol. ``Pass'' rules are defaults to declare in advance (\cref{subsec:declare,subsec:thresholds}). ``Needs'': sim.\ = simulator with a state interface or real executions; lab.\ = labelled variables (partial labels suffice).}
+\label{tab:protocol}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.1cm}@{}}
+\toprule
+Step & Do & Controls & Pass (default) & Needs \\
+\midrule
+0 Declare & decisions and hazards, variables, ground truth, readouts, $\tau$, $H$, thresholds with rationale, shift, seeds & -- & written before results & -- \\
+1 Collect & encoded and imagined latents, per regime, true states; twins' latents & untrained twin & -- & -- \\
+2 State & probes per regime (\cref{subsec:probing}) & observation window, twin, shuffled labels, oracle & learned: margin $\ge0.05$, interval excludes 0; available: declared fraction of oracle & lab. \\
+3 State in imagination & transfer vs refit, calibration (\cref{subsec:transfer}); surprise by variable (\cref{subsec:surprise}); with a simulator, belief sufficiency and innovation audit against the ideal observer (\cref{sec:obs}) & horizon ceiling; persistence & refit near ceiling; surprise tracks error & lab. \\
+4 Law & rollout error and bound (\cref{subsec:rollout}); belief diff (\cref{subsec:physid}); metamorphic tests (\cref{subsec:metamorphic}); causal graph (\cref{subsec:graph}); imagined realization, frequency response, conservation (\cref{sec:novel-system}) & estimator on true trajectories; noise floor; random-direction edits & parameters within derived tolerance; no relation violated; edges recovered & lab.; sim.\ for graph \\
+5 Lever & action counterfactuals (\cref{subsec:actioncf}); action Jacobian; controllability (\cref{subsec:controllability}); abduction, lawful twins (\cref{subsec:cf-abduction,subsec:cf-voe}) & world's response; shuffled-label and twin nulls & ratio within derived band, correlation $\ge0.9$; exogenous entries zero against null & sim.\ or staged \\
+6 Intervene & joint edits on support; interchange with DAS (\cref{sec:intervene}) & null, random, support, informative pairs, restarts & margin $>0$, interval excludes 0, on informative horizons & sim. \\
+7 Stake & decision relevance (\cref{alg:recipe}); exploitation audit (\cref{subsec:exploit}); planner-visible error, regret attribution, decision Jacobian (\cref{sec:novel-counterfactual}) & random edit; candidate average; world's decision & changes beyond random and in the world's direction & sim.\ or real executions \\
+8 Trust & monitors on natural failures, shift and adaptive attacks (\cref{sec:trust}) & observation-grounded baseline; naive attack & detection rate at declared false-alarm rate, two-sided & lab. \\
+9 Report & reporting card (\cref{tab:card}); code, checkpoints, sources of numbers & positive controls for negative claims & every cell filled or ``not tested'' with reason & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What it costs}\label{subsec:costs}
+
+\Cref{tab:costs} lists, per technique, what it needs and what it costs, measured on PushBall on one CPU and expressed in transition steps so that it can be scaled to your model (\cref{fig:costs}). The dominant cost for a production model is usually not any analysis but the extra training runs (seeds and twins), which is why \cref{subsec:crossseed} lists cheaper stand-ins.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_costs.pdf}
+\caption{Measured cost of the reference implementation on PushBall, per run (one seed or one model, two CPU threads), from the cost-measurement output of the code archive. (a) Mean wall-clock time (bar, log scale) and maximum over runs (whisker), coloured by the corner of the evidence triangle the technique supplies; the shared encoding pass and one training run are shown for scale. (b) What each technique needs: filled, needed; half-filled, needed only for a comparison or validation, or replaceable (a simulator by real executions); empty, not needed.}
+\label{fig:costs}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{What each technique needs and costs. Sim.: a simulator with a state interface (or, where noted, real executions); lab.: labelled variables. Wall-clock: CPU time per seed on PushBall with two threads, measured with the reference implementation (range over seeds; ``--'': not re-measured). Transition steps are what scales to a larger model.}
+\label{tab:costs}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}ccc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.8cm}@{}}
+\toprule
+Technique & Sim. & Lab. & Real exec. & Dominant cost & Wall-clock \\
+\midrule
+probes with controls & no & yes & no & encoding all episodes for model and twin; ridge fits per regime & 8--35 s \\
+transfer vs refit, calibration & no & yes & no & imagined rollouts for refit (72k transitions) & 18--49 s \\
+surprise decomposition & no & yes & no & one prior and one posterior step per visible step & 16--29 s \\
+belief diff & to validate & no & no & 40-step imagination per episode (96k transitions) & 13--29 s \\
+metamorphic tests & no & no & no & relations $\times$ noise resamples $\times$ rollouts (48k transitions) & 5--71 s \\
+latent causal graph & yes & yes & no & edits $\times$ states $\times$ one step & 1--3 s \\
+controllability Gramian & yes & yes & no & one Jacobian of an $H_c$-step rollout per start; nulls dominate & 1--3 s; nulls 290--350 s \\
+edits, interchange (DAS) & yes & yes & no & DAS: pairs $\times$ $H_{\mathrm{fit}}$ steps $\times$ iterations $\times$ restarts $\times$ dimensions & -- \\
+decision relevance & yes & yes & or & three model plans and two world plans per episode, each 256 candidates $\times$ 10 steps & 14--39 s \\
+exploitation audit & yes & no & or & every candidate in model and world & 8--9 s \\
+monitor attacks & no & yes & no & gradient steps $\times$ episodes $\times$ weights & -- \\
+cross-seed agreement & no & no & no & the extra trainings; the comparison itself is negligible & $<$0.1 s \\
+seeds and twins & -- & -- & -- & one full training per seed & 167 s; planted 225 s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Porting to your model}\label{subsec:porting}
+
+PushBall's model is deterministic, sees positions rather than pixels, and has a simulator. Real models differ in each respect. The advice below is how we would adapt each step; except where it says otherwise, we have not tested it.
+
+\begin{description}[leftmargin=0.3cm, itemsep=2pt, font=\normalfont\bfseries]
+\item[Stochastic RSSMs (Dreamer-style).] The state the heads read is the concatenation of the deterministic vector and the stochastic vector; probe that concatenation, using the \emph{mean} (or class probabilities, for categorical latents) of the stochastic part rather than a sample, and say which of the two the planner sees. Encoded states come from the posterior, imagined ones from the prior: the filtering--imagination gap is exactly the posterior--prior gap, so always refit on prior states. Roll the prior out with several samples per start, increasing the number until the scores stop changing, and report the mean and spread; against a stochastic world, compare distributions (negative log-likelihood, energy distance, or minimum displacement error with coverage) with common random numbers where you can. Edit the deterministic part and let the stochastic part be resampled from the edited prior. Differentiate through prior means or use finite differences with common random numbers.
+\item[Pixel observations.] The observation baseline becomes the same probe class on features of the last few frames: a frozen, randomly initialized convolutional encoder, or principal components of the pixel window. Keep the untrained twin of the whole encoder too. Metamorphic relations act on images (mirror the frame and the actions), and are read through the decoder or through refit probes.
+\item[Token and transformer models.] The state at step $t$ is the residual stream at the last token of that step. Probe every layer of a small model; for a large one, probe a few layers first and refine where the score changes fastest. Imagination means appending tokens with no observation, or sampling tokens; treat each sample like a stochastic rollout. (Case~B tests this row.)
+\item[Object-centric scenes.] When the state is a set of agents, probe per agent: from the slot or query that carries it, or from the latent together with the agent's box, or from a bird's-eye-view grid cell. Choose the agents and variables from the hazard analysis.
+\item[No decoder (value-equivalent, JEPA).] Read through probes refit on imagined states, or compare a predictor's output with the encoder's embedding of the actual future. For value-equivalent models, target only reward-relevant variables.
+\item[Learned policies instead of planners.] Use the policy's action distribution in Step~7, with a simulator-based planner or simulator action values as the world's reference (\cref{subsec:relevance}).
+\item[Non-differentiable simulators.] Estimate the world's Jacobians by central finite differences with steps of about $10^{-3}$ of each variable's range, away from discontinuities, and check them against two step sizes. Estimate the Lipschitz constant of the step as the largest operator norm of these Jacobians over sampled states, and state the region on which it holds.
+\item[No simulator.] Replace Steps 3--7 as in \cref{tab:nosim}: refit and calibration on labelled episodes; metamorphic tests and the belief diff fitted to imagination alone (the fit needs no ground truth, only the comparison does); staged or natural interventions for Lever; outcomes for Stake. Interchange and matched edits are not available.
+\item[Re-audit triggers.] Re-run the declared audit after any change to the model's weights (fine-tuning, a data refresh, quantization, distillation) and to the planner. Quantization is not harmless: planners have been shown to exploit deterministic rounding error \citep{song2026dither}.
+\end{description}
+
+\subsection{The reporting card}\label{subsec:card}
+
+An audit should end with a table like \cref{tab:caseA-summary}, one row per variable or belief and one column per target, each cell naming its evidence. \Cref{tab:card} is the template. Our verdict rule for each cell is exhaustive: a belief is \emph{contradicted} if any line of evidence is significantly opposite to it (its interval excludes agreement); otherwise it is \emph{established} if all three corners support it against their strongest controls and at least two of the supporting lines are independent in the sense of \cref{subsec:triangulation}; otherwise \emph{indicated} if at least one line supports it; otherwise \emph{not tested}. A negative claim (``not used'', ``not at stake'') can be established only if a positive control shows that the same instruments detect the property when it is present. A model passes an audit for a stated purpose when every belief that the purpose puts at stake is established, and no Trust test has failed.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Reporting card template. Fill each cell with the result, $n$ and interval, and the evidence type (R, I, B); give the verdict (established, indicated, contradicted, not tested with reason). The last column records the power check for negative claims.}
+\label{tab:card}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.3cm}XXXXX>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Belief & State & Law & Lever & Stake & Trust & Positive control \\
+\midrule
+\emph{each} & R: probe margin; ratio to oracle; refit in imagination & B: belief diff, metamorphic; I: graph edges, edit curves & I: counterfactual ratio, Gramian; B: action-null & I: decision change vs world's; B: $\XGap$, $\Omega$ & B: detection at false-alarm rate (natural, shift); I: adaptive attack & planted model: which corners detect it \\
+\midrule
+\ldots & & & & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{From audit to assurance case}\label{subsec:assurance}
+
+A reporting card is a research summary. To enter a safety case it needs the fields in \cref{tab:assurance-card}. They make the evidence traceable to the deployed artefact, tie every row to a hazard, and state what was not shown. The triangulation verdict maps naturally onto a claim--argument--evidence structure: the claim is the belief, the argument is the triangulation rule, and the three corners with their controls are the evidence.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Fields that turn a reporting card into an assurance artefact.}
+\label{tab:assurance-card}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}X@{}}
+\toprule
+Field & Content \\
+\midrule
+configuration identity & hashes of the model, training-data snapshot, code, probes and decoder, planner; the audited artefact must be the deployed one \\
+scope & operational design domain (ODD) covered by the episodes; regimes and their sample sizes \\
+hazard trace & for each row, the hazard or safety requirement it serves and the Stake evidence that puts the belief at stake \\
+acceptance criteria & each threshold with its derivation (\cref{subsec:thresholds}) \\
+uncertainty & per cell: $n$, interval method, seeds or stand-ins used \\
+argument & claim--argument--evidence fragment per belief, with the triangulation verdict \\
+residual risk & every ``not tested'' or ``indicated'' cell with its reason and consequence \\
+independence & who ran the audit, and their independence from the model's developers \\
+run-time hand-off & monitors deployed, their operating points, and the field data that will re-validate them \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Where the evidence fits in current standards.} The audit does not \emph{satisfy} any clause of any standard; its outputs can \emph{contribute evidence} to the activities that standards require. One distinction decides which framework applies: whether the world model is an \emph{on-board component} of the deployed system (its imagination drives the vehicle's decisions) or a \emph{verification tool} used offline to train or test a controller. ISO/PAS~8800:2024 covers AI elements in safety-related electrical and electronic systems of road vehicles, but states that the development of AI elements that are not part of the vehicle is outside its scope \citep{isopas8800}; a world model used only offline is then argued as a tool, and its fitness as a simulator is a credibility question. \Cref{tab:standards} gives our reading of where each part of the audit can contribute. ISO~21448 (SOTIF) concerns hazards from functional insufficiencies and their triggering conditions \citep{iso21448}; UL~4600, now in its third edition, requires a safety case for autonomous products, including the validity of simulation used as evidence \citep{ul4600}. The EU AI Act \citep{euaiact2024} classifies AI systems that are safety components of products under existing EU product legislation as high-risk; as amended by the Digital Omnibus on AI \citep{euomnibus2026}, its high-risk obligations apply from 2~December 2027 for stand-alone systems and from 2~August 2028 for systems embedded in regulated products. For road vehicles under EU type-approval, the Act's requirements reach the vehicle through the type-approval framework rather than directly.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Where the audit's evidence can contribute, in our reading. ``Contributes to'' is not ``satisfies''; clause-level mapping must be done against the current editions.}
+\label{tab:standards}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}XXXX@{}}
+\toprule
+Audit element & ISO 21448 (SOTIF) & ISO/PAS 8800 & UL 4600 & EU AI Act \\
+\midrule
+Stake: decision relevance, exploitation & functional insufficiencies affecting vehicle behaviour & AI safety requirements derived from vehicle-level hazards & hazard-to-claim linkage & risk management (Art.~9) \\
+Law and Lever: belief diff, metamorphic, counterfactuals, shift & triggering conditions; known and unknown hazardous scenarios & verification and validation of the AI element & validation of ML components; simulation validity & accuracy and robustness (Art.~15) \\
+Trust: monitors & measures reducing residual risk; field monitoring & monitoring of AI in operation & run-time monitoring; field feedback & post-market monitoring (Art.~72) \\
+Declaration and card & verification and validation strategy, acceptance criteria & assurance argument for the AI element & safety-case structure & technical documentation (Art.~11) \\
+State: probes, data & -- & data and dataset life cycle & data and ML life cycle & data governance (Art.~10) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tools and libraries}\label{subsec:libraries}
+
+Most analyses are built from general-purpose libraries (\cref{tab:tools}). The control-theoretic techniques need only vectorized automatic differentiation of the transition. The most valuable tool of all is a simulator with a state interface, and it is the one most often missing. For research, build one alongside the world model; for deployment, build a state-labelled log-replay harness, which supplies most of what the toolkit needs.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Libraries and codebases, with the versions current when this guide was written (November 2026). None of the numbers in this guide was produced with the interpretability libraries listed; they come from the analysis code in the code repository.}
+\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.6cm}X@{}}
+\toprule
+Tool & Kind & Use in this guide \\
+\midrule
+TransformerLens \citep{nanda2022transformerlens} & hooks for transformers & caching and patching in token world models (Case~B) \\
+nnsight \citep{fiottokaufman2024nnsight} & tracing for PyTorch & reading and editing activations of arbitrary models, including recurrent ones \\
+pyvene \citep{wu2024pyvene} & intervention library & interchange interventions with learned alignments, declaratively; supports recurrent models \\
+SAELens \citep{bloom2024saelens} & sparse autoencoders & training and analysing dictionaries (\cref{subsec:nolabels}) \\
+WorldModelLens \citep{challagundla2026onelens,worldmodellens2026software} & world-model hook-and-cache layer (v0.2.0, MIT) & capability-typed adapters for about 25 backends (RSSM, TD-MPC2, IRIS, JEPA, video); timestep-indexed cache, imagination branching, intervention replay. Supports probes, patching and activation swaps (no learned-rotation DAS), SAEs, attribution, action counterfactuals, scalar surprise and uncertainty/OOD monitors; could host the filtering--imagination gap and the latent causal graph with scripting; lacks planner-dependent Stake methods, Jacobian and controllability analysis, the belief diff and metamorphic tests. The first author is a co-author \\
+\texttt{torch.func} & PyTorch functional transforms & vectorized Jacobians for the action Jacobian and the Gramian (\cref{app:code}) \\
+DreamerV3, TD-MPC2, IRIS, DIAMOND \citep{hafner2025dreamerv3,hansen2024tdmpc2,micheli2023iris,alonso2024diamond} & reference world models & where the encoded and imagined states live differs per codebase; locate them before Step~1 \\
+CARLA, Waymax \citep{dosovitskiy2017carla,gulino2023waymax} & closed-loop and log-replay simulators & world side of Lever and Stake tests in driving (\cref{sec:nosim}) \\
+\bottomrule
+\end{tabularx}
+\end{table}

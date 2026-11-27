@@ -1,0 +1,241 @@
+% ================================================================
+% Part "New Methods", chapter N2: The imagined system  (Group B)
+% Generated from experiments/novel/system/tex/novel_system.tex.in by fill_tex.py:
+% every number below is read from experiments/out/novel_system.json.
+% ================================================================
+\section{The imagined system}\label{sec:novel-system}
+
+A probe asks whether a latent coordinate can be read as velocity or friction. As \cref{sec:state} showed, the answer depends on the probe class and on a choice of coordinates that the network never had to make. The world gives us something better to compare with. It is a controlled dynamical system, and a controlled system has an input--output map: push now, and the ball's position moves by a definite amount one, two, ten steps later. That map does not mention coordinates. Two systems with the same input--output map are indistinguishable from the outside, however differently they store their state. This chapter identifies the system that a world model \emph{imagines}, in input--output terms, and compares it with the world. We use three tools from system identification, applied to imagination rather than to data: the realization (what dynamical system, of what order and with what poles, maps the agent's pushes to imagined observations), the frequency response (at which time scales the imagined response is right, and a prediction of where it must be wrong), and the conservation and dissipation laws of imagined coasting. Each is first checked exactly on the spring-ball model of \cref{subsec:lg} and then applied to the PushBall models of \cref{subsec:pushball}.
+
+One idea runs through the chapter. In ordinary system identification one estimates a plant from noisy data that one did not design. Here the plant is the model's imagination: we can intervene on it with any action sequence, from any encoded state, without noise, and differentiate through it. Identification becomes an easy, exactly controllable experiment, and the hard part becomes interpreting the answer.
+
+% ----------------------------------------------------------------
+\subsection{The imagined realization}\label{subsec:novel-realization}
+
+\paragraph{The question.} When the agent pushes, what does the model imagine will happen, step by step? How many state dimensions does that imagined response really use, what are its time constants, and do pushes along one axis move the ball along the other?
+
+\paragraph{Example.} Take the spring-ball world with friction $\mu=1$ and build a five-dimensional ``model'' of it: the true two-dimensional state, plus one mode that actions drive but the output never sees, one mode the output sees but actions never reach, and one inert mode, all mixed by a random invertible matrix. A probe for position would find a different direction in this model than in the world, and its weights would change with the mixing matrix. Yet the model's response to a push is exactly the world's: the two agree to <<or_wide_diff>> at every lag. The quantities below see only that response, so they report the world's order (two), the world's poles ($0.945\pm0.0835i$) and nothing of the three extra modes.
+
+\paragraph{Definition.} Let $z$ be the model's encoded state at time $t$ and let it imagine $K$ steps under a nominal action sequence $\bar a$ (here zero). The \emph{imagined Markov parameters} are
+\begin{equation}\label{eq:sys-markov}
+  G_k(z)=\frac{\partial D(\hat z_{t+k})}{\partial a_t}\in\R^{p\times m},\qquad k=1,\dots,K,
+\end{equation}
+the derivative of the decoded imagined output $k$ steps ahead with respect to the action taken now; they are obtained exactly by automatic differentiation through imagination (finite differences give the same numbers for a black-box simulator). For a linear system $(A,B,C)$, $G_k=CA^{k-1}B$. Stack them into the $r\times s$ block Hankel matrix $H_-$ with blocks $(H_-)_{ij}=G_{i+j+1}$ and its shift $H_+$ with blocks $G_{i+j+2}$. The \emph{imagined order} is the numerical rank of $H_-$, read from its normalised singular values $\sigma_i/\sigma_1$. The \emph{imagined realization} $(\hat A,\hat B,\hat C)$ is the output of the Ho--Kalman algorithm \citep{ho1966effective,oymak2019nonasymptotic}: take the rank-$n$ singular value decomposition $H_-=U\Sigma V^\top$, set $\hat{\mathcal O}=U\Sigma^{1/2}$ and $\hat{\mathcal Q}=\Sigma^{1/2}V^\top$, and read $\hat C$ and $\hat B$ as the first block row of $\hat{\mathcal O}$ and the first block column of $\hat{\mathcal Q}$, and $\hat A=\hat{\mathcal O}^{+}H_+\hat{\mathcal Q}^{+}$. The \emph{imagined poles} are the eigenvalues of $\hat A$. Off-diagonal blocks of $G_k$ (the response of the $y$ position to an $x$ push) are \emph{false levers} when the world has none.
+
+\begin{proposition}[Input--output quantities do not depend on latent coordinates]\label{prop:sys-invariance}
+Suppose there is a map $\phi$ from world states to latent states with $T_\theta(\phi(s),a)=\phi(F(s,a))$ and $D(\phi(s))=g(s)$ on a neighbourhood of the nominal trajectory, where $F$ is the world's step and $g$ its output. Then $G_k(\phi(s))=G_k(s)$ for every $k$, so the Hankel matrices, their singular values, the imagined poles and the imagined frequency response (\cref{prop:sys-frf}) of the model equal the world's. The map $\phi$ need not be linear, surjective or unique.
+\end{proposition}
+
+\begin{proposition}[Imagined order and poles]\label{prop:sys-order}
+For a linear model, the rank of $H_-$ (with $r,s$ at least the state dimension) equals the order of a minimal realization of its action-to-output map, whatever the latent dimension; uncontrollable and unobservable modes do not contribute. Ho--Kalman returns a realization similar to the minimal one, so its eigenvalues are the poles of the transfer function. For the spring-ball model, $\det\hat A=1-\mu h$ and $\operatorname{tr}\hat A=2-\kappa h^2-\mu h$, so friction and stiffness are read off the input--output map.
+\end{proposition}
+
+\begin{proposition}[Small Markov errors bound pole errors]\label{prop:sys-bound}
+Let $G$ be the Markov parameters of an order-$n$ minimal system with $L=H_-(G)$, and $\hat G$ those of the model. If $\norm{L-\hat L}\le\sigma_n(L)/2$, where $\hat L$ is the best rank-$n$ approximation of $H_-(\hat G)$, then \citep[Theorem~5.3]{oymak2019nonasymptotic} there is an orthogonal $U$ with $\norm{\bar A-U^\top\hat AU}_F\le\Delta$, where
+$\Delta=\frac{14\sqrt n}{\sigma_n(L)}\big(\sqrt{\norm{L-\hat L}/\sigma_n(L)}\,(\norm{H_+}+\norm{H_+-\hat H_+})+\norm{H_+-\hat H_+}\big)$ and $\bar A$ is similar to $A$. Consequently \citep{elsner1985optimal} every imagined pole lies within $(\norm{\bar A}+\norm{\hat A})^{1-1/n}\Delta^{1/n}$ of a true pole, and vice versa.
+\end{proposition}
+
+The proofs are in \cref{app:proofs-system}. The first proposition is the input--output version of the guide's warning that latent coordinates are identified only up to an injective map: claims about $G_k$ are immune to it. The third tells you how much to trust the poles. Because of the factor $1/\sigma_n(L)$ and the $n$-th root, a weakly excited or weakly observable mode can hide a large pole error behind a small Markov error. In practice the bound is valid but loose: on the spring-ball model with a friction error of ten per cent it allows a pole error of <<or_bound_pole>> where the actual error is <<or_bound_actual>>. Read it as a statement of which poles are poorly conditioned, not as an error bar.
+
+\paragraph{A consistency test that needs no simulator.} The realization also yields a self-consistency check. In the world, the pole that sets how fast a coasting ball slows down (the \emph{free} response) is the same pole that sets how a push decays (the \emph{forced} response): both are $d=1-\mu h$. Realization theory makes this a requirement rather than a coincidence.
+
+\begin{corollary}[Free and forced poles must agree]\label{cor:sys-freeforced}
+For a linear system, the free output $y_k=CA^kx_0$ from a state $x_0$ in the reachable subspace has only poles of the action-to-output transfer function. Away from walls, the PushBall world's position--velocity state is reachable from pushes, so in a model conjugate to the world (\cref{prop:sys-invariance}) the dominant pole of imagined coasting equals the dominant pole of the imagined push response. A model whose two poles differ carries two different frictions.
+\end{corollary}
+
+We estimate both poles with the same order-two Ho--Kalman fit, one on the per-step displacement of zero-action imagination, the other on the displacement Markov parameters $G_k-G_{k-1}$, and report $\hat\mu=(1-\hat d)/h$ for each. The second, faster pole of the order-two fit is reported separately: in the world it is absent.
+
+\begin{algorithm}[!htbp]
+\caption{Imagined realization audit}\label{alg:sys-realization}
+\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+\DontPrintSemicolon
+\Input{world model (filter, imagination step $T_\theta$, decoder $D$); logged episodes; horizon $K$; simulator (optional)}
+\Output{imagined Markov parameters, Hankel singular values, poles, false levers, free and forced friction}
+\ForEach{gated start (true rollout stays clear of walls and other non-smooth events for $K$ steps)}{
+  $z\gets$ filtered state at $t$\;
+  $G_{1:K}\gets\partial D(\hat z_{t+1:t+K})/\partial a_t$ by reverse-mode differentiation through $K$ imagined steps\;
+  $\sigma\gets$ singular values of $H_-(G)$;\ $\hat A\gets$ Ho--Kalman$(G,n)$;\ poles $\gets\operatorname{eig}\hat A$\;
+  forced pole $\gets$ dominant pole of order-2 Ho--Kalman on $G_k-G_{k-1}$, per axis\;
+  free pole $\gets$ dominant pole of order-2 Ho--Kalman on the displacement of zero-action imagination\;
+  \lIf{simulator available}{repeat on the true state with the same code}
+}
+check local linearity (finite push of size $0.3$ and $0.6$ against $G$) and time invariance ($\partial/\partial a_{t+1}$ against $\partial/\partial a_t$)\;
+report per-start values with episode-bootstrap intervals and across-seed intervals\;
+\end{algorithm}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/novel_system_oracle.pdf}
+\caption{Oracle checks and planted controls for the three methods. (a) Spring-ball model: Ho--Kalman poles computed from the Markov parameters ($\times$) coincide with the true poles ($\circ$) for three frictions. (b) PushBall controls for the realization audit, analysed with the same code as the models: the simulator's free and forced frictions, a planted model whose push pathway has twice the friction, a planted model with half the friction, and the $0.8$ action lesion on the trained models. Bars are the recovered values; black ticks mark the planted values. (c) Spring-ball frequency response: closed-form $|H|$ (lines) and the probe estimator with a long window (circles) for $\mu=1$ and $\mu=2$. A friction error appears only near resonance. (d) The Ljung prediction, exact for least squares: relative error of a four-tap fit to the PushBall velocity system under AR(1) and white inputs. Lines give the closed form and circles least squares on $2\times10^5$ samples; the dotted line is the AR(1) spectrum (right axis). (e) Spring-ball conservation: the largest $|\lambda|^2$ of a model with friction $\hat\mu$ equals $1-\hat\mu h$, and the operator $\mathcal L_A$ has a null space (one conserved form, the shadow energy) only at $\hat\mu=0$. (f) PushBall conservation controls: per-step speed ratio of the simulator and of three planted simulators. The untrained twins stop moving, and the excitation gate then withholds a verdict.}
+\label{fig:sys-oracle}
+\end{figure}
+
+\paragraph{Oracle check.} On the spring-ball model every quantity matches its closed form (\cref{tab:sys-oracle}, \cref{fig:sys-oracle}a). Ho--Kalman on the Markov parameters returns the true poles to <<or_hk_pole>>, and friction and stiffness to within $10^{-13}$ for models with $\mu\in\{0.5,1,2\}$. The planted five-dimensional model with three junk modes has Hankel singular values equal to the world's ($<<or_sv1>>$ and $<<or_sv2>>$; the third is $<<or_wide_sv3>>$). A model related to the world by a \emph{nonlinear} change of coordinates ($z_2=s_2+0.5\sin s_1$, then mixed with a nuisance coordinate) has Markov parameters equal to the world's to <<or_nl_diff>>, as \cref{prop:sys-invariance} says. A planted two-physics model, in which coasting uses $\mu=1$ and the push pathway $\mu=2$, returns free friction <<or_tp_free>> and forced friction <<or_tp_forced>>.
+
+\paragraph{Controls on PushBall.} The controls are summarised in \cref{fig:sys-oracle}b. A planted lesion that multiplies the action input of a trained model by $0.8$ is recovered as a Markov-parameter ratio of <<m1_lesion>> (three seeds). The simulator, analysed with the same code, has relative Markov error below $10^{-12}$, normalised Hankel singular values $(1,1,<<w_sv3>>,<<w_sv3>>,0,0)$ (order four: two per axis, isotropic) and free and forced frictions that agree with the true $\mu$ to $10^{-11}$ on every start. A planted simulator whose push pathway has twice the episode's friction is reported as $\hat\mu_{\rm forced}/\mu=<<tp_forced_ratio>>$ and $\hat\mu_{\rm free}/\mu=<<tp_free_ratio>>$; one with half the friction in both pathways as <<wf_ratio>> and a free-minus-forced difference of zero. The untrained twins have relative Markov error <<u_relerr>> in all three seeds: they ignore actions, and the audit says so.
+
+\paragraph{PushBall result.} The trained models respond to a push, but not as the world does (\cref{fig:sys-realization}, \cref{tab:sys-realization}). Their first-step response is $G_1/h^2=<<m1_g1>>$ of the world's (three seeds, 212 gated starts each), and over twelve steps their Markov parameters differ from the world's by <<m1_relerr>> in relative norm in the training friction range and by <<m1_relerr_ho>> at held-out friction. The imagined order is four plus a small extra direction: the normalised Hankel singular values are $\sigma_2/\sigma_1=<<m1_sv2_pt>>$, $\sigma_3/\sigma_1=<<m1_sv3_pt>>$ and $\sigma_5/\sigma_1=<<m1_sv5_pt>>$ (intervals in \cref{tab:sys-realization}), against the world's $(1,1,<<w_sv3>>,<<w_sv3>>,0,0)$. The small fifth direction goes with the second, faster pole of the order-two fit, which is consistent with a one-step lag in the push response and with the weak first step. False levers are small: an $x$ push moves the imagined $y$ position by <<m1_cross>> of its effect on $x$ after twelve steps. The free--forced test finds two frictions in every seed: the push pathway implies $\hat\mu_{\rm forced}=<<m1_muF>>$ and coasting $\hat\mu_{\rm free}=<<m1_muf>>$ (true median $<<m1_mutrue>>$), a difference of <<m1_dmu>> in range and <<m1_dmu_ho>> at held-out friction. The lesson: the imagined push response is nearly linear (finite pushes of size $0.6$ give <<m1_lin6>> of the linearised response) and low-order, but it is not the response of a single physical system: it lags by a step and it decays with a different friction than the model's own coasting.
+
+\paragraph{Is the $x$--$y$ difference caused by the occluder?} In the world the $x$ and $y$ axes are interchangeable, so $\sigma_2/\sigma_1=1$. In the models it is <<m1_sv2>>. Two things could produce this: a fixed preference for one axis, or a push gain that varies from state to state differently on the two axes. The occluder is a band in $x$, so it is the natural suspect. We tested this three ways. (i) Restricting to starts whose history was never occluded and whose imagined path stays at least $0.2$ from the band leaves the singular-value gap (<<an_far_sv2>>). (ii) The gap is mostly state-dependent, not a fixed bias: the mean log-ratio of $x$ to $y$ response is <<an_mean_s0>>, <<an_mean_s1>> and <<an_mean_s2>> in the three seeds, while its median absolute value per start is <<an_abs>>. (iii) The state dependence follows the occluder. Along the axis that crosses the band, the push response is larger near the band than far from it: the near-minus-far contrast of $\log(\text{band axis}/\text{other axis})$ is <<an_c_s0>>, <<an_c_s1>> and <<an_c_s2>> for the three seeds. We then retrained one model with the occluder rotated by ninety degrees (a band in $y$, otherwise identical data and training code). The contrast moves to the $y$ axis, <<an_c_yband>>, with the same sign. The occluder therefore causes a position-dependent push gain along the axis it cuts, plausibly because observations near the band are missing in training. The remaining per-start heterogeneity is not explained by it. This is one retrained seed, and we claim no more than the direction of the effect.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/novel_system_realization.pdf}
+\caption{Imagined realization audit on PushBall. (a) Normalised Hankel singular values of the imagined Markov parameters (median over starts, 95\% episode-bootstrap intervals) for three trained seeds, an untrained twin and the world. The world has order four, two isotropic modes per axis. The models have four dominant directions, a split between the first two (anisotropy) and a small fifth direction. (b) Per-start response to $x$ and $y$ pushes relative to the world's. The diamond marks the world, and the spread shows the state-dependent gain. (c) Friction implied by the coasting pole against friction implied by the push pole, in range ($\circ$) and at held-out friction ($\triangle$); open symbols mark the world, which lies on the diagonal.}
+\label{fig:sys-realization}
+\end{figure}
+
+\paragraph{Limits and cost.} The audit needs the model's imagination step and decoder, and gradients or finite differences; it needs no labels and no probe. A simulator is needed only for the world's Markov parameters, and the free--forced test needs no simulator at all. It is a local, linear analysis: starts must be gated away from walls, and the linearity and time-invariance checks must pass (here they do, \cref{tab:sys-realization}). For stochastic latents, differentiate the mean path or average over samples; for pixel decoders, use a low-dimensional output statistic. Cost: $K\cdot m$ backward passes per start (a few seconds for 212 starts here).
+
+\paragraph{Prior work and what is new.} Ho--Kalman realization and its robustness are classical \citep{ho1966effective,oymak2019nonasymptotic}. The closest interpretability work measures finite-difference responses of a latent vehicle predictor to command pulses and finds them too weak or too strong \citep{spotorno2026latent}. It stops at per-direction gains and cosines, with no order, realization or poles. InputDSA fits input-driven linear models to compare recurrent networks with one another \citep{huang2025inputdsa}, not with a known world. What is new here is reading the realization of a world model's \emph{imagination} by direct intervention, comparing it with the world's, and the free--forced test, which turns realization theory into a simulator-free check for two inconsistent physics in one model.
+
+% ----------------------------------------------------------------
+\subsection{The imagined frequency response}\label{subsec:novel-frf}
+
+\paragraph{The question.} At which time scales is the model's response to its own actions right? A single gain averages over time scales. A model can be too weak for one step and too strong over five, which is what the Markov parameters above suggest. The frequency response separates the two, and system identification predicts \emph{where} it should be wrong.
+
+\paragraph{Example.} Give the spring-ball model the wrong friction, $\hat\mu=2$ instead of $1$. Its response to a slow sinusoidal push ($\omega=0.1$ rad/step, near resonance) has half the world's amplitude (<<or_mu2_low>> of it), while at $\omega\ge1$ the two differ by at most six per cent. The frequency at which the error appears names the parameter that is wrong.
+
+\paragraph{Definition.} From a gated start, imagine $K=40$ steps under $a_j=A\sin(\omega j)$ on one action axis ($A=0.3$), subtract the zero-action imagination, and take the per-step displacement $\Delta_k$ on the same axis. The finite-window frequency response $\hat H_K(\omega)$ is the least-squares fundamental of $\Delta_k$ over $k\ge12$ (regressors $\cos\omega k$, $\sin\omega k$, $1$), divided by the input phasor $-iA$. The world's $\hat H_K$ comes from the simulator, from the true state, with the same code. We report the ratio $\rho(\omega)=\hat H_K^{\rm model}/\hat H_K^{\rm world}$ per start: its modulus is the gain ratio, its argument the phase error, and $\abs{\log\rho}$ combines them. Doubling $A$ checks linearity; the response of the other axis gives frequency-resolved false levers.
+
+\begin{proposition}[The frequency response is the Markov parameters in another basis]\label{prop:sys-frf}
+For a stable linear system with displacement Markov parameters $f_l$, the transfer function on the unit circle is $H(e^{i\omega})=\sum_{l\ge1}f_le^{-i\omega l}$. The estimator $\hat H_K$ is a fixed linear functional of $(f_1,\dots,f_K)$: it is equal for any two systems with equal Markov parameters, and it converges to $H$ as the burn-in grows, with error $O(\rho(A)^{\rm burn})$. For PushBall, $H(e^{i\omega})=h^2e^{-i\omega}/(1-de^{-i\omega})$: friction sets the low-frequency gain ($h/\mu$ at $\omega\to0$), and a pure gain error scales every frequency equally.
+\end{proposition}
+
+\begin{proposition}[Errors go where the training actions had no power]\label{prop:sys-ljung}
+Let a model $G_\theta$ be fitted by least-squares one-step prediction to data $y_t=G_0(q)u_t$ with a stationary open-loop input of spectrum $\Phi_u$. As the data grow, $\theta$ converges to $\argmin_\theta\int_{-\pi}^{\pi}|G_0(e^{i\omega})-G_\theta(e^{i\omega})|^2\Phi_u(\omega)\,d\omega$, the frequency-domain description of the limit model in prediction-error identification \citep[ch.~8]{ljung1999system}. Misfit is therefore cheap where $\Phi_u$ is small.
+\end{proposition}
+
+PushBall's actions are AR(1) with $\rho=0.9$, so $\Phi_a(\omega)/\Phi_a(0)=(1-\rho)^2/|1-\rho e^{-i\omega}|^2$ is <<phi_015>> at $\omega=0.15$, <<phi_1>> at $\omega=1$ and <<phi_3>> at $\omega=3$. The proposition is exact for linear least squares. For a recurrent network trained on one-step and multi-step losses it is only a heuristic, which is what makes the decisive test below worth running. PushBall's actions are open loop by design, so the closed-loop confound of identification from logged driving \citep{forssell1999closed,spotorno2026latent} does not arise.
+
+\paragraph{Oracle check.} On the spring-ball model, the DTFT of the Markov parameters equals the exact transfer function to $10^{-14}$. The estimator applied to a simulated probe equals the closed-form window functional to $10^{-16}$, and with a long burn-in it converges to $H$ (relative error below $10^{-10}$ for PushBall's transfer function at $\omega\in\{0.15,1,3\}$). At the window used here, the estimator's own bias against $H$ on the PushBall world is <<w_bias015>> at $\omega=0.15$ and below one per cent at $\omega\ge0.3$. It cancels in the ratio, because model and world share the estimator. The Ljung prediction is exact for least squares (\cref{tab:sys-oracle}, \cref{fig:sys-oracle}d). A four-tap FIR model fitted to the PushBall velocity system under white input has the same relative error, $d^4$, at every frequency. Under the AR(1) input its error is smaller at $\omega=0.15$ (<<lj_ar_015>> against <<lj_w_015>>) and much larger at $\omega=3$ (<<lj_ar_3>> against <<lj_w_3>>).
+
+\paragraph{Controls.} The action lesion gives a gain ratio of <<f_lesion>> at every frequency in all three seeds. Planted simulators with half or double friction (\cref{fig:sys-oracle}c shows the corresponding spring-ball case) are recovered at their closed-form ratios for $\omega\ge0.3$ (for half friction, <<f_half_03>> against <<f_half_03_ex>> at $\omega=0.3$). At $\omega=0.15$ the slower planted pole makes the finite window biased (<<f_half_015>> against <<f_half_015_ex>>). The untrained twins have gain ratios of <<f_untrained>>.
+
+\paragraph{PushBall result.} The imagined response is linear in the action (doubling the amplitude changes the gain by at most two per cent for $\omega\ge0.3$) and wrong in a time-scale-specific way (\cref{fig:sys-frequency}). At $\omega\le1$ the models over-respond by twenty to thirty per cent (gain ratio <<f_g015>> at $\omega=0.15$, <<f_g1>> at $\omega=1$). At high frequency they lag: the phase error grows from <<f_p1>> rad at $\omega=1$ to <<f_p3>> rad at $\omega=3$, close to one extra step of delay ($-\omega$ rad), and the gain falls to <<f_g3>>. This reconciles the two readings of the realization audit: the push is too weak on the first step and too strong over several. The disagreement between seeds also lives at high frequency: the across-seed standard deviation of the log gain is <<f_spread015>> at $\omega=0.15$ and <<f_spread3>> at $\omega=3$. Across the seven frequencies, the error rank-correlates with the training input spectrum at <<f_spearman>> (Spearman, per seed).
+
+\paragraph{The decisive test.} If the high-frequency error is a matter of excitation, a model trained on actions with a flat spectrum should lose it. We retrained one extra seed with the unchanged training code, replacing the AR(1) actions by white noise with the same variance. This raises the input power at $\omega=3$ by a factor of <<phi_w_over_ar_3>> and lowers it at $\omega=0.15$ by a factor of <<phi_ar_over_w_015>>. We applied the same estimator. In the high band ($\omega\in\{2.2,3\}$) the error $\abs{\log\rho}$ falls from <<d_high_ar>> (three AR(1) seeds) to <<d_high_w>>, mostly because the phase error at $\omega=3$ shrinks from <<f_p3>> rad to <<w_p3>> rad. In the middle band ($0.6\le\omega\le1.5$) it falls from <<d_mid_ar>> to <<d_mid_w>>. The white-noise model's first-step push gain is also correct ($G_1/h^2=<<w_g1>>$ against <<m1_g1_short>> for the AR(1) seeds). The prediction is confirmed where the input power rose. The converse prediction is not: in the low band, where the white-noise model saw less power, its error is unchanged (<<d_low_w>> against <<d_low_ar>>), and its gain at $\omega=3$ is still low (<<w_g3>>). The excitation explains the phase lag. It does not explain everything.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/novel_system_frequency.pdf}
+\caption{Imagined frequency response on PushBall, model divided by world with the same estimator (medians over gated starts, 95\% episode-bootstrap bands). (a) Gain ratio and (b) phase error for three seeds trained on AR(1) actions and one retrained on white-noise actions. (c) The combined error $\abs{\log\rho}$, with the AR(1) training spectrum (dotted, right axis). Errors of the AR(1) models grow where the training actions had little power. The white-noise model removes most of the high-frequency phase lag.}
+\label{fig:sys-frequency}
+\end{figure}
+
+\paragraph{Limits and cost.} Gated starts must stay clear of walls for forty steps under every probe, which leaves 800 to 1800 start--axis pairs per frequency. The lowest frequency has the fewest, and there the finite window is slightly biased. The test needs a simulator for the world's reference, or a known transfer function. Its prediction needs the training action distribution. One retrained seed tests the excitation explanation; it does not establish it in general. Cost: $2\times7\times2$ imagination passes without gradients, seconds.
+
+\paragraph{Prior work and what is new.} A response-theory probe for learned \emph{autonomous} emulators (Lorenz-63) tests forced responses through fluctuation--dissipation relations and finds that invariant statistics and response fidelity dissociate \citep{boger2026response}. Our probe is the controlled counterpart: the forced response to the agent's own actions, measured by direct intervention. What is new is the excitation-coverage prediction, which is tested here by retraining under a flat input spectrum.
+
+% ----------------------------------------------------------------
+\subsection{Imagined conservation and dissipation}\label{subsec:novel-noether}
+
+\paragraph{The question.} Which quantities does the imagined world keep constant, which does it dissipate, and at what rate, compared with the world? An LLM has no imagined phase space to ask this of. A world model has one, and the world it models has known conservation and balance laws.
+
+\paragraph{Example.} The undamped spring-ball step is the symplectic Euler map. It does not conserve the textbook energy $\kappa q^2+p^2$. It does conserve the ``shadow'' energy $\kappa q^2+p^2-\kappa hqp$. A model that has learned the step exactly must conserve the same function, and one with friction $\hat\mu$ must make every quadratic form decay at the average rate $1-\hat\mu h$ per step. A model trained on a damped world that conserves something has learned a false law.
+
+\paragraph{Definition.} Let $\hat F$ be the zero-action imagined step. A \emph{first integral} is a function $C$ with $C(\hat F(z))=C(z)$ on the imagined support. We search for first integrals among quadratic forms of decoded outputs (here velocity), so that the answer does not depend on latent coordinates. For a linear map $x'=Ax$, the conserved quadratic forms $x^\top Mx$ are the null space of the operator $\mathcal L_A(M)=A^\top MA-M$ on symmetric matrices. Its smallest singular value measures how far the best form is from conserved. The eigenvalues $|\lambda(A)|^2$ give the per-step decay of the least-dissipated forms. On trajectories, the same search is a generalised eigenproblem (intra-trajectory over total variance of $w^\top\phi(x)$) with two gates: a constancy gate, and a diversity gate that rejects candidates that do not vary across trajectories \citep{ray2026ngcg}. The horizon-resolved \emph{dissipation} is the per-step speed ratio $r_k=\abs{v_{k+1}}/\abs{v_k}$ of imagined coasting, which equals $1-\mu h$ at every $k$ in the world. Two gates apply: an excitation gate (speed at least $10^{-3}$, so that a model that stops moving is not credited with conserving everything) and an identifiability gate (velocity directions must vary across trajectories before a $2\times2$ map is fitted: a single coasting trajectory keeps its heading).
+
+\begin{proposition}[Invariants transfer under conjugacy]\label{prop:sys-noether}
+(i) If $\hat F=\phi\circ F\circ\phi^{-1}$ on the support with $\phi$ a homeomorphism, then $C$ is a first integral of the world iff $C\circ\phi^{-1}$ is one of the imagination, and the numbers of functionally independent first integrals agree when $\phi$ is a diffeomorphism. If also $D\circ\phi=g$, a function of the outputs is conserved by imagination iff it is conserved by the world. So a conserved quantity that the world dissipates, or a dissipated one that it conserves, proves that no faithful readout exists, whatever the probe. (ii) For linear dynamics the number of conserved quadratic forms is a similarity invariant, and the forms correspond under $M\mapsto T^\top MT$. (iii) For PushBall coasting, the velocity map is $dI$: no quadratic form of velocity is conserved unless $d=1$, when all three are, and every form decays by exactly $d^2$ per step.
+\end{proposition}
+
+\begin{algorithm}[!htbp]
+\caption{Imagined conservation and dissipation audit}\label{alg:sys-noether}
+\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+\DontPrintSemicolon
+\Input{world model; logged episodes; horizon $K_c$; windows $W_1,\dots$; tolerances}
+\Output{dissipation rate by horizon; conserved forms and their decay per window; same for the world}
+\ForEach{gated start (true coasting path clear of walls for $K_c$ steps)}{
+  imagine $K_c$ zero-action steps from the filtered state; decode positions; $v_k\gets$ per-step displacement\;
+  $r_k\gets\abs{v_{k+1}}/\abs{v_k}$ where $\abs{v_k}\ge$ excitation floor\;
+}
+\ForEach{window $W$}{
+  pool $(v_k,v_{k+1})$, $k\in W$, over starts (each divided by its speed at the window start); identifiability gate\;
+  fit $\hat A_W$ by least squares; conserved forms $\gets$ null space of $\mathcal L_{\hat A_W}$ (tolerance), keep definite ones; decay $\gets|\lambda(\hat A_W)|^2$\;
+}
+repeat on the simulator; report $r_k$ by horizon with intervals, and verdicts: false conservation, broken conservation, rate error\;
+\end{algorithm}
+
+\paragraph{Oracle check.} The undamped spring-ball model has exactly one conserved quadratic form, the shadow energy $\begin{psmallmatrix}1&-h/2\\-h/2&1\end{psmallmatrix}$, to $10^{-17}$ (\cref{fig:sys-oracle}e). The damped model has none (smallest singular value <<or_damped_sv>>). In a random latent gauge the count is unchanged and pulling the form back recovers it to <<or_pullback>>. For planted models with $\hat\mu\in\{0.1,0.5,1\}$, $|\lambda|^2$ equals $1-\hat\mu h$ to $10^{-15}$. The trajectory search with both gates finds one law for the undamped spring (variance ratio <<or_search0>>) and none for the damped one (best ratio <<or_search1>>). A model related to the undamped spring by the nonlinear coordinate change above conserves the transported shadow energy to <<or_conj_drift>>.
+
+\paragraph{Controls on PushBall.} With the same code (\cref{fig:sys-oracle}f), the simulator dissipates at $r_k=<<c_world5>>$ at every horizon, with no conserved form in any window. An undamped planted simulator gives $r_k=1$ and three conserved definite forms (momentum) in every window. One with half friction gives $r_k=<<c_half>>$ and none. A planted simulator that stops dissipating after sixteen steps is detected exactly: $r_k=<<c_world5>>$ up to step 15 and $1$ after, with no conserved form in the first windows and three in the last two. The untrained twins stop moving within fifteen steps. The excitation gate then withholds a verdict, instead of crediting them with conserving everything.
+
+\paragraph{PushBall result.} The trained models dissipate at roughly the right rate for about ten imagined steps and then stop (\cref{fig:sys-conservation}). Their per-step speed ratio is <<c_k5>> at $k=5$ and <<c_k10>> at $k=10$ (world <<c_world5>>), then <<c_k20>> at $k=20$ and <<c_k30>> at $k=30$ (three seeds, 404 gated coasting starts each). Imagined speed has become a conserved quantity the world does not have: at step 39 the imagined ball keeps <<c_ret>> of its speed, where the world's keeps <<c_ret_world>>. The pooled velocity maps confirm the change of regime. Their least-dissipated eigenvalue $|\lambda|^2$ rises from below one in the first window (<<c_eig_w1>>) to above one after step ten (<<c_eig_w2>>), where the world's is <<c_eig_world>>. The lesson: the imagined law is not stationary in horizon. A single belief-diff friction fit over forty steps (\cref{subsec:physid}) averages a roughly right early regime with a frictionless late one.
+
+\paragraph{Is it the training span?} The models were trained with imagined spans of at most sixteen steps, and the non-decay begins between steps fifteen and twenty. We retrained one seed with spans of up to forty steps, using the same data and code. That model keeps dissipating: $r_k=<<s40_k20>>$ at $k=20$ and <<s40_k30>> at $k=30$, and it keeps <<s40_ret>> of its speed at step 39 (against <<c_ret>> for the span-16 seeds). Its late dissipation is still weaker than the world's, and its one-step validation error is higher (<<s40_val>> against <<orig_val>>). A further span-16 model, the rotated-occluder retrain, shows the same late non-decay as the original seeds ($r_{20}=<<yb_k20>>$). One seed per arm supports the training-span explanation without proving it.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/novel_system_conservation.pdf}
+\caption{Imagined conservation and dissipation on PushBall. (a) Median per-step speed ratio of imagined coasting by horizon (95\% episode-bootstrap bands). The world dissipates at $1-\mu h$ throughout, and a planted simulator that stops dissipating after step 16 is shown for reference. The three span-16 seeds reach a ratio of one after about fifteen steps, where the shaded region marks horizons beyond the training span. The span-40 retrain keeps dissipating. (b) Largest $|\lambda|^2$ of the pooled velocity map per window (95\% bootstrap intervals). Values at or above one mean no dissipation in some direction.}
+\label{fig:sys-conservation}
+\end{figure}
+
+\paragraph{Limits and cost.} The audit needs decoded outputs, or a readout, in which the world's laws are known. It needs gating of contacts, because walls break every invariant. It is valid only where the motion is excited. The pooled quadratic-form count is reliable on the oracle and on the planted simulators, but not on the trained models, whose imagined velocity maps are nonlinear and vary with the state (pooled $R^2$ <<c_r2_w1>> in the first window). There the count of conserved forms changes between seeds and windows, and we report the dissipation rate and the eigenvalues instead. Cost: one batch of imagined rollouts and $3\times3$ eigenproblems, seconds. With real coasting data in place of the simulator, the world's rate can be measured without a simulator.
+
+\paragraph{Prior work and what is new.} A frozen DreamerV3 trained on pendulum video contains an energy-like invariant that its imagination lets drift \citep{bao2026invariant}. Latent ODEs can be trained to have discoverable Lie symmetries and first integrals \citep{wiemann2026latentlieode}, and conservation laws can be found in trajectories of real systems \citep{liu2021machine,ray2026ngcg}. What is new here is a post hoc audit of a trained, action-conditioned world model. It compares imagination with the world's full set of quadratic laws and with its dissipation rate, resolved by horizon. Its finding, a regime change at the end of the training span, is invisible to a pooled law fit.
+
+% ----------------------------------------------------------------
+\subsection{What did not work}\label{subsec:novel-system-failed}
+
+\paragraph{A Lie audit of the transition.} We tried to discover the symmetry algebra of the imagined transition: generators of the affine group of the plane acting jointly on observations, velocities and actions, scored by the Lie-derivative residual of eight-step decoded imagination. We normalised each generator by its action on the \emph{true} future outputs, not on the model's own, to avoid the known pitfall that a constant-output model fakes symmetries. The oracle and the planted controls pass: the isotropic simulator has zero residual for all six generators, and a planted anisotropic friction breaks exactly rotation and shear (residual <<lie_aniso>>). The negative control fails. For the linear generators (rotation, scalings, shear), the untrained twins have residuals of <<lie_u_rot>> (rotation, three seeds), as small as the trained models' <<lie_t_rot>>. An output that barely moves is nearly invariant under linear maps about the table centre, whatever its normalisation. Only translation separates trained models (<<lie_t_tx>> for $x$) from untrained ones (<<lie_u_tx>>). The method therefore cannot certify a symmetry without an accuracy gate that we have not validated, and it is not recommended.
+
+\paragraph{Other negative results.}
+\begin{itemize}
+\item The Ho--Kalman perturbation bound (\cref{prop:sys-bound}) is valid but three to four orders of magnitude loose on the oracle. It is useful for ranking how well conditioned each pole is, not as an error bar.
+\item The excitation-coverage prediction failed in the low band: the white-noise model, which saw less low-frequency power, is no worse there (\cref{subsec:novel-frf}).
+\item Counting conserved quadratic forms of pooled imagined velocity maps gives inconsistent verdicts across seeds on PushBall (\cref{subsec:novel-noether}). The horizon-resolved dissipation rate is the robust readout.
+\end{itemize}
+
+% ----------------------------------------------------------------
+\begin{table}[!htbp]
+\centering\small
+\caption{Spring-ball oracle checks for the three methods (exact quantities; all asserted in \texttt{tests/test\_novel\_system.py}).}
+\label{tab:sys-oracle}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & Check & Theory & Measured\\
+\midrule
+Realization & Ho--Kalman poles, $\mu=1$ & $0.945\pm0.0835i$ & error <<or_hk_pole>>\\
+ & wide model with 3 junk modes: Markov difference & 0 & <<or_wide_diff>>\\
+ & nonlinear conjugate model: Markov difference & 0 & <<or_nl_diff>>\\
+ & $\hat\mu$ from $\det\hat A$, models $\mu=0.5,1,2$ & $0.5,1,2$ & <<or_wf>>\\
+ & two-physics model: free / forced $\hat\mu$ & $1$ / $2$ & <<or_tp_free>> / <<or_tp_forced>>\\
+Frequency & estimator vs window functional & 0 & $<10^{-16}$\\
+ & $\abs{H_{\mu=2}/H_{\mu=1}}$ at $\omega=0.1$ & $\approx0.5$ & <<or_mu2_low>>\\
+ & FIR(4) rel.\ error at $\omega=3$, white / AR(1) & $d^4$ / larger & <<lj_w_3>> / <<lj_ar_3>>\\
+Conservation & undamped: conserved forms & 1 (shadow energy) & 1, residual $<10^{-16}$\\
+ & damped ($\mu=1$): conserved forms & 0 & 0 (smallest s.v.\ <<or_damped_sv>>)\\
+ & gauge pull-back of the form & exact & <<or_pullback>>\\
+ & $|\lambda|^2$ for $\hat\mu=0.5$ & 0.95 & <<or_eig05>>\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{PushBall results of the imagined-system audits: mean over three seeds of the per-seed medians, with 95\% two-level bootstrap intervals (seeds, then episodes). The world column is computed with the same code on the simulator. ``In range'': test split, $\mu\in[0.5,2]$; ``held out'': $\mu\in[2.5,3.5]$.}
+\label{tab:sys-realization}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Trained models & World\\
+\midrule
+first-step push gain $G_1/h^2$ & <<m1_g1>> & 1\\
+rel.\ Markov error, 12 steps (range / held out) & <<m1_relerr>> / <<m1_relerr_ho>> & 0\\
+Hankel $\sigma_2/\sigma_1$, $\sigma_3/\sigma_1$, $\sigma_5/\sigma_1$ & <<m1_sv2>>, <<m1_sv3>>, <<m1_sv5>> & 1, <<w_sv3>>, 0\\
+cross-axis lever at $k=12$ & <<m1_cross>> & 0\\
+$\hat\mu_{\rm forced}-\hat\mu_{\rm free}$ (range / held out) & <<m1_dmu>> / <<m1_dmu_ho>> & 0\\
+linearity (push 0.3 / 0.6 vs linearised) & <<m1_lin3>> / <<m1_lin6>> & 1\\
+time-invariance error & <<m1_shift>> & 0\\
+action lesion $\times0.8$ recovered & <<m1_lesion>> & --\\
+\midrule
+FRF gain ratio at $\omega=0.15$ / $1$ / $3$ & <<f_g015>> / <<f_g1>> / <<f_g3>> & 1\\
+FRF phase error at $\omega=1$ / $3$ (rad) & <<f_p1>> / <<f_p3>> & 0\\
+$\abs{\log\rho}$, high band: AR(1) / white-noise retrain & <<d_high_ar>> / <<d_high_w>> & 0\\
+\midrule
+speed ratio $r_k$ at $k=5$ / $20$ / $30$ & <<c_k5>> / <<c_k20>> / <<c_k30>> & <<c_world5>>\\
+speed kept at $k=39$: span 16 / span 40 & <<c_ret>> / <<s40_ret>> & <<c_ret_world>>\\
+\bottomrule
+\end{tabular}
+\end{table}

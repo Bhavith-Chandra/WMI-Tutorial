@@ -1,0 +1,91 @@
+category,quantity,variable,mean,sd
+visible_no_contact,surprise_mean,x,0.0295,0.0038
+visible_no_contact,surprise_mean,y,0.0311,0.0011
+visible_no_contact,surprise_mean,u,0.189,0.0208
+visible_no_contact,surprise_mean,w,0.1588,0.0097
+visible_no_contact,surprise_mean,mu,0.137,0.0108
+visible_no_contact,prior_error_mean,x,0.0252,0.0004
+visible_no_contact,prior_error_mean,y,0.0255,0.0008
+visible_no_contact,prior_error_mean,u,0.2129,0.0093
+visible_no_contact,prior_error_mean,w,0.205,0.0122
+visible_no_contact,prior_error_mean,mu,0.7851,0.0011
+visible_no_contact,posterior_error_mean,x,0.0195,0.0016
+visible_no_contact,posterior_error_mean,y,0.0218,0.0014
+visible_no_contact,posterior_error_mean,u,0.1923,0.0103
+visible_no_contact,posterior_error_mean,w,0.1735,0.0168
+visible_no_contact,posterior_error_mean,mu,0.7805,0.0081
+visible_no_contact,surprise_share,x,0.054,0.0049
+visible_no_contact,surprise_share,y,0.0571,0.0037
+visible_no_contact,surprise_share,u,0.3459,0.0249
+visible_no_contact,surprise_share,w,0.2917,0.0257
+visible_no_contact,surprise_share,mu,0.2513,0.0203
+visible_no_contact,corr_surprise_vs_prior_error,x,0.4634,0.0225
+visible_no_contact,corr_surprise_vs_prior_error,y,0.4136,0.0339
+visible_no_contact,corr_surprise_vs_prior_error,u,0.3297,0.0181
+visible_no_contact,corr_surprise_vs_prior_error,w,0.3199,0.0463
+visible_no_contact,corr_surprise_vs_prior_error,mu,0.0129,0.0112
+occlusion_exit,surprise_mean,x,0.0539,0.0064
+occlusion_exit,surprise_mean,y,0.08,0.0064
+occlusion_exit,surprise_mean,u,0.2677,0.0214
+occlusion_exit,surprise_mean,w,0.4148,0.0402
+occlusion_exit,surprise_mean,mu,0.2812,0.0421
+occlusion_exit,prior_error_mean,x,0.0551,0.0038
+occlusion_exit,prior_error_mean,y,0.0761,0.0043
+occlusion_exit,prior_error_mean,u,0.2243,0.0029
+occlusion_exit,prior_error_mean,w,0.3427,0.0119
+occlusion_exit,prior_error_mean,mu,0.8529,0.0125
+occlusion_exit,posterior_error_mean,x,0.0269,0.0076
+occlusion_exit,posterior_error_mean,y,0.036,0.0063
+occlusion_exit,posterior_error_mean,u,0.2136,0.0079
+occlusion_exit,posterior_error_mean,w,0.4578,0.028
+occlusion_exit,posterior_error_mean,mu,0.8616,0.0192
+occlusion_exit,surprise_share,x,0.049,0.0044
+occlusion_exit,surprise_share,y,0.0729,0.0055
+occlusion_exit,surprise_share,u,0.2443,0.0247
+occlusion_exit,surprise_share,w,0.3776,0.0304
+occlusion_exit,surprise_share,mu,0.2561,0.0373
+occlusion_exit,corr_surprise_vs_prior_error,x,0.6547,0.1095
+occlusion_exit,corr_surprise_vs_prior_error,y,0.6565,0.0775
+occlusion_exit,corr_surprise_vs_prior_error,u,0.3238,0.0813
+occlusion_exit,corr_surprise_vs_prior_error,w,0.3153,0.0336
+occlusion_exit,corr_surprise_vs_prior_error,mu,-0.0108,0.0513
+wall_contact_visible,surprise_mean,x,0.0398,0.001
+wall_contact_visible,surprise_mean,y,0.0414,0.0018
+wall_contact_visible,surprise_mean,u,0.3157,0.0702
+wall_contact_visible,surprise_mean,w,0.2537,0.0125
+wall_contact_visible,surprise_mean,mu,0.1682,0.0209
+wall_contact_visible,prior_error_mean,x,0.0364,0.0013
+wall_contact_visible,prior_error_mean,y,0.0358,0.0005
+wall_contact_visible,prior_error_mean,u,0.6249,0.0428
+wall_contact_visible,prior_error_mean,w,0.5368,0.055
+wall_contact_visible,prior_error_mean,mu,0.7704,0.002
+wall_contact_visible,posterior_error_mean,x,0.0238,0.0017
+wall_contact_visible,posterior_error_mean,y,0.0262,0.0038
+wall_contact_visible,posterior_error_mean,u,0.4941,0.0169
+wall_contact_visible,posterior_error_mean,w,0.4857,0.02
+wall_contact_visible,posterior_error_mean,mu,0.7604,0.0015
+wall_contact_visible,surprise_share,x,0.0487,0.0024
+wall_contact_visible,surprise_share,y,0.0508,0.0053
+wall_contact_visible,surprise_share,u,0.3828,0.0555
+wall_contact_visible,surprise_share,w,0.3114,0.0333
+wall_contact_visible,surprise_share,mu,0.2062,0.0311
+wall_contact_visible,corr_surprise_vs_prior_error,x,0.5584,0.0419
+wall_contact_visible,corr_surprise_vs_prior_error,y,0.5037,0.0896
+wall_contact_visible,corr_surprise_vs_prior_error,u,0.4517,0.0571
+wall_contact_visible,corr_surprise_vs_prior_error,w,0.4339,0.0469
+wall_contact_visible,corr_surprise_vs_prior_error,mu,0.0449,0.0242
+"occluded(sanity, =0 by construction)",surprise_mean,x,0.0,0.0
+"occluded(sanity, =0 by construction)",surprise_mean,y,0.0,0.0
+"occluded(sanity, =0 by construction)",surprise_mean,u,0.0,0.0
+"occluded(sanity, =0 by construction)",surprise_mean,w,0.0,0.0
+"occluded(sanity, =0 by construction)",surprise_mean,mu,0.0,0.0
+"occluded(sanity, =0 by construction)",prior_error_mean,x,0.0397,0.0032
+"occluded(sanity, =0 by construction)",prior_error_mean,y,0.0676,0.003
+"occluded(sanity, =0 by construction)",prior_error_mean,u,0.1756,0.0096
+"occluded(sanity, =0 by construction)",prior_error_mean,w,0.3351,0.002
+"occluded(sanity, =0 by construction)",prior_error_mean,mu,0.8414,0.0082
+"occluded(sanity, =0 by construction)",posterior_error_mean,x,0.0397,0.0032
+"occluded(sanity, =0 by construction)",posterior_error_mean,y,0.0676,0.003
+"occluded(sanity, =0 by construction)",posterior_error_mean,u,0.1756,0.0096
+"occluded(sanity, =0 by construction)",posterior_error_mean,w,0.3351,0.002
+"occluded(sanity, =0 by construction)",posterior_error_mean,mu,0.8414,0.0082

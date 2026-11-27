@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm}, width=0.47\linewidth, height=3.8cm,
+  xmin=0, xmax=60, xlabel={imagined step $k$}, tick label style={font=\footnotesize}, label style={font=\small},
+  title style={font=\footnotesize}, grid=major, grid style={gray!20}]
+\nextgroupplot[title={(a) exact error, wrong friction $\hat\mu$}, ylabel={$\|\hat s_k-s_k\|$}, ymin=0, ymax=0.3,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, at={(0.98,0.02)}, anchor=south east}, legend columns=2]
+  \addplot[very thick, encC] table[x=k,y=e0]{figures/lg/rollout_err.dat}; \addlegendentry{$\hat\mu=0.5$}
+  \addplot[thick, encC, dashed] table[x=k,y=e1]{figures/lg/rollout_err.dat}; \addlegendentry{$0.8$}
+  \addplot[thick, imgC, dashed] table[x=k,y=e2]{figures/lg/rollout_err.dat}; \addlegendentry{$1.25$}
+  \addplot[very thick, imgC] table[x=k,y=e3]{figures/lg/rollout_err.dat}; \addlegendentry{$2$}
+\nextgroupplot[title={(b) $\hat\mu=2$: error and the two bounds}, ylabel={error or bound}, ymode=log, ymin=0.01, ymax=10,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, at={(0.98,0.02)}, anchor=south east}]
+  \addplot[very thick, imgC] table[x=k,y=e3]{figures/lg/rollout_err.dat}; \addlegendentry{exact error}
+  \addplot[thick, black, dashed] table[x=k,y=traj]{figures/lg/rollout_err.dat}; \addlegendentry{trajectory-wise bound \eqref{eq:error-traj}}
+  \addplot[thick, greyC, dash dot] table[x=k,y=unif]{figures/lg/rollout_err.dat}; \addlegendentry{uniform bound}
+\end{groupplot}
+\end{tikzpicture}

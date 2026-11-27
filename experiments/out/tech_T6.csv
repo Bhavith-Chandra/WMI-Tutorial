@@ -1,0 +1,6 @@
+detector,auroc_seed0,auroc_seed1,auroc_seed2,auroc_mean,spearman_mean
+mirror,0.6674,0.6946,0.6651,0.6757,0.293
+composition,0.675,0.6975,0.6445,0.6723,0.3288
+null_action_turn,0.5101,0.5023,0.4404,0.4843,-0.0379
+noise_resample,0.5638,0.538,0.5487,0.5501,0.0651
+cross_seed_disagreement,0.7255,0.7125,0.7352,0.7244,0.3911

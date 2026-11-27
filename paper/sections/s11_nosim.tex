@@ -1,0 +1,66 @@
+% ================================================================
+\section{Auditing without a simulator}\label{sec:nosim}
+% ================================================================
+
+Most world models that matter have no simulator behind them. A video model of a kitchen, a driving model trained on fleet logs, a robot model learned from teleoperation: none comes with a function that returns the true state, lets you set it, and runs the world forward. Everything in Part~II that compares imagination with ``the simulator'' needs a substitute. This chapter says which substitutes exist, what each can and cannot establish, and demonstrates one of them on PushBall, pretending that we do not have its simulator and then checking the answers against it. Apart from that demonstration, the substitutes below are recommendations we have not tested.
+
+\subsection{What still works}\label{subsec:nosim-menu}
+
+\paragraph{Example.} You audit a video world model of a tabletop robot. You cannot read the true state of the objects, but you know some things about the world: the table is symmetric left to right; an object that is not touched does not start moving; and you can stage a few real pushes and film them. \Cref{tab:nosim} lists what each kind of knowledge buys.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Substitutes for a simulator. Each establishes some claims and cannot establish others; the right column is the one to remember.}
+\label{tab:nosim}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Substitute & Needs & Can establish & Cannot establish \\
+\midrule
+metamorphic tests (\cref{subsec:metamorphic}) & a relation the world obeys, and its domain & that the imagined law is wrong (a violation) & that it is right; wrong constants can respect every symmetry \\
+self-consistency (composition) & the model only & that imagination disagrees with the model's own step-by-step use & which of the two is wrong \\
+cross-seed and cross-model agreement (\cref{subsec:crossseed}) & several independently trained models, or the cheaper variants below & which beliefs are not determined by the data and training & errors all models share \\
+paired real interventions & a few staged actions with recorded outcomes & action effects and counterfactuals on the staged cases & anything outside the staged cases \\
+natural experiments & logs in which actions varied for reasons unrelated to the state & action effects, if the variation really is unrelated & effects of variables that never varied \\
+partial ground truth & some variables measured on some episodes (perception labels, odometry, tags) & State and Law claims for those variables & claims about unmeasured variables \\
+log replay & recorded scenes re-simulated with the model's or a planner's actions & short-horizon Law and Lever claims for the ego agent & how other agents would have reacted (non-reactive replay) \\
+decision outcomes & real executions of plans chosen in the model & the exploitability gap and selection-induced optimism & which belief caused a failure \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two rules of use. First, self-generated evidence (self-consistency, agreement) can only \emph{flag} a problem; external evidence (relations, staged interventions, partial labels, outcomes) is needed to \emph{confirm} one. Second, the triangulation standard of \cref{subsec:triangulation} still applies, with substitutes in the corners: representation evidence from partial labels, intervention evidence from staged or natural experiments, behaviour evidence from metamorphic tests and outcomes. A belief supported only by self-generated evidence is not established.
+
+\paragraph{In driving, ``no simulator'' usually means ``partial simulator''.} A driving stack produces a great deal of partial ground truth as a by-product: three-dimensional box tracks from the perception labelling pipeline, ego odometry and vehicle-bus signals that give the ego state and ego actions almost exactly, high-definition maps, and lidar depth. With these, State and Law claims about the ego vehicle and tracked agents are checkable by probes and belief diffs on labelled episodes; a belief diff of imagined ego motion against a kinematic bicycle model (wheelbase, steering gain, deceleration limit, latency) is a natural first audit. Log-replay simulators that re-run recorded scenes \citep{gulino2023waymax} and closed-loop simulators \citep{dosovitskiy2017carla} supply the world side of Lever and Stake tests for the ego vehicle, with the caveat that other agents in non-reactive replay do not respond. How \emph{other agents} respond to the ego vehicle, the most safety-relevant lever in driving, is the hardest belief to check, because neither logs nor most simulators contain the answer.
+
+\paragraph{Metamorphic relations for driving.} Useful relations include: a change of weather or lighting should not change the imagined dynamics; inserting a parked car far from the ego lane should not change the ego-lane prediction; shifting all timestamps should not change anything. Image-level versions of such relations are standard in testing perception for driving \citep{tian2018deeptest,zhang2018deeproad}. One relation is a trap: mirror symmetry holds for a ball on a table but not for traffic, because mirroring a scene from right-hand to left-hand traffic changes the rules the other agents follow. The mirror test is valid only if the map and the traffic rules are mirrored too, which is a domain gate of exactly the kind \cref{subsec:metamorphic} warns about.
+
+\paragraph{Natural experiments need a reason to believe the variation is unrelated.} Fleet actions vary mostly because the driver or planner responded to the scene, which confounds any naive estimate of action effects. Variation is closer to random when it comes from software-version rollouts, A/B tests of planner configurations, or thresholds in a planner's logic, which permit instrumental-variable, propensity-weighting and regression-discontinuity estimates \citep{peters2017elements}. State which of these you used and why its assumption holds.
+
+\paragraph{Decision outcomes need a safety protocol.} Executing plans chosen in the model is how the exploitation audit measures optimism, but executing arbitrary candidate plans on a public road is not acceptable. Use shadow mode (compare the model-based planner's choices with the production planner's or the human's, without executing them), open-loop comparison against logs, and closed-course execution for the plans that must be run.
+
+\subsection{Cross-seed agreement}\label{subsec:crossseed}
+
+Cross-seed and cross-model agreement is \adapted\ from ensemble disagreement \citep{chua2018pets}. It supplies \emph{behaviour} evidence that can only flag; metamorphic tests and a few labelled episodes are its natural partners.
+
+\paragraph{Example.} Train the same world model three times with different random seeds and give all three the same observations and the same pushes. Where their imagined futures agree, the data and the architecture have pinned down the belief; where they disagree, at least two of them are wrong about something, and you have found it without any ground truth.
+
+\paragraph{Definition.} For models $\M_1,\dots,\M_n$ trained on the same data, the \emph{disagreement} at horizon $k$ is the mean pairwise distance between their decoded (or commonly read) imagined trajectories from the same history and actions, $D_k=\binom n2^{-1}\sum_{i<j}d(\hat y^{(i)}_k,\hat y^{(j)}_k)$. Per episode it is a \emph{detector}: rank episodes by disagreement and ask whether the top of the ranking contains the episodes with the largest true error. Comparing latents directly across models needs a rotation-invariant measure such as CKA \citep{kornblith2019similarity}; networks trained from different seeds are known to learn overlapping but not identical features \citep{li2016convergent}. Agreement between models of different families, where available, is stronger evidence than agreement between seeds.
+
+\paragraph{When several trained models are unaffordable.} A production world model may take weeks to train, so ``three seeds'' is a research luxury. Cheaper stand-ins exist, each with a cost: checkpoints from late in one training run (cheap, but they share most of their errors, so disagreement understates uncertainty); several heads, or dropout masks, on one trunk (cheap, but the shared trunk hides the trunk's errors); fine-tuning from one checkpoint with different seeds and data orders (moderate cost, more diverse); and, for untrained twins, a re-initialized copy of the architecture, which costs nothing. The last resort is a single model with intervals bootstrapped over episodes and an explicit statement that seed variance was not measured. Every stand-in moves the detector further toward agreement on shared errors, which is the weakness the demonstration below exposes.
+
+\paragraph{Recipe.} (i) Train at least three seeds, or use the stand-ins above. (ii) Imagine from matched starts and compute $D_k$. (iii) As a detector, report AUROC against whatever error signal you can measure on a few episodes (here, the simulator; in practice, staged real outcomes or labelled episodes). (iv) Compare it with the metamorphic detectors and with a trivial one, such as sensitivity to resampled observation noise.
+
+\paragraph{Demo.} On PushBall (\cref{fig:nosim}a), the three seeds disagree by 0.006, 0.025 and 0.041 (table widths) at one, eight and sixteen imagined steps, about 40\% of their true error (0.013, 0.056, 0.106). The seeds agree with each other more than with the world, and averaging them barely helps (0.103 against 0.106 at sixteen steps). As detectors of the quarter of episodes with the largest true error (\cref{fig:nosim}b), the headline is that \emph{the best detector, cross-seed disagreement, reaches AUROC 0.72}; mirror and composition violations reach 0.68 and 0.67, sensitivity to resampled observation noise is near chance (0.55), and turning under zero pushes is uninformative (0.48). At a 5\% false-alarm rate it catches 21\% of the high-error episodes (mirror 17\%, composition 15\%). That is far too little for a run-time monitor; it is useful as a triage signal for deciding which episodes to label. And none of these detectors can see the model's largest belief error. All three seeds imagine the same compressed friction (\cref{subsec:physid}); they agree about it, so their disagreement is silent, and a wrong constant respects every symmetry.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/tech/fig_tech_T6.pdf}
+\caption{Auditing without a simulator, PushBall. (a) Disagreement between three seeds' imagined trajectories, against the true error of one seed and of their average, which only a simulator can measure. (b) AUROC of simulator-free detectors for the quarter of episodes with the largest true error (bars: mean; lines: range over seeds; dotted: chance). Notice that the seeds disagree far less than they err, and that the best detector is only moderately good.}
+\label{fig:nosim}
+\end{figure}
+
+\paragraph{What it can and cannot show.} Disagreement finds beliefs that the data and training leave undetermined, and flags episodes worth checking. It is blind to errors all models share, which are often the systematic ones: a missing variable, a wrong constant, a bias of the architecture or of the data. Agreement is not evidence of correctness.
+
+We argue that this is the central lesson of auditing without a simulator: \emph{consistency-based detectors catch errors that differ across models and are blind to errors all models share.} Shared errors are exactly the ones a training pipeline produces systematically, so an audit that relies only on self-consistency will be most confident where it should be least. The remedy is a small amount of external evidence aimed at the beliefs that matter: a few staged interventions, a few labelled episodes, a relation the world must obey, chosen by first asking which beliefs are at stake (\cref{sec:stake}).
+
+\summaryev To show that a belief of a model without a simulator is wrong, the guide asks for a metamorphic violation above twice the noise floor on the relation's domain (behaviour), staged real interventions or natural experiments in which the action varied independently of the state (intervention), and partial labels for the variable concerned (representation). Self-consistency and cross-seed disagreement say where to look; they do not count as a corner.

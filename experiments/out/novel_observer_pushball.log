@@ -1,0 +1,186 @@
+test_unflagged base_trained 0 S [1.    0.999 0.875 0.874 0.159] gain [0.963 1.014 1.336 1.3   0.107] X_clear own/refit [[4.07 3.86]
+ [4.08 3.92]] {} 58
+test_unflagged base_untrained 0 S [0.998 0.968 0.589 0.502 0.042] gain [0.368 0.423 0.2   0.294 0.125] X_clear own/refit [[4282.58 3804.48]
+ [  38.88   36.19]] {} 105
+test_unflagged aux_trained 0 S [0.999 0.998 0.798 0.769 0.823] gain [0.718 0.83  0.842 1.022 0.071] X_clear own/refit [[7.9  8.15]
+ [7.83 8.11]] {'head_r2_vs_bayes_mean': 0.824758008909865, 'head_r2_vs_true_mu': 0.8145571825961099} 153
+test_unflagged aux_untrained 0 S [0.998 0.968 0.589 0.502 0.042] gain [0.368 0.423 0.2   0.294 0.125] X_clear own/refit [[4282.58 3804.48]
+ [  38.88   36.19]] {} 199
+test_unflagged base_trained 1 S [1.    0.999 0.877 0.857 0.139] gain [ 0.967  1.065  1.111  1.102 -0.003] X_clear own/refit [[4.09 4.03]
+ [4.18 4.11]] {} 240
+test_unflagged base_untrained 1 S [0.998 0.962 0.647 0.449 0.056] gain [0.291 0.34  0.188 0.273 0.127] X_clear own/refit [[4405.65 3671.22]
+ [  29.71   36.01]] {} 275
+test_unflagged aux_trained 1 S [0.999 0.998 0.79  0.748 0.812] gain [0.768 0.81  0.742 0.843 0.136] X_clear own/refit [[8.06 9.04]
+ [8.08 9.06]] {'head_r2_vs_bayes_mean': 0.8140302291224849, 'head_r2_vs_true_mu': 0.8039071909989366} 334
+test_unflagged aux_untrained 1 S [0.998 0.962 0.647 0.449 0.056] gain [0.291 0.34  0.188 0.273 0.127] X_clear own/refit [[4405.65 3671.22]
+ [  29.71   36.01]] {} 382
+test_unflagged base_trained 2 S [1.    0.999 0.888 0.866 0.153] gain [1.117 1.106 1.31  1.137 0.075] X_clear own/refit [[4.06 3.9 ]
+ [4.14 3.94]] {} 422
+test_unflagged base_untrained 2 S [0.999 0.966 0.629 0.434 0.038] gain [0.418 0.408 0.231 0.271 0.181] X_clear own/refit [[4388.36 3779.39]
+ [  31.34   39.57]] {} 468
+test_unflagged aux_trained 2 S [0.999 0.998 0.794 0.771 0.814] gain [ 0.801  0.86   0.96   1.009 -0.03 ] X_clear own/refit [[8.1  7.51]
+ [8.08 7.52]] {'head_r2_vs_bayes_mean': 0.8151562741953003, 'head_r2_vs_true_mu': 0.8043801642984197} 505
+test_unflagged aux_untrained 2 S [0.999 0.966 0.629 0.434 0.038] gain [0.418 0.408 0.231 0.271 0.181] X_clear own/refit [[4388.36 3779.39]
+ [  31.34   39.57]] {} 545
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all base_trained 0 S [0.995 0.991 0.846 0.847 0.144] gain [0.963 1.003 1.325 1.334 0.088] X_clear own/refit [[0.3  0.16]
+ [0.3  0.16]] {} 64
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all base_untrained 0 S [0.993 0.962 0.577 0.49  0.042] gain [0.369 0.427 0.202 0.289 0.125] X_clear own/refit [[307.4  157.78]
+ [  2.87   1.53]] {} 104
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all aux_trained 0 S [0.994 0.99  0.773 0.744 0.799] gain [0.725 0.841 0.841 1.015 0.082] X_clear own/refit [[0.58 0.34]
+ [0.58 0.34]] {'head_r2_vs_bayes_mean': 0.8035915980670532, 'head_r2_vs_true_mu': 0.8095272412908515} 148
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all aux_untrained 0 S [0.993 0.962 0.577 0.49  0.042] gain [0.369 0.427 0.202 0.289 0.125] X_clear own/refit [[307.4  157.78]
+ [  2.87   1.53]] {} 187
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all base_trained 1 S [0.995 0.991 0.847 0.832 0.119] gain [ 0.967  1.055  1.093  1.153 -0.002] X_clear own/refit [[0.3  0.17]
+ [0.31 0.17]] {} 224
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all base_untrained 1 S [0.994 0.956 0.633 0.438 0.052] gain [0.291 0.343 0.184 0.273 0.139] X_clear own/refit [[316.37 152.69]
+ [  2.18   1.51]] {} 270
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all aux_trained 1 S [0.994 0.99  0.767 0.725 0.789] gain [0.772 0.814 0.739 0.852 0.115] X_clear own/refit [[0.59 0.38]
+ [0.59 0.38]] {'head_r2_vs_bayes_mean': 0.7948564314438843, 'head_r2_vs_true_mu': 0.802791300818624} 310
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all aux_untrained 1 S [0.994 0.956 0.633 0.438 0.052] gain [0.291 0.343 0.184 0.273 0.139] X_clear own/refit [[316.37 152.69]
+ [  2.18   1.51]] {} 352
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all base_trained 2 S [0.995 0.991 0.858 0.841 0.138] gain [1.112 1.086 1.313 1.176 0.083] X_clear own/refit [[0.3  0.16]
+ [0.3  0.17]] {} 382
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all base_untrained 2 S [0.994 0.96  0.616 0.423 0.031] gain [0.42  0.411 0.236 0.274 0.173] X_clear own/refit [[315.64 157.39]
+ [  2.3    1.67]] {} 402
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all aux_trained 2 S [0.994 0.991 0.77  0.744 0.792] gain [ 0.805  0.868  0.963  1.03  -0.017] X_clear own/refit [[0.6  0.32]
+ [0.6  0.32]] {'head_r2_vs_bayes_mean': 0.7950183400024178, 'head_r2_vs_true_mu': 0.7997414298660849} 425
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+test_all aux_untrained 2 S [0.994 0.96  0.616 0.423 0.031] gain [0.42  0.411 0.236 0.274 0.173] X_clear own/refit [[315.64 157.39]
+ [  2.3    1.67]] {} 447
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/home/claude/experiments/novel/observer/run_pushball.py:75: RuntimeWarning: Mean of empty slice
+  return dict(per_seed=pts.tolist(), per_seed_ci=[c.tolist() for c in ci_seed], mean=np.nanmean(pts, 0).tolist(),
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged base_trained 0 S [ 1.     0.998  0.847  0.829 -0.002] gain [ 0.827  0.891  1.206  1.597 -0.   ] X_clear own/refit [[5.26 6.12]
+ [2.95 2.98]] {} 35
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged base_untrained 0 S [ 0.999  0.972  0.725  0.675 -0.001] gain [0.261 0.32  0.209 0.258 0.   ] X_clear own/refit [[5133.05 4397.07]
+ [   9.77   13.94]] {} 70
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged aux_trained 0 S [0.999 0.998 0.774 0.757 0.037] gain [0.675 0.763 0.623 1.043 0.135] X_clear own/refit [[6.12 6.07]
+ [4.62 4.58]] {'head_r2_vs_bayes_mean': -13.601925573154467, 'head_r2_vs_true_mu': -13.049167068580221} 98
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged aux_untrained 0 S [ 0.999  0.972  0.725  0.675 -0.001] gain [0.261 0.32  0.209 0.258 0.   ] X_clear own/refit [[5133.05 4397.07]
+ [   9.77   13.94]] {} 130
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged base_trained 1 S [ 0.999  0.999  0.846  0.824 -0.002] gain [ 0.763  0.911  1.132  1.468 -0.   ] X_clear own/refit [[5.28 5.59]
+ [3.08 3.07]] {} 157
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged base_untrained 1 S [ 0.999  0.971  0.748  0.631 -0.   ] gain [0.345 0.265 0.289 0.285 0.   ] X_clear own/refit [[5273.33 4261.82]
+ [   8.34   12.68]] {} 186
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged aux_trained 1 S [ 0.999  0.998  0.766  0.735 -0.003] gain [ 0.627  0.622  0.536  0.999 -0.   ] X_clear own/refit [[6.2  7.37]
+ [4.66 5.31]] {'head_r2_vs_bayes_mean': -14.379611493254723, 'head_r2_vs_true_mu': -13.7963246110855} 215
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged aux_untrained 1 S [ 0.999  0.971  0.748  0.631 -0.   ] gain [0.345 0.265 0.289 0.285 0.   ] X_clear own/refit [[5273.33 4261.82]
+ [   8.34   12.68]] {} 252
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged base_trained 2 S [ 0.999  0.999  0.854  0.816 -0.002] gain [ 0.891  0.973  1.275  1.341 -0.   ] X_clear own/refit [[5.53 5.57]
+ [3.06 2.99]] {} 291
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged base_untrained 2 S [ 0.999  0.97   0.746  0.594 -0.   ] gain [ 0.297  0.28   0.227  0.15  -0.   ] X_clear own/refit [[5294.65 4364.35]
+ [   7.76   13.62]] {} 329
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged aux_trained 2 S [0.999 0.999 0.779 0.748 0.035] gain [0.717 0.708 0.91  1.09  0.103] X_clear own/refit [[5.58 5.89]
+ [4.5  4.34]] {'head_r2_vs_bayes_mean': -13.872740025086983, 'head_r2_vs_true_mu': -13.308040049309714} 365
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_unflagged aux_untrained 2 S [ 0.999  0.97   0.746  0.594 -0.   ] gain [ 0.297  0.28   0.227  0.15  -0.   ] X_clear own/refit [[5294.65 4364.35]
+ [   7.76   13.62]] {} 398
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/home/claude/experiments/novel/observer/run_pushball.py:75: RuntimeWarning: Mean of empty slice
+  return dict(per_seed=pts.tolist(), per_seed_ci=[c.tolist() for c in ci_seed], mean=np.nanmean(pts, 0).tolist(),
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all base_trained 0 S [ 0.999  0.998  0.847  0.825 -0.01 ] gain [ 8.300e-01  8.900e-01  1.201e+00  1.657e+00 -1.000e-03] X_clear own/refit [[3.65 5.41]
+ [2.05 2.65]] {} 23
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all base_untrained 0 S [ 0.999  0.97   0.729  0.671 -0.01 ] gain [ 0.269  0.326  0.22   0.24  -0.001] X_clear own/refit [[3516.4  3858.17]
+ [   6.72   12.34]] {} 47
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all aux_trained 0 S [0.999 0.998 0.774 0.749 0.049] gain [0.681 0.785 0.615 1.026 0.145] X_clear own/refit [[4.22 5.37]
+ [3.21 4.05]] {'head_r2_vs_bayes_mean': -13.489493517300279, 'head_r2_vs_true_mu': -12.843764312718282} 85
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all aux_untrained 0 S [ 0.999  0.97   0.729  0.671 -0.01 ] gain [ 0.269  0.326  0.22   0.24  -0.001] X_clear own/refit [[3516.4  3858.17]
+ [   6.72   12.34]] {} 118
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all base_trained 1 S [ 0.999  0.998  0.845  0.817 -0.01 ] gain [ 0.776  0.918  1.154  1.497 -0.002] X_clear own/refit [[3.66 4.95]
+ [2.13 2.74]] {} 153
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all base_untrained 1 S [ 0.999  0.969  0.751  0.624 -0.01 ] gain [0.342 0.268 0.286 0.289 0.001] X_clear own/refit [[3613.07 3736.89]
+ [   5.78   11.37]] {} 196
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all aux_trained 1 S [0.999 0.998 0.767 0.728 0.006] gain [0.628 0.643 0.534 0.99  0.015] X_clear own/refit [[4.28 6.56]
+ [3.25 4.72]] {'head_r2_vs_bayes_mean': -14.256824379337646, 'head_r2_vs_true_mu': -13.57821524433866} 233
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all aux_untrained 1 S [ 0.999  0.969  0.751  0.624 -0.01 ] gain [0.342 0.268 0.286 0.289 0.001] X_clear own/refit [[3613.07 3736.89]
+ [   5.78   11.37]] {} 276
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all base_trained 2 S [ 0.999  0.999  0.854  0.811 -0.01 ] gain [8.90e-01 9.61e-01 1.29e+00 1.40e+00 1.00e-03] X_clear own/refit [[3.82 4.94]
+ [2.12 2.65]] {} 318
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all base_untrained 2 S [ 0.999  0.969  0.748  0.588 -0.01 ] gain [0.296 0.288 0.223 0.148 0.002] X_clear own/refit [[3629.41 3826.68]
+ [   5.4    12.09]] {} 361
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all aux_trained 2 S [0.999 0.999 0.78  0.743 0.041] gain [0.722 0.727 0.918 1.134 0.09 ] X_clear own/refit [[3.87 5.24]
+ [3.13 3.84]] {'head_r2_vs_bayes_mean': -13.7587990317338, 'head_r2_vs_true_mu': -13.100882596375218} 404
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+heldout_all aux_untrained 2 S [ 0.999  0.969  0.748  0.588 -0.01 ] gain [0.296 0.288 0.223 0.148 0.002] X_clear own/refit [[3629.41 3826.68]
+ [   5.4    12.09]] {} 446
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/home/claude/experiments/novel/observer/run_pushball.py:75: RuntimeWarning: Mean of empty slice
+  return dict(per_seed=pts.tolist(), per_seed_ci=[c.tolist() for c in ci_seed], mean=np.nanmean(pts, 0).tolist(),
+/usr/local/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,

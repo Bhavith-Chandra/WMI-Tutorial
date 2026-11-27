@@ -1,0 +1,14 @@
+% ================================================================
+\section*{How to read this guide}\label{sec:howto}
+\addcontentsline{toc}{section}{How to read this guide}
+% ================================================================
+
+The guide has five parts. Part~I explains what a world model is, why it needs its own interpretability, and what it would mean to understand one. Part~II is the toolkit, one chapter per thing a world model believes, plus a chapter on intervening in imagination. Part~III, the guide's main contribution, presents methods developed specifically for world models, each of which compares the model with a reference the world provides. Part~IV puts the tools to work: two complete audits of small world models, a chapter on auditing when no simulator exists, a step-by-step protocol and a field guide to mistakes. Part~V lists open problems and the main takeaways. Every technique in Part~II is presented the same way: a sentence on where it comes from and how it is labelled (\lit, \adapted\ from another field, or \proposed\ here) together with the kind of evidence it provides, then an example, a definition, a recipe, a demonstration, and what it can and cannot show. Each chapter closes with a short summary of the evidence for its main claim. Where we state an opinion we say so (``we argue''), and we keep opinions apart from results. Three paths through the guide:
+
+\begin{description}[leftmargin=0.4cm, itemsep=2pt]
+\item[If you are new to the subject] read Part~I in full, including the glossary (\cref{subsec:primer}); then \cref{sec:state}, the belief diff and metamorphic tests of \cref{sec:law} (\cref{subsec:physid,subsec:metamorphic}), and \cref{sec:intervene}; then the opening of Part~III (\cref{sec:native}); then Case~A (\cref{subsec:caseA}), which shows a whole audit, mistakes included; then the takeaways (\cref{sec:takeaways}).
+\item[If you need to audit a model] read \cref{sec:understand} for the standard of evidence, then the playbook (\cref{sec:playbook}), going back to each technique as the playbook points to it; if you have no simulator, read \cref{sec:nosim} first. \Cref{subsec:costs} says what each step costs and what it needs, \cref{subsec:assurance} how the results enter a safety case, and the pitfalls (\cref{sec:pitfalls}) double as a reviewing checklist.
+\item[If you are a researcher] read \cref{sec:why,sec:understand} for our position, then Part~III in full, the techniques labelled \proposed, the case studies, and the research agenda (\cref{sec:open}). Proofs are in \cref{app:proofs}.
+\end{description}
+
+\noindent Prerequisites: graduate-level machine learning (supervised learning, gradient training, recurrent and transformer networks), linear algebra at the level of eigenvalues and pseudoinverses, and the words state, action, policy and return. We explain the rest as we go, including the few facts from filtering, control and causal inference that we use.

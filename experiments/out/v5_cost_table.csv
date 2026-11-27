@@ -1,0 +1,21 @@
+technique,wallclock_s_mean_per_run,wallclock_s_max,cpu_s_mean_per_run,loadavg_1min_mean,n_runs,cpu_threads,data_per_run,needs_simulator,needs_ground_truth_labels,needs_real_executions,needs_retraining,notes
+"Probes + controls (trained, twin, obs baselines)",28.78,28.78,13.21,5.69,1,2,episodes=2100;feature_sets=4;bootstrap=200,no,yes (state labels),no,no (twin = saved init weights),"episode-split CV; seed 0, 4 feature sets"
+Transfer vs refit / calibration (B4),44.59,46.61,17.44,7.04,3,2,episodes=2100,no,yes,no,no,"per seed, both scopes and both probes"
+Belief diff (T1),2.11,2.9,1.36,5.24,3,2,episodes=1200;transitions=96000,only to validate the estimator,no for the fit; true parameter to score it,no,no,"40-step imagination, null + logged pushes, 2 splits"
+Logged-push confound check (B2),26.11,31.87,10.36,7.24,3,2,episodes=600;transitions=76800,world check only,true parameter to score,no,no,
+Metamorphic tests (T2),15.63,36.09,13.85,4.83,3,2,episodes=600;transitions=48000;encodes=2400,no,no (true error only for reference),no,no,mirror + noise floor + composition
+Controllability Gramian (T3),2.64,5.79,1.65,4.85,3,2,starts=200;horizon=8,for the comparison (or known dynamics),yes (readout labels),no,no,"200 starts, K = 8, vmap(jacrev)"
+Gramian nulls (B3),225.92,307.83,144.29,5.75,3,2,starts=200;horizon=8;null_probes=71,no,yes,no,no,twin + 20 shuffled-label + 50 random readouts + shuffled actions
+Surprise decomposition (T4),14.53,17.05,8.14,5.65,3,2,episodes=2100,no,yes (for error correlation),no,no,
+Interventional graph (T5),1.33,2.12,0.77,5.62,3,2,states=600;edits=15,for the comparison,yes,no,no,whitened + Euclidean
+Joint edits + support filter,20.68,20.68,7.86,6.16,1,2,episodes=600;horizon=16;conditions=3,yes (matched world edit),yes,no,no,"seed 0; 2 metrics x (edit, random)"
+"DAS / interchange, one restart (fit)",151.12,151.12,57.37,7.3,1,2,pairs=4000;iters=400;batch=256;K_train=7,yes (counterfactual targets),yes,no,no,"velocity, 4000 pairs, 400 steps; x4 restarts x seeds x variables in a full audit"
+DAS evaluation,2.68,2.68,1.81,7.3,1,2,pairs=1500;horizon=16,yes,yes,no,no,"1500 pairs, 16 steps"
+"Exploitation audit: XGap, Omega, null (B5)",8.33,8.84,3.26,7.28,6,2,episodes=200;candidates=256;horizon=10;sigma=1.0,"yes, or real executions of all candidates",no,yes without a simulator (unsafe on road),no,"200 episodes x 256 candidates x 10 steps, per force scale"
+WM-relative guarantee (C6),3.28,4.75,1.29,7.28,6,2,episodes=200;horizon=10,no if executed trajectories are logged with state labels,yes (true next position),yes (the deployed policy's trajectories),no,
+Decision relevance + graph (B1 intervention corner),30.59,38.72,14.33,7.16,9,2,episodes=200;candidates=256;horizon=10,yes (true planner on edited state),yes,no,no,per model
+Representation corner (B1),23.03,29.16,10.44,7.2,9,2,episodes=2100,no,yes,no,no,per model
+Behaviour corner (B1),6.11,12.49,2.88,7.16,9,2,episodes=600;transitions=24000,no,true parameter to score,no,no,per model
+Cross-seed disagreement (T6),0.0,0.0,0.0,5.97,1,2,seeds=3;episodes=600,no,no (yes to score as a detector),no,YES: >= 3 independently trained models,cost here excludes training (~165 s per seed for PushBall)
+Encoding pass (shared),13.38,27.77,6.61,5.53,3,2,episodes=2700;steps=64,no,no,no,no,1500 train + 2 x 600 test/held-out episodes
+Training one PushBall RSSM (reference),165,,,,3,1,4000 episodes x 3000 iterations,data only,no,no,-,"from experiments/README.md runtime section (v4), not re-measured"

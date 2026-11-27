@@ -1,0 +1,46 @@
+{
+ "probes_with_controls": [
+  {
+   "seconds": 28.775803804397583,
+   "cpu_seconds": 13.209717853999997,
+   "threads": 2,
+   "loadavg_1min": 5.6923828125,
+   "episodes": 2100,
+   "feature_sets": 4,
+   "bootstrap": 200
+  }
+ ],
+ "joint_edits": [
+  {
+   "seconds": 20.677776336669922,
+   "cpu_seconds": 7.859712622,
+   "threads": 2,
+   "loadavg_1min": 6.15576171875,
+   "episodes": 600,
+   "horizon": 16,
+   "conditions": 3
+  }
+ ],
+ "DAS_one_restart": [
+  {
+   "seconds": 151.12407112121582,
+   "cpu_seconds": 57.374273506,
+   "threads": 2,
+   "loadavg_1min": 7.3037109375,
+   "pairs": 4000,
+   "iters": 400,
+   "batch": 256,
+   "K_train": 7
+  }
+ ],
+ "DAS_eval": [
+  {
+   "seconds": 2.6842188835144043,
+   "cpu_seconds": 1.8051457870000007,
+   "threads": 2,
+   "loadavg_1min": 7.3037109375,
+   "pairs": 1500,
+   "horizon": 16
+  }
+ ]
+}

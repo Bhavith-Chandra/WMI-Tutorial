@@ -1,0 +1,29 @@
+{
+ "beta1.0": {
+  "dprime_violation": 0.23510497527091376,
+  "dprime_lawful_control": 0.0,
+  "specificity": 1.0
+ },
+ "beta0.86": {
+  "dprime_violation": 0.23510497527091376,
+  "dprime_lawful_control": 0.036573987629815986,
+  "specificity": 0.8444355012578044
+ },
+ "beta0.0": {
+  "dprime_violation": 0.23510497527091376,
+  "dprime_lawful_control": 0.26124276878440006,
+  "specificity": -0.1111749910156834
+ },
+ "muhat0.5": {
+  "dprime_violation": 0.22133409639890742,
+  "dprime_lawful_control": 0.04434503920668665
+ },
+ "muhat1.0": {
+  "dprime_violation": 0.23510497527091376,
+  "dprime_lawful_control": 0.0
+ },
+ "muhat2.0": {
+  "dprime_violation": 0.27666000136637126,
+  "dprime_lawful_control": 0.08866737647838797
+ }
+}

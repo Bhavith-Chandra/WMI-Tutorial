@@ -1,0 +1,266 @@
+% ================================================================
+\section{Two worked case studies}\label{sec:cases}
+% ================================================================
+
+This chapter audits two world models of PushBall from start to finish. Case~A is the recurrent model of \cref{subsec:pushball}; Case~B is a small transformer trained on the same data. Each step states its question and procedure, then shows what the first, natural analysis says, what the controls say, and how to read the result. The point is not the PushBall numbers. It is to show how an audit proceeds, how often the first analysis gives the wrong answer, and how each wrong answer is caught. Numbers are means over three training seeds; \cref{app:experiments} gives settings and intervals, and \cref{app:code} gives tested code for the main steps.
+
+% ----------------------------------------------------------------
+\subsection{Case A: a recurrent state-space world model}\label{subsec:caseA}
+% ----------------------------------------------------------------
+
+\paragraph{Setup.} The model, planner and data are those of \cref{subsec:pushball}. The variables of interest are position $p_x,p_y$, velocity $q_x,q_y$ and friction $\mu$. To know how much of each the observations make available, we built an oracle that knows the dynamics: a Kalman filter recovers velocity from the observations at $R^2$ 0.97--0.98, and a Bayesian estimator over a grid of frictions recovers friction at $R^2=0.971$. Edits are applied at $t_0=24$ on 600 test episodes; the tolerance is $\tau=0.02$.
+
+\subsubsection*{Step 1. State: what is in the latent?}
+
+\paragraph{Question.} Is velocity in the latent beyond the input, and does the model carry it through occlusion? \emph{Procedure.} Fit ridge probes from the latent to each variable, separately on visible and on occluded steps. Fit the same probe class on the controls: the last two observations; the last eight observations and actions; two fixed random-feature hashes of that window (pure memorization controls); and the untrained twin's latent. Report the margin over the strongest control and the score as a fraction of the oracle's.
+
+\paragraph{First attempt.} One probe and one baseline, fitted across both regimes: the latent reads $q_y$ at $R^2=0.856$, the last two observations at 0.174. The latent seems to add about 0.7.
+
+\paragraph{What the controls show.} On occluded steps the observation is empty, and one map fitted across both regimes is distorted by those rows. Fitted on visible steps alone, the two-observation baseline reaches 0.828, and the margin shrinks to 0.05 (\cref{tab:caseA-probe}, \cref{fig:caseA-probes}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Step 1: presence margins (trained $R^2$ minus the strongest control), with that control, and trained $R^2$ as a fraction of the oracle's.}
+\label{tab:caseA-probe}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Regime & Variable & Margin & Strongest control & $R^2$/oracle \\
+\midrule
+visible & $p_x,p_y$ & $\approx0$ & input & 1.00 \\
+visible & $q_x$ & 0.069 & 8 lagged obs.\ and actions & 0.88 \\
+visible & $q_y$ & 0.052 & 8 lagged obs.\ and actions & 0.90 \\
+visible & $\mu$ & 0.102 & untrained twin & 0.17 \\
+occluded & $p_x$ & 0.270 & 8 lagged obs.\ and actions & -- \\
+occluded & $p_y$ & 0.145 & untrained twin & 0.99 \\
+occluded & $q_x$ & 0.009 & 8 lagged obs.\ and actions & 0.99 \\
+occluded & $q_y$ & 0.442 & untrained twin & 0.79 \\
+occluded & $\mu$ & 0.011 & untrained twin & 0.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_we_probes_r1}
+\caption{Step 1: held-out $R^2$ of ridge probes fitted per regime, with 95\% intervals across seeds and oracle ceilings (green ticks). Notice that on visible steps the observation history nearly matches the latent for velocity, and that on occluded steps the light-blue untrained twin is often the strongest control. Bars below $-0.1$ are clipped; the occluded $p_x$ oracle is omitted (see text).}
+\label{fig:caseA-probes}
+\end{figure}
+
+\paragraph{Reading the result.} On visible steps velocity is present, but only a little beyond what eight observations provide, although the latent reaches about nine-tenths of the oracle: the situation of \cref{prop:probe-ceiling}, where the input window already holds nearly the best estimate. On occluded steps the margins are larger, which is what object permanence requires, and the untrained twin is often the strongest control. It carries horizontal velocity almost as well as the trained model ($R^2$ 0.969 against 0.988; horizontal velocity barely changes while the ball crosses the band) but vertical velocity far worse (0.30 against 0.74). Part of carrying the ball through the occluder is supplied by the recurrent architecture at initialization. That gives occluded horizontal velocity a split verdict, the one \cref{subsec:probing} asks for: by the scientific test it is \emph{not} learned beyond its controls (margin 0.009 over the lagged window), yet by the engineering test it is fully \emph{available} to anything that reads the latent (0.99 of the oracle). Friction is present by a margin of 0.10 over the twin, but the visible-regime encoded-state probe reads it at $R^2=0.165$ where the observations allow 0.971: the latent holds about a sixth of what the data support, a property of this model, not a limit of what can be inferred. The ideal-observer audit of \cref{subsec:obs-suff} confirms this with a checked Bayes filter and a planted control: ceiling 0.989, belief sufficiency $S_\mu=0.150$. The hashed-input controls, which can memorize any function of the input window, score $R^2\approx0$ throughout, so the window's information is not trivially accessible. (The oracle for occluded $p_x$ is omitted from the table because our filter ignores that the occlusion flag itself places the ball inside the band, and so is not a valid ceiling there.) A more flexible probe does not rescue friction: an MLP probe reaches 0.340, but it reaches 0.22 on the untrained twin too, so much of the gain is the probe's own capacity.
+
+\subsubsection*{Step 2. State and Law in imagination}
+
+\paragraph{Question.} Does imagination keep what the encoder holds, and where does the model go wrong? \emph{Procedure.} Read imagined states with the transferred and with refit probes (\cref{subsec:transfer}), with a calibration plot. Look for failures where world models typically fail: rare nonlinear events (wall contacts), hidden parameters (friction, including frictions never seen in training) and long rollouts.
+
+\paragraph{First attempt.} Apply the velocity probe fitted on encoded states to imagined states. Its $R^2$ is 0.87 on encoded states and falls to 0.45 after one imagined step, averaged over seeds, and to about zero by sixteen steps. The tempting conclusion is that the transition loses velocity at once.
+
+\paragraph{What the controls show.} A probe refitted on imagined states reads velocity at $R^2=0.80$--$0.83$ one step ahead, in every seed (\cref{fig:caseA-imag}a). The transferred probe is another matter, and here \emph{the loss is seed-dependent} (\cref{tab:caseA-calib}). In seed~0 the encoder's probe transfers with almost no loss: its readout of imagined states still correlates with true velocity at 0.87, and neither an offset correction nor an affine recalibration improves its $R^2$ of 0.76. In seed~2 it fails. The calibration plot of that seed (\cref{fig:caseA-imag}b) shows why, and it shows that the obvious reading of the plot is wrong. The fitted line on imagined states has nearly the encoded slope (0.84 against 0.86) and an offset of $-0.175$, which suggests a pure shift. But the cloud around the line is far wider: the readout's correlation with true velocity falls from 0.94 on encoded states to 0.70 on imagined ones, removing the offset restores $R^2$ only to 0.22, and a full affine recalibration only to 0.48, against 0.82 for the refit probe. Most of the loss is scatter, not offset: the encoder's probe direction no longer lines up with velocity on imagined states, while another direction does. Seed~1 lies between. Consistently, imagination started inside the occluder, where encoded states are already computed without an observation, transfers well ($R^2=0.97$ at one step). The refit score does decline with the horizon, to 0.48 at sixteen steps, so the transition loses velocity gradually; at one step the change of coordinates dominates. In seed~2 this is the rotation of \cref{fig:lg-transfer}, found in a trained network: an offset plus a change of direction that the encoder's probe cannot follow. That two of three seeds differ this much is itself a finding: a transfer result from one seed would have told either story.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Step 2: the encoded-state velocity probe ($q_x$) applied to one-step imagined states, per seed (600 test episodes, $t_0=24$). Correlation of the readout with true velocity, and $R^2$ transferred as is, after removing the offset, after an affine recalibration, and for a probe refit on imagined states.}
+\label{tab:caseA-calib}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & seed 0 & seed 1 & seed 2\\
+\midrule
+correlation, encoded states & 0.93 & 0.93 & 0.94\\
+correlation, imagined states & 0.873 & 0.806 & 0.696\\
+$R^2$ transferred & 0.76 & 0.56 & 0.02\\
+$R^2$ offset-corrected & 0.76 & 0.58 & 0.22\\
+$R^2$ affine-recalibrated & 0.76 & 0.65 & 0.48\\
+$R^2$ refit on imagined states & 0.82 & 0.80 & 0.825\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_we_imag_r1}
+\caption{Step 2: transfer and refit. (a) $R^2$ for $q_x$ of the encoded-state probe on encoded states, transferred to imagined states ($\pm1$ s.d.\ over seeds) and to imagined states started under occlusion; of probes refit on imagined states; and of persistence. (b) Calibration of the transferred probe in seed 2: readout against true velocity on encoded visible, encoded occluded and one-step imagined states, with fitted lines. Notice that the fitted line on imagined states has nearly the encoded slope but the points scatter far more widely around it: the encoder's probe direction has lost most of its correlation with velocity, while a refit probe recovers it (a).}
+\label{fig:caseA-imag}
+\end{figure}
+
+\paragraph{Contact.} A logistic probe predicts from the latent whether the ball will hit a wall on the next step with AUROC 0.91, against 0.86 for the untrained twin. A probe on one-step predicted states gives the correct sign of velocity after a contact in 0.80 ($q_x$) and 0.75 ($q_y$) of contacts, against 0.95 away from walls. Contact is represented and mostly predicted, but the model is weakest where the dynamics are nonlinear.
+
+\paragraph{Friction, in and out of distribution.} On episodes with friction in $[2.5,3.5]$, outside the training range, probes fitted on training frictions still read position ($R^2\ge0.997$) and, less well, velocity (0.78 and 0.74, against 0.84 and 0.81 when refitted). The friction probe collapses: it predicts a mean friction of 1.35 where the truth is about 3, and refitted on the shifted data it reaches $R^2=0.00$. One-step error nearly doubles, from 0.019 to 0.033. The belief diff of \cref{subsec:physid} explains why: the model's imagined friction is compressed toward about 1 and rises only a little on these episodes.
+
+\paragraph{How fast imagination drifts.} With the four-variable probe as readout, the mean error grows from 0.10 at the start to 0.43 at sixteen steps in windows without wall contact (\cref{fig:drift}a). The trajectory-wise bound of \cref{subsec:rollout} holds on every step of those windows, as it must, and is loose by a factor of about four; \cref{app:dynamics} gives the details and the local dynamics of the transition.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_drift.pdf}
+\caption{Law in the Case~A model. (a) Error of the four-variable readout of imagined states against the imagined step, in windows without and with wall contact (band: $\pm1$ s.d.\ over seeds), with the trajectory-wise bound of \cref{prop:error-growth} and its uniform form for the measured Lipschitz constant $L=1.030$ and for the crude $L=1+h$ (log scale). (b) Readout growth rates over sixteen steps, per seed with bootstrap intervals, against the world's (\cref{app:dynamics}). (c) Separation of the edited from the unedited rollout after a position edit of 0.02, relative to the world's (band: seed interval); the model first undershoots and then overshoots.}
+\label{fig:drift}
+\end{figure}
+
+\subsubsection*{Step 3. Intervention: does the transition use position and velocity?}
+
+\paragraph{Question.} Does the transition use position and velocity, and carry an intervention as the world does? \emph{Procedure.} Edit the encoded latent and apply the matched change to the true state; roll both out under the same pushes; compare the changes (\cref{subsec:edits}). Controls: random edits of equal norm, the null edit, a support test, informative pairs only. Then test whether a two-dimensional subspace behaves like the world's velocity under interchange (\cref{subsec:interchange}).
+
+\paragraph{One step.} Editing position moves the decoded next position almost as the world would: agreement 0.94, slope 0.83 for $p_x$ (\cref{fig:edits}). Editing velocity moves it in the right direction by about half the right amount: agreement 0.70, slope 0.52 for $q_x$. Random edits of equal norm score slightly below zero, and every edit passes the support test at the rate expected of real latents. For friction no pair is informative at one step (its effect on the next position is about $10^{-3}$); at six steps, the first horizon at which half the pairs are informative, the friction edit agrees at 0.12 with slope 0.071, right-signed and small. Editing along the contact probe's direction changes predicted reflection by about one percentage point: contact, though represented, is not used along that direction.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_edits.pdf}
+\caption{Step 3: joint edits of each variable in the Case~A model, compared with the matched change in the world (\cref{subsec:edits}). (a) Slope: the fraction of the world's effect on the decoded position that the model reproduces; (b) agreement. Blue: one step after the edit; red: averaged over 16 steps; grey: a random edit of equal norm at one step. Friction values at one step are not interpretable, because no pair is informative there (arrows mark values off the axis).}
+\label{fig:edits}
+\end{figure}
+
+\paragraph{Side by side, over sixteen steps.} \Cref{fig:caseA-rollouts} shows decoded rollouts after joint edits, for the episode at the median of factual rollout error. Averaged over episodes, a position edit of 0.1 is carried over the whole horizon: its decoded effect is 0.078 at the first step and 0.068 at sixteen, against a true effect of 0.097 and 0.075. A velocity edit of $+0.3$ is not: its true effect on position grows to 0.116 by sixteen steps, while the model's saturates near 0.036, about a third of the truth.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/cases/fig_caseA_rollouts.pdf}
+\caption{Step 3: decoded rollouts before and after joint edits (seed 0), for the wall-free episode at the median of factual rollout error. (a) Position edit $p_x+0.1$; (b) velocity edit $q_x+0.3$. Grey dots: observed history; black: true future; blue dashed: model without edit; green: simulator after the edit; red dashed: model after the edit; grey band: the occluder. Notice that after the position edit the red curve runs parallel to the green one, while after the velocity edit it stays close to the blue one.}
+\label{fig:caseA-rollouts}
+\end{figure}
+
+\paragraph{Interchange along the rollout.} We fitted orthogonal alignments for a two-dimensional velocity subspace and a one-dimensional friction subspace and computed rollout interchange accuracy on informative pairs (\cref{fig:caseA-das,fig:das-forest}). For velocity, at least 88\% of pairs are informative at every horizon. At the first predicted step the interchange beats the null and random controls by 0.38 (mean over twelve fits, four restarts in each of three seeds; hierarchical bootstrap interval over seeds, restarts and episodes $[0.33,0.44]$; individual fits 0.29 to 0.48). Refitting the alignment was a larger source of variance than resampling episodes, and the seeds differ: with only three seeds at the top level the bootstrap's coverage is approximate, and a $t$-interval over the three seed means is wider, $[0.24,0.53]$. The band in \cref{fig:caseA-das} shows episode resampling only, for one alignment per seed. The margin decays with the horizon because the model's own rollouts lose accuracy, and the fraction of the attainable gain achieved stays between 0.37 and 0.51.
+
+A first attempt at friction looks like a success: against a random rotation, on all pairs, the friction subspace scores 0.86 against 0.63. But on pairs where swapping friction does not change the outcome, doing nothing also scores as correct, and at the first predicted step that is every pair. On informative pairs the null intervention matches or exceeds the model's own factual accuracy, so even a perfect friction subspace could gain at most 0.005. The measured margin, 0.003 averaged over horizons, is positive in all twelve fits and negligible. The test cannot succeed in this model, and we report it as uninformative. The untrained twin, with a refitted decoder that is worse than predicting no motion, scores below its own null and never sets the bar.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_we_das_r1}
+\caption{Step 3: rollout interchange on informative pairs, $\tau=0.02$, one alignment per seed. Top: accuracy of the interchange, of the unintervened rollout (factual) and of the null intervention. Middle: margin over the null and random controls (band: episode resampling only). Bottom: fraction of informative pairs. Notice that for friction (b) the null curve lies on or above the factual one, so no margin is attainable.}
+\label{fig:caseA-das}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_das_forest.pdf}
+\caption{Step 3: rollout interchange for every alignment fit (three seeds, four restarts each): margin over the null and random controls on informative pairs. Black line and grey band: mean and $\pm1$ s.d.\ over the twelve fits (a spread, not a confidence interval; the 95\% interval is in the text). (a, b) Velocity at the first and second predicted steps; refitting the alignment moves the margin more than resampling episodes does. (c) Friction, averaged over horizons: positive in every fit and negligible, since at most 0.005 is attainable.}
+\label{fig:das-forest}
+\end{figure}
+
+
+\subsubsection*{Step 4. Lever: does the model respond to actions as the world does?}
+
+\paragraph{Question.} Does the model respond to actions as the world does? \emph{Procedure.} From each encoded state, imagine eight steps under eight alternative push sequences drawn from the action prior, and run the simulator from the true state under the same sequences. Report counterfactual correlation and ratio (\cref{eq:cf-ratio}), near walls and on the open table.
+
+The model responds to actions nearly as the world does (\cref{tab:actioncf,fig:lever}): correlation 0.92 at one step and 0.98 at eight, ratio 0.88 and 0.99, so the action-ignoring score is at most 0.12. The response is weakest at the first step and near walls, where 60\% of sequences hit a wall, the same weakness Step~2 found at contacts. The local version agrees: the action Jacobian of the decoded next position is nearly diagonal, as the world's is (off-diagonal entries 8\% of the diagonal), but about 14\% too small. Whether the model also believes pushes move friction is the question of \cref{subsec:controllability}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Steps 4 (Case A) and 3 (Case B): action counterfactuals at one and eight imagined steps. Ratio: size of the model's action-induced change relative to the world's (1 is correct, 0 is action-ignoring). ``Near wall'': start within 0.15 of a wall ($n=436$); ``open table'': more than 0.3 from every wall ($n=43$, noisy).}
+\label{tab:actioncf}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Starts & corr., $k{=}1$ & corr., $k{=}8$ & ratio, $k{=}1$ & ratio, $k{=}8$ \\
+\midrule
+recurrent (A) & all & 0.92 & 0.98 & 0.88 & 0.99 \\
+ & near wall & 0.90 & 0.97 & 0.86 & 0.99 \\
+ & open table & 0.98 & 0.99 & 0.95 & 0.98 \\
+transformer (B) & all & 0.79 & 0.94 & 1.28 & 0.97 \\
+ & open table & 0.55 & 0.95 & 1.64 & 0.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Step 5. Stake and Trust: planning, exploitation and monitors}
+
+\paragraph{Question.} When the planner uses the model, does it exploit the model's errors, and do the variables of Steps 1--3 drive its decisions? \emph{Procedure.} Run the random-shooting planner (\cref{subsec:pushball}) to a random goal and run every candidate in the simulator. Report the exploitability gap and the selection-induced optimism (\cref{subsec:exploit}). Then edit the latent, replan, and compare with the same planner run on the simulator after the matched change (\cref{alg:recipe}). Finally, attack a residual monitor with and without a term that hides the attack.
+
+\paragraph{The planner works, and is optimistic.} The planner brings the ball from a real final distance of 0.51 to the goal (random plans) to 0.11. The chosen plan is predicted to do better than it does by 0.056: that is the exploitability gap (\cref{fig:stake}a). The average candidate is over-predicted by about 0.009, so the selection-induced optimism of \cref{eq:selopt} is 0.047 (interval $[0.043,0.051]$; estimating the second term from one random candidate per episode gives 0.046 with a wider interval, $[0.037,0.056]$; within a seed the bootstrap interval narrows from 0.025 to 0.020). With candidates drawn at three times the training force, the exploitability gap doubles to 0.113 (selection-induced optimism 0.101), and the regret against the best candidate rises from 0.052 to 0.118. Where does the optimism come from? The first diagnostic one reaches for, the chosen plan's percentile of model error among the candidates, is 0.57 (interval $[0.54,0.60]$), above one half; but as \cref{subsec:exploit} explains, a winner's curse predicts that too. The model's error at the chosen plans is 0.052 against 0.046 averaged over all candidates, with intervals that do not overlap, so selection does pick plans with slightly larger error, as a winner's curse would. Yet chosen plans hit walls, where the model is worse, less often than random plans (26\% against 59\%), so there is no evidence that the planner seeks out a concentrated high-error region. The exchangeable-error null of \cref{subsec:exploit} settles the direction: if the model's errors were assigned to candidates at random, selection would produce a gap of 0.080, larger than the observed 0.056 (excess $-0.024$, interval $[-0.034,-0.014]$; at three times the training force, 0.239 against 0.113). The planner is not seeking out the model's errors; it is caught by a winner's curse whose optimism is damped by the structure of the errors: within an episode the model's return errors are anti-correlated with the true return ($-0.23$; $-0.33$ at three times the force), a shrinkage toward the mean. The optimism grows as the candidates leave the training distribution. Within an episode, predicted and real returns still correlate at 0.94.
+
+
+\paragraph{Decision relevance.} Editing velocity by $+0.3$ changes the chosen plan in 62\% of episodes, against 27\% for a random edit of equal norm (\cref{fig:stake}b); editing position by $+0.1$ changes it in 80\%, against 60\%. Both are at stake. But the direction of the change agrees only weakly with what the planner would do in the simulator after the same change (correlation of first-action changes 0.11 for velocity and 0.22 for position, with seed intervals that include zero). Editing friction by $+0.4$ changes the plan in 22\% of episodes, against 28\% for a random edit, although in the simulator such a change alters the best plan 59\% of the time. Friction appears not to be at stake for this planner, but Step~6 shows that this test cannot detect friction use even in a model built to have it, so the result is uninformative.
+
+\paragraph{A monitor and its evasion.} We perturbed the visible observations within a small budget (0.01) to maximize the error of the position probe. The probe's error nearly tripled (0.0088 to 0.025), the model's residuals rose with it, and the residual monitor detected the attack with AUROC 0.87 to 0.89 (\cref{fig:monitor}). An attack that also rewards low residuals still more than doubles the probe's error in 57\% of episodes while the model's residuals \emph{fall} below their clean values; the monitor's AUROC drops to 0.35 (next-step residual) and 0.09 (window residual). Values far below one half mean the residuals are anomalously low, so a two-sided monitor might catch part of these attacks; we did not test this, nor did we measure detection rates at a fixed false-alarm rate or the monitor's quality on natural failures.
+
+\subsubsection*{Step 6. A positive control: a model that must use friction}\label{subsec:planted}
+
+\paragraph{Question.} Several negative results above (friction barely readable, friction edges missed, friction not at stake) could mean that the model ignores friction, or that our instruments cannot see it. \emph{Procedure.} Train a variant of the model on a version of PushBall in which friction is planted so that the model must use it, keep everything else fixed, and run the same probe, causal-graph, decision-relevance and belief-diff analyses on three seeds. Each instrument should now report a positive result.
+
+We trained two variants, three seeds each, with the original recipe: one that receives the episode's friction as an extra input channel (so friction is available at every step and the model can use it), and one that observes velocity directly (so that friction is easier to infer). The corner rules were declared before these models were analysed. \Cref{tab:planted} gives the result (\cref{fig:planted}), and it is a \emph{partial} positive control: no model lights up all three corners. In the friction-input model the belief diff detects friction use (slope 0.69, interval $[0.18,1.20]$; correlation 0.31), and the velocity-from-friction edges appear in a four-step version of the causal graph (response 0.135 against 0.085 for a random edit and 0.091 true) but not in the one-step graph. The probe cannot serve here, because an untrained twin reads an input channel almost as well (imagined-state $R^2$ 0.91 against 0.93): the ``learned beyond the twin'' test cannot see a variable that arrives through the input, although the ``available'' test would pass (0.93 against $-0.003$ for shuffled labels). Decision relevance fails: friction edits change the plan in 50\% of episodes against 56\% for random edits, although the true planner changes its plan 59\% of the time. The velocity-observed variant represents friction better than the original (probe margin 0.14) but did not come to use it in imagination (belief-diff slope $-0.25$), so it is not a positive control at all; we report it rather than replace it.
+
+Two diagnostics devised \emph{after} seeing these results (post hoc, and so weaker evidence) separate the models where the declared tests did not. The effect of a friction edit on the decoded positions eight steps later, relative to the matched change in the world, is 0.63 ($[0.43,0.84]$) for the friction-input model against 0.02 ($[-0.07,0.12]$) for the original and 0.06 for the velocity-observed model, with random edits near zero (whitened edit; 0.28, 0.07 and 0.08 for the Euclidean edit). And the \emph{direction} of the plan change agrees with the true planner's only in the friction-input model (correlation 0.15, $[0.03,0.26]$; 0.06, $[0.05,0.07]$, Euclidean). The plan-change \emph{rate} never separates the models, under either metric: it is a poorly calibrated test of decision relevance, because a random edit of matched norm changes plans about as often as a meaningful one.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_planted.pdf}
+\caption{Step 6: the planted positive control, for the original model and two variants trained so that friction is an input or easier to infer. Large markers: means over three seeds with 95\% seed intervals; small dots: seeds. (a) Friction probe on imagined states eight steps ahead, trained model against its untrained twin. (b) Belief-diff slope of the imagined friction on the true friction (1 is perfect). (c) Four-step causal-graph response of velocity to a friction edit, against a random edit and the world's value. (d) Fraction of plans changed by a friction edit, against a random edit and the true planner. Only (b) and (c) light up for the model that uses friction.}
+\label{fig:planted}
+\end{figure}
+
+The lesson is the reason positive controls exist. \emph{Only the belief diff and the multi-step graph could have detected friction use in Case~A}; the one-step graph and the plan-change rate could not, so their negative results about friction in the original model say nothing. Agreement of several instruments on a null is weak evidence unless each has shown, on a planted model, that it can see the effect. The original model's belief diff, which has this power, finds only weak tracking (slope 0.09, $[-0.09,0.28]$, in this re-run). The instrument that settles the friction question is not in this table: it is the ideal-observer comparison of \cref{subsec:obs-suff}, which passes a planted control of its own.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Step 6: the planted positive control. Means over three seeds (intervals in the text and in the source outputs). ``Detects'' means the instrument passes its declared rule against its strongest control. The last two rows were devised after the results were seen.}
+\label{tab:planted}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Instrument (corner) & original model & friction as input & velocity observed \\
+\midrule
+probe margin over twin, imagined (R) & 0.10 detects & 0.02, interval includes 0 & 0.14 detects \\
+belief-diff slope (B) & 0.09, no & 0.69 detects & $-0.25$, no \\
+graph $q\leftarrow\mu$, 1 step (I) & no & no & no \\
+graph $q\leftarrow\mu$, 4 steps (I) & 0.14 vs random 0.24, no & 0.135 vs 0.085 detects & no \\
+decision change, edit vs random (I) & 0.49 vs 0.81, no & 0.50 vs 0.56, no & 0.26 vs 0.81, no \\
+\midrule
+pre-declared verdict, R / B / I & $+$ / $-$ / $-$ & $-$ / $+$ / $-$ & $+$ / $-$ / $-$ \\
+\midrule
+\emph{post hoc:} edit slope at 8 steps (I) & 0.02 & 0.63 & 0.06 \\
+\emph{post hoc:} direction of plan change (I) & 0.06, includes 0 & 0.15 & $-0.02$, includes 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the audit of Case A established.} \Cref{tab:caseA-summary} collects the findings by target, including those of the technique demonstrations in Part~II. None could be read from a probe accuracy, a rollout error or a return alone, and six first analyses would have given the wrong answer: the single-map input baseline, the transferred probe, the reading of its calibration line as a pure offset, the friction interchange against a random rotation, the latent Lyapunov exponents (\cref{app:dynamics}) and the naive attack on the monitor.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The audit of Case A, by variable and target. Negative results for friction are interpreted with the positive control of Step~6 (\cref{tab:planted}).}
+\label{tab:caseA-summary}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & State & Law & Lever & Stake \\
+\midrule
+position & present (input suffices when visible); carried through occlusion & edit carried 16 steps; composition violated ($4.4\times$ noise floor); mirror symmetry borderline & controllability about right & at stake; direction of change agrees weakly \\
+velocity & barely beyond 8 observations when visible; occluded $q_x$ not learned beyond controls but fully available (0.99 of oracle); rotated, not lost, in imagination & used at half gain (one step), a third (16 steps); position-from-velocity edges at half strength & controllability about right & at stake; direction agrees weakly \\
+friction & keeps 0.15 of the Bayes posterior (ceiling 0.99), a property of the model (\cref{subsec:obs-suff}); fails out of distribution; surprise does not track error & imagined friction compressed toward ${\approx}1$, weakly tracks truth (belief diff); one-step graph and interchange uninformative & Gramian entry 0.012: weak leakage, not a lever & not detected; plan-change rate lacks power (Step~6) \\
+contact & present (AUROC 0.91) & reflection mostly predicted; probe direction barely used & response weakest near walls & chosen plans avoid walls \\
+actions & -- & -- & near-correct response; Jacobian 14\% small & winner's curse, not error-seeking ($\XGap$ 0.056, $\Omega$ 0.047; 0.113 and 0.101 off-distribution) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ----------------------------------------------------------------
+\subsection{Case B: a transformer world model}\label{subsec:caseB}
+% ----------------------------------------------------------------
+
+The second model merges encoder and transition into one causal stack, which makes it the closest relative of a language model and lets us use attention analysis, head ablation and activation patching.
+
+\paragraph{Setup.} Each time step is one continuous token, and the state read by probes is the residual stream (the running vector at each position that every layer reads from and adds to): a linear embedding of the scaled observation (zeroed when occluded), the occlusion flag and the action, plus a learned position embedding. Two transformer layers with four heads each, width 64, are followed by a head that predicts the next position; imagination appends tokens with the occlusion flag set. Training follows the recurrent model's recipe, for three seeds, and the initial weights are kept as untrained twins. The transformer is the weaker model: its one-step error is 0.027 against 0.0185 for the recurrent model, and on occluded steps it is worse than predicting no motion (0.072 against 0.056). We audit it anyway; a weaker model is a fair test of whether the tools say so.
+
+\paragraph{Step 1.} Where in the stack does velocity appear? \emph{Procedure.} Fit ridge probes on the residual stream at the embedding and after each layer, per regime, and the same probes on the untrained twin.
+
+Velocity becomes linearly readable only with depth (\cref{fig:caseB}a,b): on visible steps, $R^2$ for $q_x$ is 0.08 at the embedding, 0.35 after layer 1 and 0.65 after layer 2, against 0.19 for the twin after layer 2, and below the recurrent model's 0.86. Friction is essentially absent ($R^2\le0.09$). Under occlusion the transformer represents horizontal position and vertical velocity poorly (0.46 each after layer 2), consistent with its large occluded error, while horizontal velocity is read well (0.94); the twin again carries part of it (0.67).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/cases/fig_caseB_probes_heads.pdf}
+\caption{Case B. (a, b) $R^2$ of linear probes of each variable on the residual stream at the embedding and after each layer, on visible and occluded steps (solid: trained; dotted: untrained twin). (c) Heads ranked per seed by attention from occluded queries to the last visible step (top; dotted line: uniform attention) and the increase in error on occluded queries when each is mean-ablated (bottom), averaged over seeds by rank. Notice that the head that attends most is also the one whose removal hurts most.}
+\label{fig:caseB}
+\end{figure}
+
+\paragraph{Step 2.} How does the model carry the ball through the occluder? \emph{Procedure.} (i) For each head, measure the attention that occluded queries pay to the last visible step. (ii) Mean-ablate each head and measure the change in error on occluded and visible queries. (iii) Patch activations between two runs that differ in one input token, the last visible observation, and measure what fraction of its effect on occluded predictions each component carries.
+
+\paragraph{Attention and ablation.} In layer 1 one head per seed attends to the last visible token from occluded queries with weight about 0.8 (0.82, 0.86, 0.78; uniform would be 0.039), while layer-0 heads and all heads of the untrained twin are near uniform. The head exists in every seed but under a different index (heads 1, 2 and 3 of layer 1), so averaging by index would hide it: circuits must be matched across seeds by role, not position. In every seed it is also the head whose mean-ablation hurts occluded predictions most: the mean distance error on occluded queries (0.053 before ablation; its root mean square is the 0.072 quoted above) rises by 0.17--0.28, against 0.03--0.07 on visible queries, and across heads attention and ablation damage are rank-correlated at 0.69--0.93.
+
+\paragraph{Patching.} Attention shows where a head reads, and ablation that removing it hurts; neither shows that information about the last observation flows through it. Patching does. The base run is an occluded test episode; the source run is the same episode with the last visible observation before the occlusion shifted by $+0.05$ in $p_y$, so the runs differ in exactly one input token. We copy a component's activation from the source into the base and measure the fraction of the source--base difference in occluded predictions that it recovers. Patching the residual stream at the last visible position recovers all of it at the input to layer 0 (a sanity check) and 0.955 at the input to layer 1. Patching the identified head recovers 0.88, 1.11 and 1.01 in the three seeds, and patching only its keys and values at the last visible position gives the same values (\cref{fig:patching}). The other layer-1 heads recover $-0.013$ on average (individually $-0.19$ to $0.29$), layer-0 heads between $-0.12$ and $0.04$. In every seed, the last visible observation reaches the predictions made during occlusion almost entirely through one head, along the path from that token's keys and values to the occluded queries. Values above one and the small negative contributions of other heads show partial cancellation between heads; the remaining 4.5\% enters through layer 0 and the MLPs.
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_patching}
+\caption{Case B: activation and path patching between two runs that differ only in the last visible observation before an occlusion. Bars: fraction of that observation's effect on occluded predictions recovered by patching each component from the source run into the base run (means over three seeds; red bar: seed interval for the top head; grey line: range over the four layer-0 heads). The top head is the layer-1 head that attends most to the last visible step in each seed; patching its output and patching only its keys and values give identical values. Notice that one head carries nearly the whole effect.}
+\label{fig:patching}
+\end{figure}
+
+\paragraph{A pitfall: patching between runs that differ where you patch.} A first design copied head outputs from a run with the occluder removed into the occluded run, and every head appeared to make predictions worse (recovery between $-0.1$ and $-1.2$). The two runs differed at the patched positions themselves (an observation present against absent), so the copied output was read in a residual context it had not been computed in, and ``fraction recovered'' no longer isolated one path of information. The matched design changes one input token and patches downstream of it. A second caution: patching the top head at random positions after the occlusion recovers exactly zero, but causality guarantees that, so it is no control at all; the informative control is the other heads.
+
+\paragraph{Step 3.} Does the transformer respond to actions as the world does? Run as Step~4 of Case~A, from real context up to $t_0=24$, it does not ignore its actions; at the first step it over-responds, with ratio 1.28 (1.64 on the open table) and correlation 0.79 (\cref{tab:actioncf}); by eight steps the ratio is 0.97. A model that predicts worse can fail in the opposite direction from action-ignoring, and the ratio distinguishes the two.
+
+\paragraph{What Case B adds.} The tools that transfer from language models worked on a transformer world model, and they worked together: attention suggested a head, ablation showed it mattered, and patching between minimally different runs showed that the relevant information flows through it, in every seed. They also showed what a single metric hides: a clean, localized object-permanence mechanism inside a model whose occluded predictions are still worse than persistence, because what the mechanism carries (horizontal position and vertical velocity under occlusion) is poorly represented.

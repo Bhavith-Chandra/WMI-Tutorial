@@ -1,0 +1,24 @@
+% The evidence ladder: the strengths in which a claim about a belief comes (Section 3.1), with the
+% technique that establishes each rung and the control it must beat.
+\begin{tikzpicture}[x=1cm,y=1cm, font=\small,
+  rung/.style={draw, thick, rounded corners=2pt, minimum height=10mm, align=left, inner sep=3pt, anchor=west, text width=5.6cm},
+  note/.style={font=\scriptsize, align=left, anchor=west, text width=5.3cm},
+  ctl/.style={font=\scriptsize, align=left, anchor=west, text width=4.0cm, text=black!70}]
+\foreach \i/\name/\q/\tool/\ctrl/\c in {
+  0/readable/{can a readout extract it?}/{probes with controls (\S\ref{subsec:probing})}/{input window, untrained twin, hashed input}/encC,
+  1/used/{does changing it change the predictions?}/{joint edits, interchange (\S\ref{subsec:jointedit}, \S\ref{subsec:interchange})}/{random edit of equal norm, null swap}/imgC,
+  2/carried forward/{does imagination keep it, under the world's law?}/{transfer vs.\ refit, rollout edits, belief diff (\S\ref{subsec:transfer}, \S\ref{subsec:physid})}/{persistence; refit on imagined states}/imgC,
+  3/right where the planner goes/{is it right on the states and plans the agent picks?}/{decision relevance, exploitation audit (\S\ref{subsec:relevance}, \S\ref{subsec:exploit})}/{random edit; exchangeable-error null}/headC,
+  4/survives an adversary/{does it hold, and is failure noticed, under attack and shift?}/{adaptive attacks, declared shift (\S\ref{subsec:monitors}, \S\ref{subsec:shift})}/{naive attack; in-distribution result}/trueC}{
+  \pgfmathsetmacro{\y}{\i*1.45}
+  \pgfmathsetmacro{\x}{\i*0.3}
+  \node[rung, draw=\c, fill=\c!10] (r\i) at (\x,\y) {\textbf{\name}\\[-1pt]{\scriptsize \q}};
+  \draw[greyC!60, densely dotted] (r\i.east) -- (7.9,\y);
+  \node[note] at (8.0,\y) {\tool};
+  \node[ctl] at (13.5,\y) {\ctrl};
+}
+\draw[->, very thick, greyC] (-0.4,-0.5) -- (-0.4,6.2) node[above, font=\scriptsize, align=center]{stronger\\claim};
+\node[font=\scriptsize\bfseries, anchor=west] at (8.0,6.65) {technique that establishes it};
+\node[font=\scriptsize\bfseries, anchor=west] at (13.5,6.65) {control it must beat};
+\node[font=\scriptsize\bfseries, anchor=west] at (1.2,6.65) {claim};
+\end{tikzpicture}

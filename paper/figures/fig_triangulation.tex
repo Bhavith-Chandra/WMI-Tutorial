@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  vtx/.style={draw, thick, rounded corners=3pt, align=center, font=\small, inner sep=4pt, text width=3.6cm},
+  ex/.style={font=\scriptsize, align=center, text width=3.6cm}]
+  \node[vtx, draw=encC, fill=encC!8] (R) at (0,3.3) {\textbf{Representation}\\[-1pt]{\scriptsize what can be read from the state}};
+  \node[vtx, draw=imgC, fill=imgC!8] (I) at (-3.6,0) {\textbf{Intervention}\\[-1pt]{\scriptsize what changes when you change the state or the action}};
+  \node[vtx, draw=trueC, fill=trueC!8] (B) at (3.6,0) {\textbf{Behaviour}\\[-1pt]{\scriptsize what imagination does, against the world or a law}};
+  \node[draw, circle, thick, fill=white, font=\small\bfseries, minimum size=13mm, align=center] (C) at (0,1.15) {claim};
+  \draw[thick, <->, greyC] (R) -- (I); \draw[thick, <->, greyC] (R) -- (B); \draw[thick, <->, greyC] (I) -- (B);
+  \draw[->, encC, thick] (R) -- (C); \draw[->, imgC, thick] (I) -- (C); \draw[->, trueC!70!black, thick] (B) -- (C);
+  \node[ex, anchor=north] at (R.south) {};
+  \node[ex, anchor=north] at ($(I.south)+(0,-0.05)$) {e.g.\ edit velocity in the latent; does the rollout move as the simulator does?};
+  \node[ex, anchor=north] at ($(B.south)+(0,-0.05)$) {e.g.\ fit a friction law to imagined trajectories; does it match the true one?};
+  \node[ex, anchor=south] at ($(R.north)+(0,0.05)$) {e.g.\ a probe reads velocity better than the input and an untrained twin};
+\end{tikzpicture}

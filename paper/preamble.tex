@@ -1,0 +1,236 @@
+% ---------------------------------------------------------------
+% Preamble for "A Tutorial on World Model Interpretability"
+% ---------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.8in]{geometry}
+% --- NeurIPS-style typography (Times text and math, Helvetica sans), without neurips.sty ---
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{newtxmath}   % provides the AMS symbol fonts; amssymb must not be loaded with it
+\usepackage{bm}
+\usepackage{microtype}
+\usepackage[round,authoryear,sort]{natbib}
+\usepackage{booktabs,tabularx,multirow,makecell,array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.misc,decorations.pathreplacing,patterns,matrix,shadows}
+\usepackage{tikz-cd}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,labelsep=colon,margin=0.5em,skip=6pt]{caption}
+\usepackage{subcaption}
+\usepackage{pifont}
+\definecolor{nipslink}{HTML}{8B1A1A}
+\definecolor{nipscite}{HTML}{1F4E8C}
+\definecolor{nipsurl}{HTML}{6A2C91}
+\usepackage[colorlinks=true,linkcolor=nipslink,citecolor=nipscite,urlcolor=nipsurl,pdfborder={0 0 0}]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\parindent}{0pt}                 % NeurIPS: no indent, a skip between paragraphs
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{1.15}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{1.5em}
+
+% ---------------- theorem environments ----------------
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\crefname{definition}{Definition}{Definitions}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{remark}{Remark}{Remarks}
+\crefname{example}{Example}{Examples}
+\crefname{algocf}{Algorithm}{Algorithms}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Equation}{Equations}
+
+% status tags for constructions
+\newcommand{\proposed}{\textsc{proposed}}
+\newcommand{\lit}{\textsc{literature}}
+\newcommand{\adapted}{\textsc{adapted}}
+\newcommand{\status}[1]{\hfill{\footnotesize\textsc{#1}}}
+
+% neutral placeholders (print as plain italic text, no boxes)
+\newcommand{\placeholder}[1]{\textit{[#1]}}
+% numbers awaiting experiment outputs (must not survive into the final build)
+\newcommand{\pendingnum}[1]{\textcolor{red}{\textbf{[PENDING:#1]}}}
+
+% ---------------- notation ----------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Obs}{\mathcal{O}}
+\newcommand{\Act}{\mathcal{A}}
+\newcommand{\Sta}{\mathcal{S}}
+\newcommand{\Lat}{\mathcal{Z}}
+\newcommand{\Var}{\mathcal{V}}
+\newcommand{\Dist}{\mathcal{D}}
+\newcommand{\Probes}{\mathcal{G}}\newcommand{\Rclass}{\mathcal{G}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\enc}{\mathrm{enc}}
+\newcommand{\Tr}{T}
+\newcommand{\init}{\mathrm{init}}
+\newcommand{\Heads}{\mathcal{H}}
+\newcommand{\dec}{\mathrm{dec}}
+\newcommand{\zhat}{\hat z}
+\newcommand{\shat}{\hat s}
+\newcommand{\vgt}{v}
+\newcommand{\Fdyn}{F}
+\newcommand{\readout}{g}
+\newcommand{\defect}{\delta}
+\newcommand{\Risk}{\mathcal{R}}
+\newcommand{\Tk}[1]{\Tr^{(#1)}}
+\newcommand{\Fk}[1]{\Fdyn^{(#1)}}
+\newcommand{\rIIA}{\mathrm{rIIA}}
+\newcommand{\IIA}{\mathrm{IIA}}
+\newcommand{\IIAm}{\gamma_{\mathrm{IIA}}}
+\newcommand{\IIAnr}{\gamma_{\mathrm{IIA}}^{\mathrm{n,r}}}
+\newcommand{\LRC}{\mathrm{LRC}}
+\newcommand{\XGap}{\mathrm{XGap}}
+\newcommand{\DRPE}{\mathrm{DRPE}}
+\newcommand{\epsopt}{\varepsilon_{\mathrm{opt}}}
+\newcommand{\epsdata}{\varepsilon_{\mathrm{data}}}
+\newcommand{\Sim}{\mathrm{Sim}}
+\newcommand{\Proj}{\mathrm{Proj}}
+\newcommand{\Spec}{\kappa}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\sg}{\mathrm{sg}}
+
+% check / cross marks for tables
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\pmark}{$\circ$}
+
+% ---------------- figure styles ----------------
+\definecolor{encC}{HTML}{2C6E9B}   % encoded states
+\definecolor{imgC}{HTML}{C0504D}   % imagined states
+\definecolor{trueC}{HTML}{4F7F3A}  % true / simulator
+\definecolor{headC}{HTML}{7A5C99}  % heads
+\definecolor{greyC}{HTML}{6E6E6E}
+\definecolor{softgrey}{HTML}{EFEFEF}
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  box/.style={draw, rounded corners=2pt, minimum height=7mm, minimum width=12mm, align=center, font=\small},
+  sbox/.style={draw, rounded corners=2pt, minimum height=6mm, minimum width=9mm, align=center, font=\footnotesize},
+  latent/.style={circle, draw=encC, fill=encC!15, thick, minimum size=9.5mm, font=\small, inner sep=0pt},
+  imagined/.style={circle, draw=imgC, fill=imgC!12, thick, dashed, minimum size=9.5mm, font=\small, inner sep=0pt},
+  truestate/.style={rectangle, rounded corners=2pt, draw=trueC, fill=trueC!12, thick, minimum size=7.5mm, font=\small, inner sep=1pt},
+  obs/.style={rectangle, draw=greyC, fill=softgrey, minimum size=7mm, font=\small, inner sep=1pt},
+  act/.style={font=\small, inner sep=1pt},
+  lbl/.style={font=\footnotesize, align=center},
+  arr/.style={->, thick},
+  darr/.style={->, thick, dashed},
+}
+
+% ---------------- float placement ----------------
+\usepackage{placeins}
+\usepackage{xspace}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{dbltopnumber}{2}
+
+% ---------------- revision-1 notation ----------------
+\newcommand{\Def}{\Delta}                      % abstraction defect
+\newcommand{\IM}{I_{\mathcal M}}               % model-side intervention
+\newcommand{\IS}{I_{\mathcal S}}               % simulator-side intervention
+\newcommand{\Iid}{\mathrm{id}}
+\newcommand{\head}{\chi}                       % generic readout head
+\newcommand{\Cset}{\mathcal{C}}                % contrastive set
+\newcommand{\margin}{\gamma}                   % contrastive margin
+\newcommand{\Zreach}{\mathcal{Z}_{\mathrm{reach}}}
+\newcommand{\PJ}{P_{\mathcal J}}                          % projection onto aligned subspaces
+\newcommand{\Ual}{U}                           % orthogonal alignment
+\newcommand{\Cost}{J}                          % plan cost
+\newcommand{\Dtrain}{\mathcal{D}_{\mathrm{train}}}
+\newcommand{\Dpi}{\mathcal{D}^{\hat\pi}}
+\newcommand{\nz}{n_z}
+
+% ---------------- v3 notation ----------------
+\newcommand{\Enc}{E_\phi}
+\newcommand{\Trans}{T_\theta}
+\newcommand{\Dec}{D_\psi}
+\newcommand{\doop}{\mathrm{do}}
+\newcommand{\edit}{\operatorname{edit}}
+\newcommand{\Rsq}{R^2}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true, frame=lines, framesep=2pt, rulecolor=\color{greyC!60}, commentstyle=\color{trueC!80!black}\itshape, keywordstyle=\color{encC}\bfseries, language=Python, showstringspaces=false, xleftmargin=2pt, xrightmargin=2pt}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+% ---------------- v5: no boxes; plain paragraph helpers ----------------
+\newcommand{\techpart}[1]{\smallskip\noindent\textbf{#1}\ }
+\newcommand{\summaryev}{\paragraph{Summary of the evidence.}}
+\crefname{part}{Part}{Parts}
+\usepackage{titlesec}
+\titleformat{\part}[block]{\centering\Large\bfseries}{\partname~\thepart.}{0.5em}{}
+\titlespacing*{\part}{0pt}{10pt}{6pt}
+% NeurIPS heading hierarchy: \large bold sections, normal-size bold below, run-in bold paragraphs
+\titleformat{\section}{\large\bfseries\raggedright}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.5ex minus 0.2ex}{1.2ex plus 0.3ex minus 0.2ex}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.5ex minus 0.2ex}{0.6ex plus 0.2ex}
+\titleformat{\subsubsection}{\normalsize\bfseries\raggedright}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.5ex minus 0.2ex}{0.4ex plus 0.2ex}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{\theparagraph}{0.5em}{}
+\titlespacing*{\paragraph}{0pt}{1.0ex plus 0.5ex minus 0.2ex}{0.6em}
+
+% ---------------- NeurIPS-style title block and abstract ----------------
+\makeatletter
+\renewcommand{\footnoterule}{\kern-3\p@\hrule width 12pc\kern 2.6\p@}
+\renewcommand{\maketitle}{%
+  \par\begingroup
+  \thispagestyle{plain}%
+  \vbox{%
+    \hsize\textwidth\linewidth\hsize
+    \vskip 0.1in
+    \hrule height 4\p@
+    \vskip 0.25in
+    \centering{\LARGE\bfseries \@title\par}%
+    \vskip 0.29in
+    \hrule height 1\p@
+    \vskip 0.18in
+    {\normalsize\begin{tabular}[t]{c}\bfseries\ignorespaces\@author\end{tabular}\par}%
+    \vskip 0.08in
+    {\small\@date\par}%
+    \vskip 0.25in
+  }%
+  \endgroup
+  \setcounter{footnote}{0}%
+  \global\let\maketitle\relax
+}
+\renewenvironment{abstract}{%
+  \vskip 0.05in
+  \centerline{\large\bfseries Abstract}%
+  \vspace{0.5ex}%
+  \begin{quote}\setlength{\parskip}{4pt}%
+}{%
+  \end{quote}\vskip 0.6ex
+}
+\makeatother
+
+% contents list: no paragraph skip, black entries (NeurIPS papers keep the TOC plain)
+\let\nipsoldtoc\tableofcontents
+\renewcommand{\tableofcontents}{\begingroup\setlength{\parskip}{0pt}\hypersetup{linkcolor=black}\nipsoldtoc\endgroup}

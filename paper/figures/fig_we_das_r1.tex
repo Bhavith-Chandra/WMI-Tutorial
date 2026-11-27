@@ -1,0 +1,33 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 3, horizontal sep=1.3cm, vertical sep=0.3cm, x descriptions at=edge bottom},
+  width=0.465\linewidth, xmin=0.5, xmax=16.5, tick label style={font=\footnotesize}, label style={font=\small}, title style={font=\footnotesize},
+  grid=major, grid style={gray!20}, legend style={font=\scriptsize, draw=none, legend columns=3}]
+% row 1: accuracies
+\nextgroupplot[legend to name=dasleg, title={(a) velocity $(q_x,q_y)$}, height=4.2cm, ymin=-0.02, ymax=0.9, ylabel={accuracy}]
+  \addplot[very thick, encC, mark=*, mark size=1pt] table[x=k,y=das]{figures/exp1/r2das_vel.dat};\addlegendentry{interchange (DAS)}
+  \addplot[thick, trueC, densely dotted] table[x=k,y=fact]{figures/exp1/r2das_vel.dat};\addlegendentry{factual}
+  \addplot[thick, greyC, dashed] table[x=k,y=null]{figures/exp1/r2das_vel.dat};\addlegendentry{null (no swap)}
+\nextgroupplot[title={(b) friction $\mu$}, height=4.2cm, ymin=-0.02, ymax=0.62, restrict x to domain=2:16]
+  \addplot[very thick, encC, mark=*, mark size=1pt] table[x=k,y=das]{figures/exp1/r2das_mu.dat};
+  \addplot[thick, trueC, densely dotted] table[x=k,y=fact]{figures/exp1/r2das_mu.dat};
+  \addplot[thick, greyC, dashed] table[x=k,y=null]{figures/exp1/r2das_mu.dat};
+% row 2: margin
+\nextgroupplot[height=3.0cm, ymin=-0.07, ymax=0.47, ylabel={margin}]
+  \addplot[name path=lo, draw=none, forget plot] table[x=k,y=lo]{figures/exp1/r2das_vel.dat};
+  \addplot[name path=hi, draw=none, forget plot] table[x=k,y=hi]{figures/exp1/r2das_vel.dat};
+  \addplot[encC!25, forget plot] fill between[of=lo and hi];
+  \addplot[thick, black, forget plot] table[x=k,y=delta]{figures/exp1/r2das_vel.dat};
+  \addplot[thin, gray, forget plot] coordinates {(0.5,0) (16.5,0)};
+\nextgroupplot[height=3.0cm, ymin=-0.07, ymax=0.1, ytick={-0.05,0,0.05}, yticklabel style={/pgf/number format/fixed}, scaled y ticks=false, restrict x to domain=2:16]
+  \addplot[name path=lo, draw=none, forget plot] table[x=k,y=lo]{figures/exp1/r2das_mu.dat};
+  \addplot[name path=hi, draw=none, forget plot] table[x=k,y=hi]{figures/exp1/r2das_mu.dat};
+  \addplot[encC!25, forget plot] fill between[of=lo and hi];
+  \addplot[thick, black, forget plot] table[x=k,y=delta]{figures/exp1/r2das_mu.dat};
+% row 3: informative fraction
+\nextgroupplot[height=2.5cm, ymin=0, ymax=1.05, ytick={0,0.5,1}, ylabel={inform.}, xlabel={imagination step $k$}]
+  \addplot[ybar, bar width=2.4pt, fill=greyC!50, draw=none, forget plot] table[x=k,y=inf]{figures/exp1/r2das_vel.dat};
+\nextgroupplot[height=2.5cm, ymin=0, ymax=1.05, ytick={0,0.5,1}, xlabel={imagination step $k$}]
+  \addplot[ybar, bar width=2.4pt, fill=greyC!50, draw=none, forget plot] table[x=k,y=inf]{figures/exp1/r2das_mu.dat};
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\ref{dasleg}

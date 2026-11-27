@@ -1,0 +1,68 @@
+% ================================================================
+% Proofs for "Counterfactuals and the planner" (Group C of the new-methods part)
+% ================================================================
+\subsection{Proofs for \cref{sec:novel-counterfactual}}\label{app:novel-counterfactual-proofs}
+
+Throughout, expectations are over matched units (episode, start state, action pair) drawn from the audit distribution, and $\Delta$, $\hat\Delta$, $\bar\Delta$ are as in \cref{def:abduction}.
+
+\begin{proof}[Proof of \cref{prop:abduction}]
+Write $D=\E(\bar\Delta-\Delta)^2>0$ and $e=\hat\Delta-\Delta$.
+
+\emph{(i) Decomposition.} $\E e^2=(\E e)^2+\operatorname{Var}(e)$, so $A=1-\big[(\E e)^2+\operatorname{Var}(e)\big]/D$.
+
+\emph{(ii) Ceiling.} Let $\mathcal H$ be the information the model has (the observation and action history up to the start, and the queried actions), and let $\hat\Delta$ be $\mathcal H$-measurable. The conditional mean $\Delta^\star=\E[\Delta\mid\mathcal H]$ minimises $\E(f-\Delta)^2$ over all $\mathcal H$-measurable $f$, so $\E(\hat\Delta-\Delta)^2\ge\E(\Delta^\star-\Delta)^2$ and $A\le A^\star$. If $\bar\Delta$ is itself $\mathcal H$-measurable (a constant, or a function of observables in $\mathcal H$), the same inequality with $f=\bar\Delta$ gives $A^\star\ge0$.
+
+\emph{(iii) Rules that ignore the exogenous variable.} Let $\bar\Delta=\E[\Delta\mid Z]$ for the observable covariates $Z$, and let $\hat\Delta$ be a function of $Z$ alone. Then $\hat\Delta-\bar\Delta$ is $Z$-measurable and $\E[\bar\Delta-\Delta\mid Z]=0$, so the cross term vanishes and $\E(\hat\Delta-\Delta)^2=\E(\hat\Delta-\bar\Delta)^2+D$. Hence $A=-\E(\hat\Delta-\bar\Delta)^2/D\le0$, with equality if and only if $\hat\Delta=\bar\Delta$ almost surely. The quantity $D=\E\operatorname{Var}(\Delta\mid Z)$ is the gap between individual and conditional-average effects whose role \citet{balestriero2026counterfactual} establish (their eqs.~9--10).
+
+\emph{(iv) Planted values.} With $\bar\Delta=\E\Delta$ (constant): $\hat\Delta=\Delta$ gives $e=0$ and $A=1$. $\hat\Delta=\lambda\Delta+(1-\lambda)\bar\Delta$ gives $e=(1-\lambda)(\bar\Delta-\Delta)$ and $A=1-(1-\lambda)^2$. A constant $\hat\Delta=c$ gives $\E(c-\Delta)^2=(c-\bar\Delta)^2+D$ and $A=-(c-\bar\Delta)^2/D$. An independent copy $\hat\Delta=\Delta'$ with the law of $\Delta$ gives $\E(\Delta'-\Delta)^2=2D$ and $A=-1$.
+\end{proof}
+
+\noindent In the spring-ball and PushBall controls the planted beliefs act on friction, not on the contrast, so ``half-abducting'' ($\hat\mu=(\mu+\bar\mu)/2$) gives $\hat\Delta=\Delta(\hat\mu)$, which equals $\lambda\Delta+(1-\lambda)\bar\Delta$ with $\lambda=\tfrac12$ only to first order in $\mu-\bar\mu$; this is why the observed value is close to, but not exactly, $0.75$ on PushBall.
+
+\begin{proof}[Proof of \cref{prop:twin}]
+Let the true system be $s_{t+1}=As_t+Ba_t+w_t$, $o_t=Cs_t+v_t$ (missing $o_t$ when occluded), and let the filter use $(A,\beta B,C)$, the true noise covariances and the logged actions. Its gain sequence $K_t$ depends on $(A,C)$, the noise covariances and the occlusion pattern, and not on $\beta$ or on the data. Let $x_t$ be the true state and $\hat x_t$ the filter's prediction; the innovation is $\nu_t=o_t-C\hat x_t$.
+
+Take two runs that share the noise and the occlusion pattern and differ by an input: the true state differs by $\delta x_t$ and the filter's prediction by $\delta\hat x_t$. Linearity gives $\delta\nu_t=C(\delta x_t-\delta\hat x_t)=C\epsilon_t$, with $\epsilon_{t+1}=A(I-K_tC)\epsilon_t+\eta_t$, where $\eta_t$ is the part of the input difference the filter does not account for.
+
+\emph{Baseline vs lawful twin.} The twin adds logged actions $\Delta a_t$: the world receives $B\Delta a_t$ and the filter predicts $\beta B\Delta a_t$, so $\eta_t=(1-\beta)B\Delta a_t$ and $\delta\nu_t=(1-\beta)\,\sigma_t$, where $\sigma_t$ is the signature for $\beta=0$. For $\beta=1$ (the ideal observer) $\delta\nu\equiv0$: the twin's innovations equal the baseline's path by path, so $S_L=S_0$ for any surprise $S$ that is a function of the innovations. For a gain-$\beta$ filter, $\E[\nu^\top S^{-1}\nu]$ on the twin exceeds the baseline by $(1-\beta)^2\sum_t\sigma_t^\top S_t^{-1}\sigma_t+2(1-\beta)^2\sum_t b_t^\top S_t^{-1}\sigma_t$, where $b_t=(1-\beta)^{-1}\E\nu^{(0)}_t$ is the baseline bias per unit of missing gain; both terms scale as $(1-\beta)^2$.
+
+\emph{Violation vs lawful twin.} By construction both runs have the same true states and the same observations; they differ only in the logged actions. A filter that ignores actions ($\beta=0$) therefore produces identical innovations on both, so $S_V=S_L$ path by path and $d'_{\mathrm{twin}}=0$. For the ideal observer, $S_L=S_0$ path by path (previous paragraph), so the distributions of $(S_V,S_L)$ and $(S_V,S_0)$ have the same marginals and $d'_{\mathrm{twin}}=d'_{V}$.
+
+The twin exists whenever the event lies in the reachable set of the inputs over the event window: a velocity kick $\delta$ is $B\,\delta/h$ in one step; a pure position displacement $\delta$ with unchanged velocity needs two steps, $(\delta/h^2,-d\,\delta/h^2)$ with $d=1-\mu h$, because the first push moves position by $\delta$ and velocity by $\delta/h$ and the second cancels the velocity; a friction change $\mu\to\mu+\epsilon$ is reproduced under the old law by the state feedback $\Delta a_t=-\epsilon\,u_t$, because $(1-(\mu+\epsilon)h)u+ah=(1-\mu h)u+(a-\epsilon u)h$.
+\end{proof}
+
+\noindent Wall reflections make the PushBall dynamics piecewise linear; the identities hold exactly on windows without contact for the true trajectory \emph{and} for the filter's own prediction. The PushBall Kalman filter of \cref{subsec:groundtruth} reflects its mean when the prediction leaves the table, so a strongly biased filter ($\beta=0.5$) can reflect where the truth does not; this is the source of the deviation from the $(1-\beta)^2$ law reported in \cref{subsec:cf-voe}.
+
+\begin{proof}[Proof of \cref{prop:lq-regret}]
+Let $x_{t+1}=Ax_t+Bu_t+w_t$, $\E w_tw_t^\top=W$, stage cost $x^\top Qx+u^\top Ru$, and let $P$ solve the Riccati equation $P=Q+A^\top PA-A^\top PB\,M^{-1}B^\top PA$ with $M=R+B^\top PB$ and $K^\star=M^{-1}B^\top PA$. For any $K$ with $A-BK$ stable, let $\Sigma_K$ be the stationary covariance under $u=-Kx$, and $J(K)=\operatorname{tr}\big((Q+K^\top RK)\Sigma_K\big)$.
+
+Stationarity gives $\E V(x_{t+1})=\E V(x_t)$ for $V(x)=x^\top Px$, that is $\operatorname{tr}\big(((A-BK)^\top P(A-BK)-P)\Sigma_K\big)+\operatorname{tr}(PW)=0$. Adding this zero to $J(K)$,
+\[
+J(K)=\operatorname{tr}(PW)+\operatorname{tr}(G_K\Sigma_K),\qquad G_K=Q+K^\top RK+(A-BK)^\top P(A-BK)-P .
+\]
+Expanding and using $B^\top PA=MK^\star$ and the Riccati equation in the form $Q+A^\top PA-P=K^{\star\top}MK^\star$,
+\[
+G_K=K^{\star\top}MK^\star+K^\top MK-K^\top MK^\star-K^{\star\top}MK=(K-K^\star)^\top M(K-K^\star).
+\]
+At $K=K^\star$, $G=0$ and $J(K^\star)=\operatorname{tr}(PW)$. Subtracting gives $J(K)-J(K^\star)=\operatorname{tr}\big(\Sigma_K(K-K^\star)^\top M(K-K^\star)\big)$.
+\end{proof}
+
+\noindent The same identity appears, for the undiscounted cost from a random initial state, as the special case $K=K^\star$ (where $E_{K^\star}=0$) of the ``almost smoothness'' lemma of \citet[Lemma~6, restated as Lemma~12]{fazel2018global}; the proof above is self-contained and covers the average-cost setting with process noise used in our oracle. In the oracle the cost-free nuisance mode has zero rows and columns in $P$ and $K$, and the Riccati equation still holds on the full state, so the identity applies unchanged.
+
+\begin{proof}[Proof of \cref{prop:pve}]
+(i) If $J$ is $C^2$ near an interior minimiser $u^\star$, Taylor's theorem with $\nabla J(u^\star)=0$ gives $J(\hat u)-J(u^\star)=\tfrac12\delta u^\top\nabla^2J\,\delta u+o(\norm{\delta u}^2)$. (ii) If $J$ is quadratic on a convex set containing $u^\star$, $\hat u$ and the segment between them, the remainder is zero. In PushBall without wall contact the final position is affine in the plan, so $J(u)=\norm{p_H(u)-g}^2+r\norm u^2$ is quadratic there; a central-difference Hessian of a quadratic is exact up to rounding. (iii) In the LQ problem, the state-action cost-to-go of the optimal policy is $q(x,u)=x^\top Qx+u^\top Ru+\E V(Ax+Bu+w)-J^\star$ with Hessian $\nabla_u^2q=2M$; \cref{prop:lq-regret} says that the regret is $\E_{\Sigma_{\hat K}}\big[\tfrac12\delta u^\top(2M)\delta u\big]$ with $\delta u=-(\hat K-K^\star)x$, exactly, which is the planner-visible error averaged over the deployed state distribution. (iv) If a model error leaves $\hat K=K^\star$, then $\delta u\equiv0$ and the regret is zero whatever the model's prediction error.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:shapley}]
+Let $g(S)=v(\emptyset)-v(S)$ be the regret removed by correcting the coalition $S$. The Shapley value has the permutation form $\phi_p=\frac1{n!}\sum_\pi\big[g(S_\pi^p\cup\{p\})-g(S_\pi^p)\big]$, where $S_\pi^p$ is the set of players before $p$ in the order $\pi$. For a fixed $\pi$ the sum over $p$ telescopes to $g(\mathcal P)-g(\emptyset)$, so $\sum_p\phi_p=g(\mathcal P)=v(\emptyset)-v(\mathcal P)$ (efficiency). When every component is corrected, the planner scores the same candidate set with the true simulator from the true state, so it picks the best candidate and $v(\mathcal P)=0$: the attribution splits the whole regret. A player whose correction never changes the chosen candidate leaves $g$ unchanged in every coalition and gets $\phi_p=0$ (dummy). The values are linear in $g$, so per-episode values average to the values of the averaged game; this is what licenses bootstrapping over episodes. The pairwise index $I_{pq}=\sum_{S\subseteq\mathcal P\setminus\{p,q\}}\frac{|S|!(n-|S|-2)!}{(n-1)!}\big[g(S\cup\{p,q\})-g(S\cup\{p\})-g(S\cup\{q\})+g(S)\big]$ is the Shapley interaction index of \citet{grabisch1999axiomatic}; it is zero for every pair when $g$ is additive.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:dj}]
+(i) With $w_i=e^{R_i/\lambda}/\sum_je^{R_j/\lambda}$, $\partial w_i/\partial z=\frac1\lambda w_i\big(\nabla R_i-\sum_jw_j\nabla R_j\big)$. Differentiating $\bar a=\sum_iw_iu_i$ (candidates fixed) gives $\partial\bar a/\partial z=\frac1\lambda\sum_iw_iu_i(\nabla R_i-\overline{\nabla R})^\top=\frac1\lambda\sum_iw_i(u_i-\bar a)\nabla R_i^\top$, the second form because $\sum_iw_i(u_i-\bar a)=0$. (ii) For a hard argmax the chosen index is locally constant almost everywhere, so its derivative is zero almost everywhere. (iii) With $u\sim\mathcal N(0,\sigma^2I)$ and $R=-J$, $J(u;s)=u^\top Mu+2u^\top Ns+c$, the self-normalised weighted mean converges as $N\to\infty$ to the mean of the density proportional to $\exp(-\norm u^2/2\sigma^2-J(u;s)/\lambda)$. Completing the square, this density is Gaussian with precision $2M/\lambda+I/\sigma^2$ and mean $-(M+\tfrac{\lambda}{2\sigma^2}I)^{-1}Ns$, whose first block row is the stated Jacobian. As $\lambda/\sigma^2\to0$ it tends to the first row of $-M^{-1}N$, the first action of the open-loop optimum; with terminal cost $P^\star$ the finite-horizon dynamic programme has $P^\star$ as a fixed point, so that first action is $-K^\star s$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:contrastive}]
+Let $\gamma(\alpha)=u_B+\alpha(u_A-u_B)$. If $R\circ\gamma$ is absolutely continuous on $[0,1]$, the fundamental theorem of calculus and the chain rule give $R(u_A)-R(u_B)=\int_0^1\nabla R(\gamma(\alpha))^\top(u_A-u_B)\,d\alpha=\sum_k\mathrm{attr}_k$ (completeness). Applying this to $\hat R$ and $R$ and subtracting, $\sum_ke_k=(\hat R-R)(u_A)-(\hat R-R)(u_B)=\varepsilon_A-\varepsilon_B$. Since $\hat m=m+\varepsilon_A-\varepsilon_B$, the model prefers $A$ while the world prefers $B$ ($\hat m>0>m$) exactly when $\varepsilon_A-\varepsilon_B>|m|$. If $R\circ\gamma$ is continuous except for jumps $J_1,\dots,J_r$ at finitely many $\alpha$ and $C^1$ between them, the same argument on each piece gives $m=\sum_k\mathrm{attr}_k+\sum_jJ_j$. If $R$ is quadratic, $\nabla R(\gamma(\alpha))$ is affine in $\alpha$, so its average over any set of quadrature nodes symmetric about $\alpha=\tfrac12$ equals its integral, and the midpoint rule is exact with any number of points.
+\end{proof}
+
+\noindent In PushBall the discrete-time reflection flips the velocity in the step where the position crosses a wall, after that step's action has been added. Comparing a path that just crosses with one that just fails to cross (and is then reflected one step later), the position after the next step differs by $2h^2a$ and the velocity by $2ha$, where $a$ is the action component normal to the wall in that next step. The return therefore jumps where the straight path between two plans crosses a contact event, unless that action is zero. This is the jump term of \cref{prop:contrastive}; it vanishes as $h\to0$ but does not shrink with finer quadrature.

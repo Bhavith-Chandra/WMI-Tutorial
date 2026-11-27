@@ -1,0 +1,44 @@
+% ================================================================
+\section{Notation}\label{app:notation}
+% ================================================================
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Symbols, with the place where each is defined. Within the guide each symbol has one meaning; subscripts distinguish related quantities.}
+\label{tab:notation}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Symbol & Meaning & Defined \\
+\midrule
+$s_t,\ a_t,\ o_t$ & true state, action, observation & \cref{subsec:tuple} \\
+$E_\phi,\ T_\theta,\ D_\psi,\ \pi$ & encoder, transition, heads, planner or policy & \cref{def:world-model} \\
+$z_t$, $\hat z_{t+k}$ & encoded state; imagined state after $k$ steps & \cref{eq:rollout} \\
+$p=(p_x,p_y)$, $q=(q_x,q_y)$, $\mu$ & position, velocity, friction & \cref{subsec:pushball} \\
+$h$, $\kappa$ & time step; spring constant & \cref{eq:lg-world} \\
+$A,\ B,\ C,\ Q,\ K$ & spring-ball dynamics, action input, observation matrix, push covariance, Kalman gain & \cref{eq:lg-world,eq:kalman} \\
+$m_t$, $\Sigma_s$, $\Sigma_{t+k\mid t}$ & filter estimate; stationary covariance; $k$-step prediction error covariance & \cref{subsec:lg,subsec:transfer} \\
+$\gamma$ & memory constant of a random recurrent network & \cref{subsec:probing} \\
+$g$, $\mathcal G$, $W$, $W^+$ & readout (probe), its class, stacked linear readout, its pseudoinverse & \cref{eq:probe,eq:edit} \\
+$\chi$, $\Sigma_z$ & reparametrization of the latent; covariance of encoded states, used to whiten & \cref{subsec:invariance} \\
+$p_j$, $P$, $M=P^\top P$, $\ell$ & encoding direction, encoding matrix, Gram matrix, leak & \cref{subsec:jointedit}, \cref{prop:leak} \\
+$F$, $v(s)$ & world dynamics on closed variables; variables of interest & \cref{subsec:rollout} \\
+$\delta(z,a)$, $e_k$, $L$ & one-step defect; readout error at horizon $k$; Lipschitz constant of the world's step & \cref{eq:defect}, \cref{prop:error-growth} \\
+$\eta_{t,j}$ & surprise in variable $j$ & \cref{eq:surprise} \\
+$\beta,\ \hat\beta$ & physical parameters of a law; those implied by imagination & \cref{eq:physid} \\
+$\Phi_{\mathrm{in}},\Phi_{\mathrm{out}}$ & input and output transformations of a metamorphic relation & \cref{subsec:metamorphic} \\
+$\Gamma_{ji}$ & interventional response of variable $j$ to variable $i$ & \cref{eq:graph} \\
+$\rho^{\mathrm{cf}}_k,\ r^{\mathrm{cf}}_k$ & counterfactual ratio and correlation & \cref{eq:cf-ratio} \\
+$\mathcal W_{H_c}$, $H_c$ & readable controllability Gramian; its horizon & \cref{eq:gramian} \\
+$\edit_c(z)$ & minimal-norm edit setting a readout to $c$ & \cref{eq:edit} \\
+$U$, $\Pi_{\mathcal J}$, $d_{\mathcal J}$, $H_{\mathrm{fit}}$ & orthogonal alignment; projection onto the aligned subspace; its dimension; fitting horizon & \cref{eq:interchange,eq:das-loss} \\
+$\rIIA(k)$, $\IIA_{\mathrm{null}}$, $\mathrm{Acc}$ & rollout interchange accuracy; null accuracy; factual accuracy & \cref{def:riia} \\
+$\tau$ & tolerance (PushBall: 0.02 in position) & \cref{subsec:edits,subsec:thresholds} \\
+$J,\ \hat J$ & true and model plan cost (a return is a negative cost) & \cref{prop:plan-cost} \\
+$\XGap$, $\Omega$ & exploitability gap; selection-induced optimism & \cref{eq:xgap,eq:selopt} \\
+$\mathcal T,\ \hat{\mathcal T}$ & true and model transition kernels & \cref{prop:simulation} \\
+$\mathcal X_t$ & event that the model's one-step prediction misses by more than $\tau$ & \cref{prop:discount} \\
+$r_J$, $\lambda_i(k)$, $\varsigma_i$ & Jacobian residual; readout growth rates; singular values & \cref{app:dynamics} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier

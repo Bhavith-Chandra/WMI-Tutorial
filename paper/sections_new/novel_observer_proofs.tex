@@ -1,0 +1,81 @@
+% ================================================================
+% Proofs for "The ideal observer" (Group A). To be \input inside the appendix.
+% ================================================================
+\subsection{Proofs for \cref{sec:obs}}\label{app:obs-proofs}
+
+\paragraph{Setting.} All variables are square integrable. Write $\mathcal H_t=\sigma(o_{\le t},a_{<t})$ for the history after the observation at $t$, and $\mathcal H_t^-=\sigma(o_{<t},a_{<t})$ for the history just before it (it contains the action $a_{t-1}$). A latent $z_t$ is \emph{history-measurable} if it is a function of the history, deterministic or with independent internal randomness; every recurrent world model run as a filter is of this kind, and so is its prior $\hat z_t=T(z_{t-1},a_{t-1})$, which is $\mathcal H_t^-$-measurable. Audits pool rows $(t,\text{episode})$ over a set of times; formally, draw the time $\tau$ uniformly and independently of the episode and replace $\mathcal H_t$ by $\sigma(\tau,\mathcal H_\tau)$. Every statement below holds for the pooled row distribution with the same proof, so we drop the index. For a closed linear subspace $\mathcal G\subseteq L^2$ that contains the constants, $P_{\mathcal G}$ is the orthogonal projection and $R^2_{\mathcal G}(y)=1-\E(y-P_{\mathcal G}y)^2/\operatorname{Var}(y)$. The affine probes of $z$, $\{c+b^\top z\}$, form such a subspace; so does $L^2(\sigma(z))$, all square-integrable functions of $z$.
+
+\begin{proposition}[Probe of truth = Bayes ceiling minus the model's shortfall]\label{prop:obs-decomp}
+Let $v$ be a variable, $m=\E[v\mid\mathcal H]$ the Bayes posterior mean, and $\mathcal G\subseteq L^2(\mathcal H)$ a closed subspace containing the constants (for example affine functions of a history-measurable $z$). Define the Bayes ceiling $R^2_B=1-\E\operatorname{Var}(v\mid\mathcal H)/\operatorname{Var}(v)$ and the belief sufficiency $S_{\mathcal G}=R^2_{\mathcal G}(m)$. Then
+\[
+R^2_{\mathcal G}(v)\;=\;R^2_B-\big(1-S_{\mathcal G}\big)\,\frac{\operatorname{Var}(m)}{\operatorname{Var}(v)},\qquad P_{\mathcal G}v=P_{\mathcal G}m .
+\]
+Consequently $R^2_{\mathcal G}(v)\le R^2_B$, with equality if and only if $S_{\mathcal G}=1$, that is, if and only if $m\in\mathcal G$ (the Bayes estimate is readable from $z$ by the probe class).
+\end{proposition}
+
+\begin{proof}
+By the defining property of conditional expectation, $v-m\perp L^2(\mathcal H)\supseteq\mathcal G$. For any $g\in\mathcal G$, $m-g\in L^2(\mathcal H)$, so
+$\E(v-g)^2=\E(v-m)^2+\E(m-g)^2$. The first term does not depend on $g$, so the minimiser over $\mathcal G$ is the same for target $v$ and target $m$, which gives $P_{\mathcal G}v=P_{\mathcal G}m$, and
+$\min_g\E(v-g)^2=\E(v-m)^2+\E(m-P_{\mathcal G}m)^2$. Now $\E(v-m)^2=\E\operatorname{Var}(v\mid\mathcal H)=(1-R^2_B)\operatorname{Var}(v)$ and $\E(m-P_{\mathcal G}m)^2=(1-S_{\mathcal G})\operatorname{Var}(m)$. Dividing by $\operatorname{Var}(v)$ gives the identity. Because $\E m=\E v$ and $\operatorname{Var}(v)=\operatorname{Var}(m)+\E(v-m)^2$, also $R^2_B=\operatorname{Var}(m)/\operatorname{Var}(v)$; if $\operatorname{Var}(m)>0$ the shortfall term vanishes exactly when $S_{\mathcal G}=1$, i.e.\ when $m=P_{\mathcal G}m\in\mathcal G$.
+\end{proof}
+
+\noindent No linearity, Gaussianity or stationarity of the world is used. With $\mathcal G=L^2(\sigma(z))$ the same identity holds for the best nonparametric readout, with $S=1-\E\operatorname{Var}(m\mid z)/\operatorname{Var}(m)$; a $k$-nearest-neighbour regression estimates that quantity. In a linear-Gaussian world, $m_t$ is the Kalman mean and the proposition contains \cref{prop:probe-ceiling} as the case $S=1$.
+
+\begin{corollary}[Information fraction]\label{cor:obs-info}
+Let $I_G(r)=-\tfrac12\log(1-r)$. If $(v,z,\text{history})$ is jointly Gaussian and $\mathcal G$ is the affine class, then $I(v;z)=I_G(R^2_{\mathcal G}(v))$ and $I(v;\text{history})=I_G(R^2_B)$, so the information fraction $\iota=I_G(R^2_{\mathcal G}(v))/I_G(R^2_B)$ is the share of the history's information about $v$ that $z$ keeps; $0\le\iota\le1$, with $\iota=1$ if and only if $S_{\mathcal G}=1$.
+\end{corollary}
+
+\begin{proof}
+For a scalar Gaussian $v$ and Gaussian vector $y$, $I(v;y)=-\tfrac12\log\big(\operatorname{Var}(v\mid y)/\operatorname{Var}(v)\big)$ and $\operatorname{Var}(v\mid y)/\operatorname{Var}(v)=1-R^2(v\mid y)$ for the affine class. Apply it with $y=z$ and with $y$ the history. The bounds and the equality case follow from \cref{prop:obs-decomp} and the monotonicity of $I_G$.
+\end{proof}
+
+\noindent Outside the jointly Gaussian case $\iota$ is a monotone re-expression of $R^2$ in nats, not a mutual information; we use it because it separates values near the ceiling that $R^2$ compresses.
+
+\begin{proposition}[Gain calibration]\label{prop:obs-gain}
+Let $\hat s^-$ be a prior readout, $\hat s$ a posterior readout of a scalar variable $s$, and $X$ a vector regressor with $\operatorname{Var}(X)$ invertible, all $\mathcal H$-measurable (the innovation $o_t-\hat o_t$ is an example). Let $K_M=\operatorname{Cov}(\hat s-\hat s^-,X)\operatorname{Var}(X)^{-1}$ (the model gain) and $K^\star=\operatorname{Cov}(s-\hat s^-,X)\operatorname{Var}(X)^{-1}$ (the oracle gain for the model's own prior). Then:
+\begin{enumerate}[label=(\roman*),nosep]
+\item $K^\star-K_M=\operatorname{Cov}(s-\hat s,X)\operatorname{Var}(X)^{-1}$.
+\item If $\hat s=\E[s\mid\mathcal H]$ then $K_M=K^\star$, in any world and for any such $X$; hence a gain ratio $\rho=\operatorname{Cov}(K_MX,K^\star X)/\operatorname{Var}(K^\star X)\neq1$ proves that $\hat s$ is not the Bayes posterior mean.
+\item Among affine corrections $\hat s^-+c+KX$ of the model's own prior, $\E(s-\hat s^--c-KX)^2$ is minimised over $c$ at $K=K^\star$, with excess $(K-K^\star)\operatorname{Var}(X)(K-K^\star)^\top$.
+\item (Kalman.) In a linear-Gaussian world let the model be a Kalman-form filter $\hat z_t=A'z_{t-1}$, $z_t=\hat z_t+K'(o_t-C\hat z_t)$ with identity readout and $X=o_t-C\hat z_t$. Then $K_M=K'$ and $K^\star=P_\varepsilon C^\top(CP_\varepsilon C^\top+R)^{-1}$ with $P_\varepsilon=\operatorname{Cov}(s_t-\hat z_t)$. For the exact Kalman filter $P_\varepsilon$ is the steady-state prior covariance $P$ and $K^\star=K'=K$, so $\rho=1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $(s-\hat s^-)-(\hat s-\hat s^-)=s-\hat s$, and the regression slope is linear in the response. (ii) If $\hat s=\E[s\mid\mathcal H]$ then $s-\hat s\perp L^2(\mathcal H)$, which contains every coordinate of $X$, so the covariance in (i) is zero; then $K_MX=K^\star X$ and $\rho=1$. (iii) This is the normal equation of least squares for the response $s-\hat s^-$, and the excess is the usual quadratic form. (iv) $z_t-\hat z_t=K'X$ exactly, so the slope is $K'$. Let $\eta=s_t-\hat z_t$; the observation noise $v_t$ is independent of $(s_t,\hat z_t)$, so $\operatorname{Cov}(\eta,X)=\operatorname{Cov}(\eta,C\eta+v_t)=P_\varepsilon C^\top$ and $\operatorname{Var}(X)=CP_\varepsilon C^\top+R$. For the exact filter, $\eta$ is the Kalman one-step prediction error, whose stationary covariance is $P$; and $PC^\top(CPC^\top+R)^{-1}=K$ by the definition of the Kalman gain.
+\end{proof}
+
+\noindent The oracle gain needs the true state, not the Bayes filter. Part (ii) is a necessary condition only: $\rho=1$ along one regressor does not make $\hat s$ the Bayes posterior.
+
+\begin{proposition}[Excess innovation ratio; knowledge versus use]\label{prop:obs-excess}
+Let $\hat o_B=\E[o_t\mid\mathcal H_t^-]$, $e=o_t-\hat o_B$ (Bayes innovation), $\hat o$ any $\mathcal H^-_t$-measurable prediction and $r=o_t-\hat o$. Let $A\in\mathcal H^-_t$ be a stratum with $\Pr(A)>0$. Then
+\[
+\E[r^2\mid A]=\E[e^2\mid A]+\E[(\hat o_B-\hat o)^2\mid A],\qquad
+\mathsf X_A:=\frac{\E[r^2\mid A]}{\E[e^2\mid A]}=1+\frac{\E[(\hat o_B-\hat o)^2\mid A]}{\E[e^2\mid A]}\ \ge 1,
+\]
+with $\mathsf X_A=1$ if and only if $\hat o=\hat o_B$ almost surely on $A$. If moreover $\mathcal G\subseteq L^2(\mathcal H^-_t)$ is a closed subspace containing $\hat o$ (for example affine functions of $(\hat z_t,\hat o)$), and $\hat o_{\mathcal G}=P_{\mathcal G}o_t$ is the refitted readout, then $\hat o_{\mathcal G}=P_{\mathcal G}\hat o_B$ and
+\[
+\E r^2=\E e^2+\underbrace{\E(\hat o_B-P_{\mathcal G}\hat o_B)^2}_{\text{not in the latent (knowledge)}}+\underbrace{\E(P_{\mathcal G}\hat o_B-\hat o)^2}_{\text{in the latent, not used}} .
+\]
+\end{proposition}
+
+\begin{proof}
+Write $r=e+\delta$ with $\delta=\hat o_B-\hat o\in L^2(\mathcal H^-_t)$. Since $\E[e\mid\mathcal H^-_t]=0$ and $\mathbf 1_A\delta$ is $\mathcal H^-_t$-measurable, $\E[e\,\delta\,\mathbf 1_A]=0$, which gives the first identity, and the ratio follows; equality holds iff $\E[\delta^2\mathbf 1_A]=0$. For the second part, $o_t-\hat o_B=e\perp L^2(\mathcal H_t^-)\supseteq\mathcal G$, so $P_{\mathcal G}o_t=P_{\mathcal G}\hat o_B$. Then $\delta=(\hat o_B-P_{\mathcal G}\hat o_B)+(P_{\mathcal G}\hat o_B-\hat o)$; the first term is orthogonal to $\mathcal G$ and the second lies in $\mathcal G$ (both $P_{\mathcal G}\hat o_B$ and $\hat o$ do), so $\E\delta^2$ splits into the two squared terms.
+\end{proof}
+
+\noindent The stratum must be fixed by $\mathcal H^-_t$. Selecting rows on an event at time $t$ (``the ball is visible now'', ``no wall contact on this step'') conditions on part of $o_t$ or of the state, and the cross term need not vanish.
+
+\begin{proposition}[Orthogonality tests can reject but not certify]\label{prop:obs-ortho}
+Let $\Phi\subseteq L^2(\mathcal H^-_t)$ be a closed subspace containing the constants (the span of a feature family of the past), $r=o_t-\hat o$ as above, and $R^2_\Phi(r)$ the population $R^2$ of the best $\Phi$-predictor of $r$.
+\begin{enumerate}[label=(\roman*),nosep]
+\item If $\hat o=\hat o_B$ then $R^2_\Phi(r)=0$ for every $\Phi$. Hence $R^2_\Phi(r)>0$ proves that $\hat o$ is not the Bayes predictor, and $\hat o+P_\Phi r$ improves the mean squared error by $R^2_\Phi(r)\operatorname{Var}(r)$.
+\item $R^2_\Phi(r)\le R^2_{L^2(\mathcal H^-_t)}(r)=\operatorname{Var}(\hat o_B-\hat o)/\operatorname{Var}(r)$, which equals $1-1/\mathsf X$ when $\E r=0$.
+\item If $\Phi\neq L^2(\mathcal H^-_t)$, then for every $c>0$ there is an $\mathcal H^-_t$-measurable predictor $\hat o'$ with $R^2_\Phi(o_t-\hat o')=0$ and $\mathsf X=1+c^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) $r=e$ is orthogonal to $L^2(\mathcal H^-_t)\supseteq\Phi$, so its projection on $\Phi$ is its mean, zero. The improvement is Pythagoras: $\E(r-P_\Phi r)^2=\E r^2-\E(P_\Phi r)^2$ and, with constants in $\Phi$, $\E(P_\Phi r)^2-(\E r)^2=R^2_\Phi\operatorname{Var}(r)$. (ii) Projection on a larger subspace explains more; on $L^2(\mathcal H^-_t)$ the projection of $r=e+\delta$ is $\delta$ because $e\perp L^2(\mathcal H^-_t)$, so the explained variance is $\operatorname{Var}(\delta)$, and $\operatorname{Var}(r)=\E e^2+\operatorname{Var}(\delta)$. (iii) Because $\Phi$ is a proper closed subspace there is a nonzero $\psi\in L^2(\mathcal H^-_t)$ orthogonal to $\Phi$; it has mean zero because the constants lie in $\Phi$. Scale it so that $\E\psi^2=c^2\,\E e^2$ and set $\hat o'=\hat o_B-\psi$. Then $o_t-\hat o'=e+\psi$ is orthogonal to $\Phi$, so $R^2_\Phi=0$, and by \cref{prop:obs-excess} $\mathsf X=1+\E\psi^2/\E e^2=1+c^2$.
+\end{proof}
+
+\noindent Certification would need $\Phi=L^2(\mathcal H^-_t)$, the class of all functions of the past, and fitting that class is the Bayes filtering problem itself. In the spring-ball world we build the predictor of part (iii) explicitly, with $\Phi$ the span of the last eight observations and $\psi$ proportional to the part of $o_{t-9}$ that they do not explain. Its window $R^2$ is $0$ to machine precision, and its excess ratio is $1+c^2\operatorname{Var}(\psi_1)/\E e^2$ for $\psi=c\,\psi_1$ (\cref{tab:obs-lg}).

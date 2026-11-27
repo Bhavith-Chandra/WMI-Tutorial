@@ -1,0 +1,18 @@
+item1 33.15398931503296
+item2 5.116222381591797
+item3
+item4 23.202720165252686
+item5
+item6
+/usr/local/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+item7
+item9 18.746866464614868
+done {'item1': 33.15398931503296, 'item2': 5.116222381591797, 'item3': 5.354217767715454, 'item4': 23.202720165252686, 'item5': 0.03423428535461426, 'item6': 7.4221086502075195, 'item7': 4.575754880905151, 'item9': 18.746866464614868, 'total': 104.1759603023529}

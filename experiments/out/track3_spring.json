@@ -1,0 +1,133 @@
+{
+ "M1_conservation": {
+  "world_undamped": {
+   "mu": 0.0,
+   "n_conserved_quadratics": 1,
+   "smallest_sv": 7.583499715712709e-18,
+   "best_form_rel_change_per_step": 1.3310829575572958e-16,
+   "gauge_n_conserved": 1,
+   "gauge_smallest_sv": 5.707934549615513e-17,
+   "form_normalised": [
+    [
+     1.0,
+     -0.05
+    ],
+    [
+     -0.05,
+     1.0
+    ]
+   ],
+   "gauge_pullback_matches": true
+  },
+  "world_damped": {
+   "mu": 1.0,
+   "n_conserved_quadratics": 0,
+   "smallest_sv": 0.0704227256380495,
+   "best_form_rel_change_per_step": 0.06877505477731827,
+   "gauge_n_conserved": 0,
+   "gauge_smallest_sv": 0.06255117934323315
+  },
+  "model_mu0.5_on_undamped": {
+   "mu": 0.5,
+   "n_conserved_quadratics": 0,
+   "smallest_sv": 0.04647754902302963,
+   "best_form_rel_change_per_step": 0.04626417328202101,
+   "gauge_n_conserved": 0,
+   "gauge_smallest_sv": 0.03218427931665048
+  },
+  "model_mu0_on_damped": {
+   "mu": 0.0,
+   "n_conserved_quadratics": 1,
+   "smallest_sv": 7.583499715712709e-18,
+   "best_form_rel_change_per_step": 1.2881330334170247e-16,
+   "gauge_n_conserved": 1,
+   "gauge_smallest_sv": 1.6153831190214683e-17,
+   "form_normalised": [
+    [
+     1.0,
+     -0.05
+    ],
+    [
+     -0.05,
+     1.0
+    ]
+   ],
+   "gauge_pullback_matches": true
+  },
+  "true_energy_drift_rate_model_mu0.0": 9.148237722911279e-18,
+  "true_energy_drift_rate_model_mu0.1": -0.009958546512480668,
+  "true_energy_drift_rate_model_mu0.5": -0.05123771552100334,
+  "true_energy_drift_rate_model_mu1.0": -0.10037671640144892
+ },
+ "M2_symmetry": {
+  "undamped": {
+   "det_A": 1.0,
+   "dim_commutant": 3,
+   "dim_action_coupled": 1,
+   "sv_action_coupled": [
+    0.2180336537,
+    0.2141077707,
+    0.1131806699,
+    0.0656454442,
+    0.0
+   ],
+   "hamiltonian_generator_conserves_its_form_relerr": 2.7790248428167765e-17,
+   "dim_commutant_in_4d_latent_with_dead_dims": 7
+  },
+  "damped": {
+   "det_A": 0.9,
+   "dim_commutant": 3,
+   "dim_action_coupled": 1,
+   "sv_action_coupled": [
+    0.2291434834,
+    0.2192854759,
+    0.121387311,
+    0.0597684263,
+    0.0
+   ],
+   "hamiltonian_generator_conserves_its_form_relerr": 0.09999999999999998,
+   "dim_commutant_in_4d_latent_with_dead_dims": 7
+  }
+ },
+ "M3_spectral": {
+  "mu0.5": {
+   "true_det": 0.95,
+   "dmd_det_of_two_slowest": 0.9499999999999991,
+   "mu_from_det": 0.5000000000000093,
+   "true_eigs": [
+    "(0.97+0.095394j)",
+    "(0.97-0.095394j)"
+   ],
+   "dmd_eigs": [
+    "(0.97+0.095394j)",
+    "(0.97-0.095394j)"
+   ]
+  },
+  "mu1.0": {
+   "true_det": 0.9,
+   "dmd_det_of_two_slowest": 0.8999999999999994,
+   "mu_from_det": 1.0000000000000064,
+   "true_eigs": [
+    "(0.945+0.083516j)",
+    "(0.945-0.083516j)"
+   ],
+   "dmd_eigs": [
+    "(0.945+0.083516j)",
+    "(0.945-0.083516j)"
+   ]
+  },
+  "mu2.0": {
+   "true_det": 0.8,
+   "dmd_det_of_two_slowest": 0.8000000000000008,
+   "mu_from_det": 1.9999999999999918,
+   "true_eigs": [
+    "(0.927016+0j)",
+    "(0.862984+0j)"
+   ],
+   "dmd_eigs": [
+    "(0.927016+0j)",
+    "(0.862984+0j)"
+   ]
+  }
+ }
+}

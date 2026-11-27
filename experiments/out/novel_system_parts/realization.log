@@ -1,0 +1,196 @@
+trained_s0 test 212 {'g1': np.float64(0.812), 'rel_markov_err': np.float64(0.201), 'hsv2': np.float64(0.853), 'hsv3': np.float64(0.094), 'hsv5': np.float64(0.004), 'mu_forced': np.float64(1.044), 'mu_free': np.float64(0.717), 'mean_log_x_over_y': np.float64(-0.052)}
+trained_s0 heldout 239 {'g1': np.float64(0.84), 'rel_markov_err': np.float64(0.638), 'hsv2': np.float64(0.82), 'hsv3': np.float64(0.099), 'hsv5': np.float64(0.004), 'mu_forced': np.float64(1.101), 'mu_free': np.float64(0.939), 'mean_log_x_over_y': np.float64(-0.028)}
+untrained_s0 test 212 {'g1': np.float64(-0.07), 'rel_markov_err': np.float64(1.0), 'hsv2': np.float64(0.7), 'hsv3': np.float64(0.062), 'hsv5': np.float64(0.002), 'mu_forced': np.float64(6.933), 'mu_free': np.float64(4.423), 'mean_log_x_over_y': np.float64(-0.192)}
+untrained_s0 heldout 239 {'g1': np.float64(-0.068), 'rel_markov_err': np.float64(0.999), 'hsv2': np.float64(0.696), 'hsv3': np.float64(0.062), 'hsv5': np.float64(0.002), 'mu_forced': np.float64(6.996), 'mu_free': np.float64(4.794), 'mean_log_x_over_y': np.float64(-0.209)}
+trained_s1 test 212 {'g1': np.float64(0.856), 'rel_markov_err': np.float64(0.187), 'hsv2': np.float64(0.853), 'hsv3': np.float64(0.089), 'hsv5': np.float64(0.004), 'mu_forced': np.float64(0.929), 'mu_free': np.float64(0.732), 'mean_log_x_over_y': np.float64(-0.096)}
+trained_s1 heldout 239 {'g1': np.float64(0.852), 'rel_markov_err': np.float64(0.685), 'hsv2': np.float64(0.826), 'hsv3': np.float64(0.099), 'hsv5': np.float64(0.005), 'mu_forced': np.float64(1.11), 'mu_free': np.float64(0.756), 'mean_log_x_over_y': np.float64(-0.095)}
+untrained_s1 test 212 {'g1': np.float64(0.084), 'rel_markov_err': np.float64(1.0), 'hsv2': np.float64(0.425), 'hsv3': np.float64(0.052), 'hsv5': np.float64(0.001), 'mu_forced': np.float64(3.01), 'mu_free': np.float64(3.962), 'mean_log_x_over_y': np.float64(-0.38)}
+untrained_s1 heldout 239 {'g1': np.float64(0.08), 'rel_markov_err': np.float64(0.999), 'hsv2': np.float64(0.423), 'hsv3': np.float64(0.052), 'hsv5': np.float64(0.001), 'mu_forced': np.float64(3.017), 'mu_free': np.float64(4.072), 'mean_log_x_over_y': np.float64(-0.369)}
+trained_s2 test 212 {'g1': np.float64(0.799), 'rel_markov_err': np.float64(0.197), 'hsv2': np.float64(0.874), 'hsv3': np.float64(0.095), 'hsv5': np.float64(0.005), 'mu_forced': np.float64(1.226), 'mu_free': np.float64(0.761), 'mean_log_x_over_y': np.float64(0.008)}
+trained_s2 heldout 239 {'g1': np.float64(0.826), 'rel_markov_err': np.float64(0.684), 'hsv2': np.float64(0.882), 'hsv3': np.float64(0.102), 'hsv5': np.float64(0.006), 'mu_forced': np.float64(1.24), 'mu_free': np.float64(0.578), 'mean_log_x_over_y': np.float64(0.022)}
+untrained_s2 test 212 {'g1': np.float64(-0.099), 'rel_markov_err': np.float64(1.001), 'hsv2': np.float64(0.305), 'hsv3': np.float64(0.072), 'hsv5': np.float64(0.001), 'mu_forced': np.float64(5.183), 'mu_free': np.float64(4.478), 'mean_log_x_over_y': np.float64(0.819)}
+untrained_s2 heldout 239 {'g1': np.float64(-0.099), 'rel_markov_err': np.float64(1.003), 'hsv2': np.float64(0.302), 'hsv3': np.float64(0.071), 'hsv5': np.float64(0.001), 'mu_forced': np.float64(5.169), 'mu_free': np.float64(4.617), 'mean_log_x_over_y': np.float64(0.828)}
+white_s0 test 212 {'g1': np.float64(0.996), 'rel_markov_err': np.float64(0.267), 'hsv2': np.float64(0.811), 'hsv3': np.float64(0.084), 'hsv5': np.float64(0.003), 'mu_forced': np.float64(0.784), 'mu_free': np.float64(0.611), 'mean_log_x_over_y': np.float64(0.019)}
+white_s0 heldout 239 {'g1': np.float64(0.999), 'rel_markov_err': np.float64(0.596), 'hsv2': np.float64(0.769), 'hsv3': np.float64(0.086), 'hsv5': np.float64(0.003), 'mu_forced': np.float64(0.969), 'mu_free': np.float64(1.024), 'mean_log_x_over_y': np.float64(-0.05)}
+span40_s0 test 212 {'g1': np.float64(1.046), 'rel_markov_err': np.float64(0.355), 'hsv2': np.float64(0.719), 'hsv3': np.float64(0.088), 'hsv5': np.float64(0.005), 'mu_forced': np.float64(0.904), 'mu_free': np.float64(0.996), 'mean_log_x_over_y': np.float64(-0.026)}
+span40_s0 heldout 239 {'g1': np.float64(1.039), 'rel_markov_err': np.float64(0.566), 'hsv2': np.float64(0.731), 'hsv3': np.float64(0.095), 'hsv5': np.float64(0.005), 'mu_forced': np.float64(1.088), 'mu_free': np.float64(1.031), 'mean_log_x_over_y': np.float64(-0.182)}
+yband_s1 test 212 {'g1': np.float64(0.95), 'rel_markov_err': np.float64(0.343), 'hsv2': np.float64(0.76), 'hsv3': np.float64(0.095), 'hsv5': np.float64(0.007), 'mu_forced': np.float64(0.989), 'mu_free': np.float64(0.925), 'mean_log_x_over_y': np.float64(-0.055)}
+yband_s1 heldout 239 {'g1': np.float64(0.966), 'rel_markov_err': np.float64(0.695), 'hsv2': np.float64(0.75), 'hsv3': np.float64(0.098), 'hsv5': np.float64(0.008), 'mu_forced': np.float64(1.354), 'mu_free': np.float64(1.026), 'mean_log_x_over_y': np.float64(-0.128)}
+world test {'g1': np.float64(1.0), 'rel_markov_err': np.float64(0.0), 'hsv2': np.float64(1.0), 'hsv3': np.float64(0.0811), 'hsv5': np.float64(0.0), 'mu_forced': np.float64(1.2756), 'mu_free': np.float64(1.2555), 'dmu_forced_minus_free': np.float64(-0.0), 'mu_forced_over_true': np.float64(1.0), 'mu_free_over_true': np.float64(1.0), 'mu_true': np.float64(1.2756)}
+world heldout {'g1': np.float64(1.0), 'rel_markov_err': np.float64(0.0), 'hsv2': np.float64(1.0), 'hsv3': np.float64(0.0808), 'hsv5': np.float64(0.0), 'mu_forced': np.float64(3.0113), 'mu_free': np.float64(2.9857), 'dmu_forced_minus_free': np.float64(0.0), 'mu_forced_over_true': np.float64(1.0), 'mu_free_over_true': np.float64(1.0), 'mu_true': np.float64(3.0113)}
+planted_two_physics test {'g1': np.float64(1.0), 'rel_markov_err': np.float64(0.3297), 'hsv2': np.float64(1.0), 'hsv3': np.float64(0.0815), 'hsv5': np.float64(0.0), 'mu_forced': np.float64(2.5512), 'mu_free': np.float64(1.2555), 'dmu_forced_minus_free': np.float64(1.2555), 'mu_forced_over_true': np.float64(2.0), 'mu_free_over_true': np.float64(1.0), 'mu_true': np.float64(1.2756)}
+planted_two_physics heldout {'g1': np.float64(1.0), 'rel_markov_err': np.float64(0.4448), 'hsv2': np.float64(1.0), 'hsv3': np.float64(0.0514), 'hsv5': np.float64(0.0), 'mu_forced': np.float64(6.0226), 'mu_free': np.float64(2.9857), 'dmu_forced_minus_free': np.float64(2.9857), 'mu_forced_over_true': np.float64(2.0), 'mu_free_over_true': np.float64(1.0), 'mu_true': np.float64(3.0113)}
+planted_wrong_friction test {'g1': np.float64(1.0), 'rel_markov_err': np.float64(0.266), 'hsv2': np.float64(1.0), 'hsv3': np.float64(0.0767), 'hsv5': np.float64(0.0), 'mu_forced': np.float64(0.6378), 'mu_free': np.float64(0.6324), 'dmu_forced_minus_free': np.float64(-0.0), 'mu_forced_over_true': np.float64(0.5), 'mu_free_over_true': np.float64(0.5), 'mu_true': np.float64(1.2756)}
+planted_wrong_friction heldout {'g1': np.float64(1.0), 'rel_markov_err': np.float64(0.5438), 'hsv2': np.float64(1.0), 'hsv3': np.float64(0.0821), 'hsv5': np.float64(0.0), 'mu_forced': np.float64(1.5056), 'mu_free': np.float64(1.5012), 'dmu_forced_minus_free': np.float64(-0.0), 'mu_forced_over_true': np.float64(0.5), 'mu_free_over_true': np.float64(0.5), 'mu_true': np.float64(3.0113)}
+{
+"g1|test": [
+0.8222400521238643,
+0.7946366172594327,
+0.8550461081904358
+],
+"rel_markov_err|test": [
+0.19488818509861816,
+0.1828408007277808,
+0.2072074936152538
+],
+"hsv2|test": [
+0.860368130831826,
+0.8490131415716005,
+0.8765071898082384
+],
+"hsv3|test": [
+0.09260271643443095,
+0.08929371275049923,
+0.09522763197403683
+],
+"hsv4|test": [
+0.07482524736765937,
+0.07105515902559904,
+0.07851711032065092
+],
+"hsv5|test": [
+0.00451610268067108,
+0.0037248675199846063,
+0.005336426861369534
+],
+"cross_axis|test": [
+0.03875460813906579,
+0.034781031690421085,
+0.04271657704389015
+],
+"mu_forced|test": [
+1.0662990816420244,
+0.9380510468270298,
+1.2108230499839976
+],
+"mu_free|test": [
+0.7370308986514912,
+0.6126060155159155,
+0.8518542375120794
+],
+"dmu_forced_minus_free|test": [
+0.3845796355811653,
+0.1909390128956418,
+0.5558794948966506
+],
+"mu_true|test": [
+1.2755992718852047,
+1.2231725251777965,
+1.3260327135573728
+],
+"pole2_forced_x|test": [
+0.21737878013446554,
+0.04453911759456225,
+0.38675409929430044
+],
+"pole2_forced_y|test": [
+0.09921447200326587,
+-0.03493163673955481,
+0.29937496508502104
+],
+"mean_log_x_over_y|test": [
+-0.04675927050295259,
+-0.09752674904161263,
+0.008794923724719182
+],
+"median_abs_log_x_over_y|test": [
+0.13800432933282925,
+0.11735481949647826,
+0.166877559837747
+],
+"g1|heldout": [
+0.8392934066553909,
+0.8215190943640965,
+0.855325800560725
+],
+"rel_markov_err|heldout": [
+0.6689073886576007,
+0.6395836897723873,
+0.6981487331282736
+],
+"hsv2|heldout": [
+0.8429791034170352,
+0.8154115639690878,
+0.8803309696205773
+],
+"hsv3|heldout": [
+0.09996386892285014,
+0.09699733265298471,
+0.10451618615372492
+],
+"hsv4|heldout": [
+0.07917474088400316,
+0.07591199041372712,
+0.0837716201770739
+],
+"hsv5|heldout": [
+0.005117257519753014,
+0.004170910586207764,
+0.006204040898423625
+],
+"cross_axis|heldout": [
+0.03720753458287564,
+0.03448885402237227,
+0.04069436379667908
+],
+"mu_forced|heldout": [
+1.150443676933503,
+1.0730126857020865,
+1.2457667589296655
+],
+"mu_free|heldout": [
+0.7574604187170314,
+0.5332669793246207,
+0.93933559287378
+],
+"dmu_forced_minus_free|heldout": [
+0.29021604673744056,
+0.12741379334491632,
+0.4540873218283213
+],
+"mu_true|heldout": [
+3.011280529519358,
+2.9719319591590265,
+3.0401659383206217
+],
+"pole2_forced_x|heldout": [
+0.42369306005005813,
+0.24232610119619385,
+0.5787337965481938
+],
+"pole2_forced_y|heldout": [
+0.17791593289877605,
+0.044083401113224556,
+0.3560117464259851
+],
+"mean_log_x_over_y|heldout": [
+-0.03356431226579995,
+-0.09765194809928059,
+0.025020774616887332
+],
+"median_abs_log_x_over_y|heldout": [
+0.1719764686719326,
+0.1255417790067939,
+0.21108122606679974
+],
+"lesion_ratio|test": [
+0.8000000132951756,
+0.8000000127158402,
+0.8000000140351603
+],
+"linearity_0.3|test": [
+0.9950046805075902,
+0.9856784612027867,
+1.005014916581944
+],
+"linearity_0.6|test": [
+0.9914462313791984,
+0.9718925408161441,
+1.0114922080591473
+],
+"shift_invariance_err|test": [
+0.0590327519243542,
+0.05283974637507021,
+0.06911551450930135
+]
+}

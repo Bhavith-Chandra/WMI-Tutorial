@@ -1,0 +1,5 @@
+test,axis,n,refl_base,refl_edit,refl_random,edit_minus_base_boot_ci95,random_minus_base_boot_ci95,frac_edit_outside_knn_p99
+induce_contact_on_noncontact_approach,x,1500.0,0.172,0.1807,0.1704,"[0.0008, 0.0164]","[-0.0089, 0.0062]",0.0056
+induce_contact_on_noncontact_approach,y,1500.0,0.1856,0.1973,0.1904,"[0.0041, 0.0202]","[-0.0039, 0.0136]",0.0133
+remove_contact_on_true_contact,x,1500.0,0.8316,0.8191,0.83,"[-0.0188, -0.0062]","[-0.0088, 0.006]",0.0091
+remove_contact_on_true_contact,y,1500.0,0.8376,0.8244,0.8358,"[-0.0202, -0.0062]","[-0.0084, 0.0049]",0.0178

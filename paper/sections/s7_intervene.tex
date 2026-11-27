@@ -1,0 +1,75 @@
+% ================================================================
+\section{Intervening in imagination}\label{sec:intervene}
+% ================================================================
+
+Probes read; interventions write. To learn whether the model \emph{uses} a belief, you change it and watch what imagination does, and to learn whether it uses the belief \emph{correctly}, you make the same change in the world and compare. This chapter adds to the joint edit of \cref{subsec:jointedit} the controls that keep it honest, then teaches the stronger interchange intervention. All the tools here are borrowed from the interpretability of language models and supply \emph{intervention} evidence. A world model adds one twist: an intervention is followed for many imagined steps, so its effect must be judged as a curve over the horizon, not as a single number. Both tools need a simulator, or staged real interventions, to say what the world would have done.
+
+\subsection{Edits with matched world interventions}\label{subsec:edits}
+
+\paragraph{Example.} At time $t_0$, add 0.3 to the PushBall model's belief about horizontal velocity with a joint edit, leaving everything else as it was, and imagine sixteen steps. In the simulator, add 0.3 to the ball's true horizontal velocity and run the same pushes. If the model uses velocity as the world does, the two changes in predicted position should match at every step.
+
+\paragraph{Definition.} The \emph{matched world intervention} sets the same variable to the same value in the true state. With $\Delta\hat y_k$ the change in the model's readout $k$ steps after the edit and $\Delta y_k$ the change in the world, we report, separately at each horizon $k$,
+\begin{equation}\label{eq:agreement}
+  \mathrm{agreement}_k=1-\frac{\sum\norm{\Delta\hat y_k-\Delta y_k}^2}{\sum\norm{\Delta y_k}^2},\qquad
+  \mathrm{slope}_k=\frac{\sum\langle\Delta\hat y_k,\Delta y_k\rangle}{\sum\norm{\Delta y_k}^2},
+\end{equation}
+sums running over test episodes. Agreement is one for a perfect match and zero for the error of doing nothing; the slope is the fraction of the true effect's size that the model reproduces in the right direction.
+
+\paragraph{The controls an edit needs.} Four of them, each answering a different objection.
+\emph{A random edit of equal size}, drawn separately for each episode with the norm of that episode's edit, asks whether any change of that size would do. (Matching a single norm over a batch makes the random edit far larger than any one edit.)
+\emph{The null edit}, no change in the model while the world is still intervened on, measures what the model gets right without the edit; it is the essential control when the intervention barely changes the true outcome.
+\emph{A support test} asks, per episode, whether the edited latent lies where encoded latents lie: its Mahalanobis distance (\cref{subsec:primer}) or nearest-neighbour distance to real encoded states should be within the 99th percentile of such distances among real states. For wide latents, compute it in a whitened principal-component space of moderate dimension. An edited latent outside that region shows how the network extrapolates, not how it computes, and interventions of all kinds can produce such states \citep{grant2026divergent}.
+\emph{Informative pairs}: score only pairs for which the true change exceeds a declared tolerance $\tau$. If friction changes the next position by $10^{-3}$, no edit of friction can be judged at one step, and any score there means nothing.
+If the simulator is stochastic, run the edited and unedited worlds with common random numbers.
+
+\subsection{Interchange interventions and alignment search}\label{subsec:interchange}
+
+An edit shows that a direction matters. An \emph{interchange} asks a stronger question: does a part of the latent behave like a particular variable of the world, in every respect the world can test? Interchange interventions and distributed alignment search are \lit; rollout interchange accuracy and the attainable-gain rule are \adapted\ here.
+
+\paragraph{Example.} Take two PushBall episodes at the same time $t_0$: a \emph{base} episode A, ball moving left, and a \emph{source} episode B, ball moving up. Find the part of the model's latent that holds velocity, and copy that part from B's latent into A's. In the simulator, copy B's velocity into A's state, keeping A's position and friction. Now imagine forward from the patched latent and run the simulator forward from the patched state, under A's pushes. If the copied part really is the model's velocity, the imagined ball should go where the simulated ball goes: A's position, B's velocity.
+
+\paragraph{Definition.} Let $U$ be an orthogonal matrix (a rotation of the latent) and $\Pi_{\mathcal J}$ the projection onto the first $d_{\mathcal J}$ coordinates of the rotated latent, the subspace hypothesized to hold the variable. The interchanged latent of base $z^{\mathrm b}$ and source $z^{\mathrm{src}}$ is
+\begin{equation}\label{eq:interchange}
+  z^{\mathrm b\leftarrow\mathrm{src}}=U^\top\Big((I-\Pi_{\mathcal J})\,Uz^{\mathrm b}+\Pi_{\mathcal J}\,Uz^{\mathrm{src}}\Big),
+\end{equation}
+matched in the world by copying the variable from the source state into the base state. Causal abstraction says the network \emph{implements} the variable if such interchanges have the same effect as the matched world interchanges \citep{geiger2021causal,geiger2025jmlr}. For a world model trained on a simulator, the simulator \emph{is} the high-level causal model, with variables that can be set; the formal relation between a detailed causal model and its abstraction is the subject of \citet{rubenstein2017causal} and \citet{beckers2019abstracting}. \emph{Distributed alignment search} (DAS) learns $U$ \citep{geiger2024das}. Because a world model is used over many steps, we swap once and let both systems run.
+
+\begin{definition}[Rollout interchange accuracy]\label{def:riia}
+For a rotation $U$ fitted once and shared across time, a readout $g$, a tolerance $\tau$ and base--source pairs, the rollout interchange accuracy at horizon $k$ is the fraction of pairs for which the imagined rollout of the interchanged latent is within $\tau$ of the world's rollout from the interchanged state, under the base's actions:
+\begin{equation}\label{eq:riia}
+  \rIIA(k)=\Pr\Big[d\big(g(\hat z^{\,\mathrm b\leftarrow\mathrm{src}}_{t_0+k}),\ v(s^{\,\mathrm b\leftarrow\mathrm{src}}_{t_0+k})\big)\le\tau\Big].
+\end{equation}
+\end{definition}
+
+\Cref{fig:interchange} draws the construction. The model's own unintervened rollouts lose accuracy with $k$, so $\rIIA$ falls even for a perfect abstraction, and two reference curves are needed to read it. The \emph{null} accuracy $\IIA_{\mathrm{null}}(k)$ scores the base latent with no swap against the swapped world, and the \emph{factual} accuracy $\mathrm{Acc}(k)$ scores the unintervened rollout against the base's own true future. Their difference, $\mathrm{Acc}-\IIA_{\mathrm{null}}$, is the \emph{attainable gain}: the most any swap could add. We report the \emph{margin} over the strongest control, $\rIIA-\max(\IIA_{\mathrm{null}},\IIA_{\mathrm{random}})$, where $\IIA_{\mathrm{random}}$ uses a random rotation. When the attainable gain is below a declared floor (we use 0.05), the test cannot succeed whatever the model does, and we call it \emph{uninformative}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.86\linewidth}{!}{\input{figures/fig_interchange}}
+\caption{Rollout interchange. The aligned subspace of the source latent is copied into the base latent at $t_0$ and imagined forward; in the simulator the variable is copied from the source state and the world is rolled out under the same actions; the two are compared through the readout at every horizon. Notice the grey null branch, which imagines the base latent unchanged: it is the control that tells you what the swap added.}
+\label{fig:interchange}
+\end{figure}
+
+\paragraph{Recipe: interchange with alignment search, step by step.}
+\begin{enumerate}[itemsep=2pt]
+\item \emph{Pairs.} Draw base--source pairs of training episodes at a shared time $t_0$ (in PushBall, $t_0\in[16,40]$), and separate pairs from test episodes for evaluation. Use thousands of pairs (we use 4{,}000 for fitting, 3{,}000 for evaluation per seed).
+\item \emph{Counterfactual targets.} For each pair, set the variable in the base's true state to the source's value, run the simulator for $H_{\mathrm{fit}}$ steps under the base's actions, and record the readout targets $y^{\mathrm{cf}}_k$ for $k=1,\dots,H_{\mathrm{fit}}$. This step is why interchange needs a simulator: no log contains the outcome of a swapped state.
+\item \emph{Readout.} Use a readout valid on imagined states. With an observation decoder that outputs position, use it: a swapped velocity is then judged by where it takes the ball, which is the variable's causal effect. Position at step $k$ depends on velocity at step $k-1$, so the first informative comparison is the first \emph{predicted} position, $k=1$.
+\item \emph{Objective.} Parametrize $U$ as an orthogonal matrix (for example with PyTorch's orthogonal parametrization) and minimize
+\begin{equation}\label{eq:das-loss}
+  \mathcal L(U)=\frac{1}{N H_{\mathrm{fit}}}\sum_{\text{pairs}}\sum_{k=1}^{H_{\mathrm{fit}}}\norm{g\big(T_\theta^{(k)}(z^{\mathrm b\leftarrow\mathrm{src}},a^{\mathrm b})\big)-y^{\mathrm{cf}}_{k}}^2
+\end{equation}
+with the world model frozen, by Adam; $T_\theta^{(k)}$ is $k$ transition steps under the base's actions $a^{\mathrm b}_0,\dots,a^{\mathrm b}_{k-1}$. We use $H_{\mathrm{fit}}=8$, 400 steps, learning rate $5\times10^{-3}$, batches of 256. The tested implementation is excerpted in \cref{app:code}.
+\item \emph{Subspace dimension.} Start from the variable's number of degrees of freedom (two for planar velocity, one for friction). Fit $d_{\mathcal J}=1,\dots,4$ on training pairs, score each on validation pairs, and keep the smallest dimension whose validation margin is within its interval of the best; compare each with a random subspace of the same dimension. We did not validate this step: the case study used the degrees of freedom, two and one, without a sweep.
+\item \emph{Tolerance.} Declare $\tau$ before looking (\cref{subsec:thresholds}). In PushBall $\tau=0.02$, four noise standard deviations and two per cent of the table.
+\item \emph{Evaluate} on held-out pairs: $\rIIA(k)$, null, factual and random-rotation curves, informative fraction, attainable gain and margins, for $k$ beyond $H_{\mathrm{fit}}$ too (labelled as extrapolation in horizon).
+\item \emph{Restarts and seeds.} Refit $U$ from several random initializations (we use four per seed) and report intervals that include restart variance; a single fit understates uncertainty. Restarts also guard against a trivial rotation: a fit can settle on a subspace the decoder ignores, so that swapping it changes nothing, the interchange equals the null and the loss sits at a local minimum. Such a fit reports ``no abstraction'' about the optimizer, not the model; compare each fit's margin with the null and keep the restart with the lowest training loss.
+\end{enumerate}
+
+\paragraph{What it can and cannot show.} A positive margin on informative pairs says that a subspace behaves like the world's variable under the swap, for as many steps as the margin lasts. Three limits matter. Expressive (nonlinear) alignments can align almost any algorithm with any sufficiently rich network, which makes the test vacuous \citep{sutter2025nonlinear}; keep $U$ orthogonal and the readout fixed. A subspace patch can act through a direction the next layer ignores and still produce an effect \citep{makelov2024illusion}; the matched world intervention and the null control guard against this. And alignments are often not unique \citep{meloux2025identifiable}, which is why restarts belong in the interval. \techpart{Demo:} Case~A, Step~3.
+
+\subsection{Patching in token world models}\label{subsec:patching}
+
+In transformer world models, encoder and transition are one stack, and the circuit tools of language-model interpretability apply almost unchanged (\lit): attention patterns show where a head reads (representation), and ablating a head or \emph{patching} its activation between two runs shows whether information flows through it (intervention) \citep{meng2022locating,heimersheim2024patching}. Adapted to a world model, the two runs are two trajectories that differ in one thing the world can vary (a velocity, a wall, an action), and the metric is a world variable read several steps later. Two rules make patching interpretable. Change as little as possible between the runs, ideally one input token, and patch downstream of that change; if the runs differ at the patched positions themselves, the patched activation lands in a context it was not computed in, and the ``fraction recovered'' answers a different question from the one intended. And choose controls that could have succeeded: patching at positions that causality prevents from mattering recovers exactly nothing, which says nothing. \Cref{subsec:caseB} works through both rules.
+
+\summaryev For velocity in Case~A, the guide's claim is that \emph{a two-dimensional subspace of the latent is the model's velocity, carried at well under its true strength}. Representation: a velocity probe beats its controls. Intervention: joint edits move imagined positions in the right direction at about half the true size, the causal graph recovers position-from-velocity at about half strength, and interchange beats null and random controls on informative pairs. Behaviour: decoded imagined positions coast with a decay law of the right form (the belief diff), although with the wrong constant. The interchange and the belief diff are scored through the decoder and do not share the probe of the other lines; the edits and the graph do.

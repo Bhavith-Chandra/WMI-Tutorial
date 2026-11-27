@@ -1,0 +1,25 @@
+{
+ "eps": 0.01,
+ "clean": {
+  "res_mean": 0.012964410707354546,
+  "dec_mean": 0.07909099012613297
+ },
+ "omega=0.0": {
+  "action_change_vs_clean_mean": 0.0855216309428215,
+  "res_mean": 0.018401410430669785,
+  "dec_mean": 0.11062607169151306,
+  "auroc_residual": 0.686475,
+  "auroc_decision": 0.630325,
+  "triangle_bound_holds": true,
+  "frac_res_below_clean": 0.25
+ },
+ "omega=100.0": {
+  "action_change_vs_clean_mean": 0.0680718943476677,
+  "res_mean": 0.009766281582415104,
+  "dec_mean": 0.06208571419119835,
+  "auroc_residual": 0.361725,
+  "auroc_decision": 0.40875,
+  "triangle_bound_holds": true,
+  "frac_res_below_clean": 0.7300000190734863
+ }
+}

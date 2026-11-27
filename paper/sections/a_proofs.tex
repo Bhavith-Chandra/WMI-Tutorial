@@ -1,0 +1,98 @@
+% ================================================================
+\section{Formal statements and proofs}\label{app:proofs}
+% ================================================================
+
+\subsection{What a linear probe of a linear network can find}
+
+\begin{proposition}[Probe ceiling]\label{prop:probe-ceiling}
+Let the world be linear-Gaussian and stationary, let $z_t$ be any linear function of the observation and action history, trained or not, and let $v=b^\top s$ be a state variable. Then the $R^2$ of the best linear probe of $v$ from $z_t$ is at most that of the stationary Kalman filter's estimate $b^\top m_t$, with equality if and only if $b^\top m_t$ is a linear function of $z_t$.
+\end{proposition}
+
+\begin{proof}
+In a jointly Gaussian system the conditional mean $b^\top m_t=\E[v_t\mid o_{\le t},a_{<t}]$ has the smallest mean squared error among all functions of the history, and a linear probe of $z_t$ is such a function. It attains the minimum if and only if it equals $b^\top m_t$ almost surely.
+\end{proof}
+
+\noindent The statement assumes that actions are either absent or inputs to $z_t$; a network that does not see actions cannot reproduce the filter's use of them.
+
+\subsection{Error growth, and the certified horizon}
+
+\begin{proposition}[Error growth along a rollout]\label{prop:error-growth}
+Let $T_\theta$ be deterministic, $v$ closed under $F$, and $F(\cdot,a)$ $L$-Lipschitz in $d$ for every $a$. Let $e_k=d\big(g(\hat z_{t+k}),v(s_{t+k})\big)$ and $\delta_j=\delta(\hat z_{t+j},a_{t+j})$ along a rollout from $\hat z_t=z_t$. Then
+\begin{equation}\label{eq:error-traj}
+  e_k\ \le\ L^k e_0+\sum_{j=0}^{k-1}L^{\,k-1-j}\,\delta_j ,
+\end{equation}
+and if $\delta_j\le\bar\delta$ for all $j$, $e_k\le L^ke_0+\bar\delta\,(L^k-1)/(L-1)$ for $L\ne1$ and $e_k\le e_0+k\bar\delta$ for $L=1$. Both bounds are attained by scalar linear dynamics.
+\end{proposition}
+
+\begin{proof}
+Write $x_k=v(s_{t+k})$, so that $x_{k+1}=F(x_k,a_{t+k})$ by closure, and $y_k=g(\hat z_{t+k})$, so that $e_k=d(y_k,x_k)$. With $a=a_{t+k}$,
+\[
+e_{k+1}\le d\big(g(T_\theta(\hat z_{t+k},a)),F(y_k,a)\big)+d\big(F(y_k,a),F(x_k,a)\big)\le \delta_k+L\,e_k .
+\]
+Induction gives \cref{eq:error-traj}, and $\delta_j\le\bar\delta$ gives the uniform form by summing the geometric series. For attainment take $v\in\R$, $F(x,a)=Lx$ with $L>0$, a model with $g(T_\theta(z,a))=L\,g(z)+\bar\delta$, $\bar\delta\ge0$, and $y_0=x_0+e_0$, $e_0\ge0$: then $y_{k+1}-x_{k+1}=L(y_k-x_k)+\bar\delta\ge0$ and every inequality holds with equality. The inequalities are linear in the errors, so taking expectations gives the same bounds for mean errors.
+\end{proof}
+
+\emph{Certified horizon.} Let $B(k)=L^ke_0+\bar\delta\sum_{j<k}L^j$. If the defect is at most $\bar\delta$ on a set containing every state visited by the rollouts, every pair satisfies $e_k\le B(k)$, so the fraction within $\tau$ is one for every $k\le k_{\mathrm{cert}}=\max\{k:B(k')\le\tau\ \forall k'\le k\}$. For $L>1$ and $e_0=0$, $k_{\mathrm{cert}}=\lfloor\log(1+\tau(L-1)/\bar\delta)/\log L\rfloor$, which grows only logarithmically as $\bar\delta$ shrinks; for $L=1$, $k_{\mathrm{cert}}=\lfloor(\tau-e_0)/\bar\delta\rfloor$. For $L<1$, $B(k)$ is a convex combination of $e_0$ and $\bar\delta/(1-L)$, so the horizon is infinite when both are at most $\tau$. A decoder that reads position alone is not closed, and then no horizon is certified however small the defect.
+
+\subsection{Minimal-norm and joint edits; the leak}
+
+Minimizing $\frac12\norm\xi^2$ subject to $w^\top(z+\xi)+b=c$: the Lagrangian is stationary at $\xi=\vartheta w$, and the constraint gives $\vartheta=(c-w^\top z-b)/\norm w^2$; strict convexity makes it unique. For a stacked readout $W$ of full row rank and change $\Delta$, the same argument gives $\xi=W^\top(WW^\top)^{-1}\Delta=W^+\Delta$.
+
+\begin{proposition}[Edits along a probe leak into other variables]\label{prop:leak}
+Let $z=Ps$ with $P$ injective, $M=P^\top P$ and $W=P^+$. The edit \cref{eq:edit} that changes the probe of variable 1 by $\Delta$ changes the probe of variable $j$ by $\ell_j\Delta$, with $\ell_j=(M^{-1})_{j1}/(M^{-1})_{11}$; for two unit encoding directions at angle $\theta$, $\ell_2=-\cos\theta$. The joint edit $z+W^+\Delta e_1=z+\Delta\,p_1$ changes variable 1 alone. If the transition commutes with the world on the range of $P$, the joint edit's imagined effect equals the world's effect of setting $s_1\leftarrow s_1+\Delta$ at every horizon, and the single-probe edit's equals the world's effect of $s\leftarrow s+\Delta(e_1+\ell)$.
+\end{proposition}
+
+\begin{proof}
+$w_1$ is the first row of $M^{-1}P^\top$, so $w_1^\top=PM^{-1}e_1$ and $\norm{w_1}^2=(M^{-1})_{11}$. The single-probe edit adds $\Delta w_1^\top/\norm{w_1}^2$, whose state coordinates are $P^+PM^{-1}e_1\Delta/(M^{-1})_{11}=\Delta(e_1+\ell)$. Since $W^+=(P^+)^+=P$, the joint edit adds $\Delta p_1$. With $M=\left(\begin{smallmatrix}1&\cos\theta\\ \cos\theta&1\end{smallmatrix}\right)$, $M^{-1}\propto\left(\begin{smallmatrix}1&-\cos\theta\\ -\cos\theta&1\end{smallmatrix}\right)$, so $\ell_2=-\cos\theta$. If $T_\theta P=PA$ on the range of $P$, then $WT_\theta^{(k)}(z+P\delta s)=A^k(s+\delta s)$, so the imagined effect of a state-space change $\delta s$ equals the world's.
+\end{proof}
+
+\subsection{The simulation lemma}
+
+\begin{proposition}[Simulation lemma]\label{prop:simulation}
+In an $N$-step episodic problem with rewards in $[0,1]$ that depend on the state and action only, true kernel $\mathcal T$ and model kernel $\hat{\mathcal T}$ with the same rewards and initial distribution, let $\nu_t=\E\,\mathrm{TV}\big(\hat{\mathcal T}(\cdot\mid s_t,a_t),\mathcal T(\cdot\mid s_t,a_t)\big)$, with $\mathrm{TV}(p,q)=\sup_A\abs{p(A)-q(A)}$ and the expectation over $(s_t,a_t)$ under $\pi$ in the \emph{true} environment. Then $\abs{\hat R(\pi)-R(\pi)}\le\sum_{t=0}^{N-1}(N-t-1)\,\nu_t$.
+\end{proposition}
+
+\begin{proof}
+Let $\hat V_t$ be the value of $\pi$ in the model from step $t$, with $\hat V_N\equiv0$ and $0\le\hat V_t\le N-t$. Along a true trajectory, telescoping and the model's Bellman equation give
+\[
+\hat R(\pi)-R(\pi)=\E_{\mathcal T}\Big[\textstyle\sum_{t<N}\big(\E_{s'\sim\hat{\mathcal T}(\cdot\mid s_t,a_t)}\hat V_{t+1}(s')-\E_{s'\sim\mathcal T(\cdot\mid s_t,a_t)}\hat V_{t+1}(s')\big)\Big].
+\]
+For a function with values in $[0,\vartheta]$, $\abs{\E_pf-\E_qf}\le\vartheta\,\mathrm{TV}(p,q)$ under this convention; with $\vartheta=N-t-1$ each term is at most $(N-t-1)\,\mathrm{TV}(\hat{\mathcal T},\mathcal T)$ at $(s_t,a_t)$, and taking expectations under the true process gives the result. With the $L^1$ convention for TV the bound doubles.
+\end{proof}
+
+\subsection{Guarantees relative to a world model}
+
+Let $\mathcal X_t$ be the event that, at step $t$ of the real trajectory under the deployed policy, the model's one-step prediction from the encoded state misses the true next state by more than $\tau$, both read through the same decoder or fixed readout.
+
+\begin{proposition}[World-model-relative guarantees]\label{prop:discount}
+If a verifier certifies that every real trajectory whose one-step prediction errors are at most $\tau$ for $t\le H$ is safe, then $\Pr(\text{unsafe within }H)\le\Pr\big(\bigcup_{t\le H}\mathcal X_t\big)\le\sum_{t\le H}\Pr(\mathcal X_t)$.
+\end{proposition}
+
+\begin{proof}
+An unsafe trajectory must contain some $\mathcal X_t$; the second inequality is the union bound.
+\end{proof}
+
+\noindent A real trajectory with every one-step error at most $\tau$ can still drift from the model's own open-loop trajectory by up to $\tau(\hat L^t-1)/(\hat L-1)$ at step $t$, with $\hat L$ the Lipschitz constant of the model's step: this is \cref{prop:error-growth} applied to the model, with the defect replaced by $\tau$ and $e_0=0$.
+
+\subsection{Linear-Gaussian computations}\label{app:lg}
+
+All spring-ball figures use $h=0.1$, $\kappa=1$, $\mu=1$, push standard deviation $\sigma_w=0.1$ (so $Q=\sigma_w^2\left(\begin{smallmatrix}h^2&h\\h&1\end{smallmatrix}\right)$) and $\sigma_\nu=0.02$, and set the known force $a_t\equiv0$, so that unknown pushes are the only input and the random networks of \cref{fig:lg-random}, which see observations only, are compared fairly with the filter. The stationary covariance solves $\Sigma_s=A\Sigma_sA^\top+Q$; the Kalman filter uses the stabilizing solution of the discrete algebraic Riccati equation (filtered velocity $R^2=0.7968$; the filter's recursion has eigenvalue modulus 0.594, a memory of a few steps). For \cref{fig:lg-random}, the joint state of world and random network is linear-Gaussian and its stationary covariance solves a Lyapunov equation; the best linear readout of $q$ has $R^2=1-(\Sigma_{qq}-\Sigma_{qz}\Sigma_{zz}^+\Sigma_{zq})/\Sigma_{qq}$, and the ridge readout uses $w=(\Sigma_{zz}+\alpha I)^{-1}\Sigma_{zq}$ with $\alpha$ equal to $10^{-3}$ or $10^{-2}$ times $\operatorname{tr}\Sigma_{zz}/d$. For \cref{fig:lg-transfer}, the $k$-step prediction error covariance is $\Sigma_{t+k\mid t}=A^k\Sigma_{t\mid t}A^{k\top}+\sum_{j<k}A^jQA^{j\top}$, the prediction has covariance $\Sigma_s-\Sigma_{t+k\mid t}$, and the rotation is $S_\theta=L_sR_\theta L_s^{-1}$ with $\Sigma_s=L_sL_s^\top$, a rotation in coordinates where the state is white, which loses no information. The surprise shares of \cref{subsec:surprise} use the same model; the controllability values of \cref{subsec:controllability} use it with the force input $B$ and with friction appended as a constant state. Surprise shares are ratios of mean absolute surprise, which for a zero-mean Gaussian equal ratios of standard deviations. The scripts are in the code repository (\cref{app:code}).
+
+% Part III proofs (formal statements and proofs of the three new-methods chapters)
+\input{sections_new/novel_observer_proofs}
+\input{sections_new/novel_system_proofs}
+\input{sections_new/novel_counterfactual_proofs}
+
+% ----------------------------------------------------------------
+\section{Local dynamics of the transition (optional)}\label{app:dynamics}
+% ----------------------------------------------------------------
+
+Two quantities from dynamical systems summarize a transition locally and are cheap to compute. Both read the transition's Jacobian $J=\partial_zT_\theta$ through a linear readout $W$ with right inverse $W^+$, and both should use whitened latents. The \emph{Jacobian residual} compares one step of model and world,
+\[
+  r_J=\E\left[\frac{\norm{W\,\partial_zT_\theta(z,a)-\partial_sF(Wz,a)\,W}_F}{\norm{\partial_sF(Wz,a)\,W}_F}\right],
+\]
+and is compared with the same residual for the untrained twin. The \emph{readout growth rates} $\lambda_i(k)=\frac1k\log\varsigma_i(WJ_k\cdots J_1W^+)$, with $\varsigma_i$ the singular values, say how fast a perturbation of the read variables grows or shrinks over $k$ imagined steps, compared with the world's rates. Take the rates from the product $WMW^+$ itself, with $M\gets J_tM$ along wall-free imagined windows started at encoded states, not from a QR iteration started in the row space of $W$, which converges to the leading latent directions instead. Do not compare the transition's latent Lyapunov exponents \citep{engelken2020lyapunov} with the world's: they describe all latent directions, most of which no readout uses. Confirm any rate with a direct test that edits a variable and follows the two rollouts apart.
+
+\paragraph{Case~A.} Through the readout, the next position depends on the current position with gain 0.79 ($p_x$) and 0.54 ($p_y$) and on velocity with gain about 0.05, against the world's 1 and 0.087. The Jacobian residual is 0.37, against 0.50 for the untrained twin. The readout growth rates at sixteen steps are $+0.043$ (bootstrap interval $[0.037,0.049]$), $-0.014$, $-0.129$ and $-0.230$ per step, against the world's $+0.010$, $+0.010$, $-0.159$ and $-0.159$: two directions contract at rates that bracket the true friction rate, and one expands four times faster than the world's. A direct test agrees: after a joint position edit of 0.02, the model's separation from the unedited rollout first undershoots the world's (ratio 0.82 at one step) and then overshoots it by about 20\% from twelve steps on (ratio 1.22, $[1.12,1.32]$, at twelve steps). The latent Lyapunov exponents, by contrast, are all negative ($-0.05$ to $-0.08$ per step) and would have suggested that the model forgets position; they describe latent directions no readout uses. The lesson: \emph{read growth rates through the readout, and confirm them with an edit}.
+
+\paragraph{The rollout bound in Case~A.} The Lipschitz constant of the world's wall-free step, maximized over training frictions, is $L=1.030$; with it, the trajectory-wise bound of \cref{prop:error-growth} holds on every step of wall-free windows, as it must, and on 98.5\% of steps in windows with contact, where it is not guaranteed. It is loose by a factor of about four, because the largest defect, 0.18, occurs at the first imagined step (the readout is fitted on encoded states) and is carried with weight $L^{15}\approx1.6$. The uniform form of the bound reaches 3.8 at sixteen steps, and 7.0 with the crude constant $L=1+h=1.1$.

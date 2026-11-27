@@ -1,0 +1,40 @@
+% ================================================================
+\section{A field guide to pitfalls}\label{sec:pitfalls}
+% ================================================================
+
+Every pitfall below appeared in this guide or in its earlier drafts, most of them in our own case study, and most have appeared in published analyses. \Cref{tab:pitfalls} gives each one, the habit that prevents it, and where it is discussed. Use it as a checklist when you write or review an audit.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Pitfalls, how they show up, and the habit that prevents each.}
+\label{tab:pitfalls}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.25cm}@{}}
+\toprule
+Pitfall & How it shows up & Habit & Where \\
+\midrule
+probe without controls & a high $R^2$ that the input window or an untrained network also reaches & observation window per regime, untrained twin with the same regularized probe, shuffled labels; report the strongest & \ref{subsec:probing}, Case A 1 \\
+single fit across regimes & an empty observation distorts the baseline and flatters the latent by 0.7 & fit every control separately in each regime & Case A 1 \\
+probe capacity & an MLP probe ``finds'' more, on the twin too & linear probes by default; capacity gains are hypotheses for intervention & Case A 1 \\
+encoder probes on imagined states & a variable ``lost'' in imagination that has only moved & refit on imagined states; calibration plot; horizon ceiling & \ref{subsec:transfer}, Case A 2 \\
+reading only the calibration line & a ``pure offset'' that hides a change of direction & report offset-corrected and recalibrated $R^2$ beside the refit & Case A 2 \\
+right form, wrong constants & realistic rollouts with the wrong friction & belief diff with a validated estimator and unconfounded action probes & \ref{subsec:physid} \\
+misapplied symmetry & a ``violation'' caused by a wall or an asymmetric occluder & domain gates; noise floor & \ref{subsec:metamorphic} \\
+edits along a probe & a correct transition looks wrong because the edit leaked & joint edits; report off-target changes & \ref{subsec:edits} \\
+off-support interventions & effects of extrapolation reported as computation & support test; random edits of equal norm & \ref{subsec:edits} \\
+uninformative pairs & a friction ``success'' that doing nothing also achieves & informative pairs only; attainable gain; call tests uninformative & \ref{subsec:interchange}, Case A 3 \\
+expressive alignments & any network ``implements'' any variable & orthogonal alignments, fixed readouts, restarts & \ref{subsec:interchange} \\
+logged-action evaluation & a model that ignores actions predicts logs well & action counterfactuals with diverse alternatives & \ref{subsec:actioncf} \\
+decodable taken as used & a readable variable the planner ignores & decision relevance against the world's decision & \ref{subsec:relevance}, Case A 5 \\
+average error as fitness & a model wrong where plans go & error at the chosen plan; exploitability gap and selection-induced optimism & \ref{subsec:exploit} \\
+naive attacks on monitors & a monitor that ``works'' until attacked & adaptive attacks; two-sided calibration & \ref{subsec:monitors}, Case A 5 \\
+patching across mismatched runs & every head appears harmful & change one input; patch downstream; informative controls & \ref{subsec:patching}, Case B \\
+agreement taken as truth & confident consensus on a shared error & external evidence for the beliefs at stake & \ref{subsec:crossseed} \\
+one instrument in three corners & corners fail together through a shared probe & independent readouts, perturbations and data & \ref{subsec:triangulation} \\
+agreement on a null & three weak tests ``confirm'' an absence & positive control with a planted property & \ref{subsec:triangulation}, Case A 6 \\
+single seed, single fit & a result that holds in one seed of three & three seeds, restarts, intervals that include both & Case A 2--3 \\
+tuning on evaluation data & thresholds chosen after looking & declare in advance, or select on disjoint data & \ref{subsec:declare} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier

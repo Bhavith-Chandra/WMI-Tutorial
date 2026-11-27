@@ -1,0 +1,240 @@
+{
+ "n_coast_ok": 190,
+ "world": {
+  "charge_ratio_spectrum": [
+   0.00376,
+   0.00558,
+   0.52835,
+   0.58005
+  ],
+  "best_charge": [
+   -0.8503,
+   1.0,
+   -0.6415,
+   0.7832
+  ]
+ },
+ "world_fixed_mu0.9": {
+  "charge_ratio_spectrum": [
+   -0.0,
+   0.0,
+   0.505574,
+   0.524246
+  ],
+  "kappa": 1.0111111111111084,
+  "mu_from_kappa": 0.9000000000000021
+ },
+ "world_fixed_mu1.27": {
+  "charge_ratio_spectrum": [
+   0.0,
+   0.0,
+   0.628806,
+   0.630328
+  ],
+  "kappa": 0.6874015748036965,
+  "mu_from_kappa": 1.269999999999118
+ },
+ "world_spectral_mu_vs_true_corr": 1.0,
+ "lie_n": 32,
+ "models": {
+  "s0_trained": {
+   "mu_spec_median": 0.7347539067268372,
+   "mu_spec_corr_true": 0.23962161451571587,
+   "mu_dec_median": 0.8558925986289978,
+   "mu_dec_corr_true": 0.10124759820851778,
+   "spec_vs_dec_corr": -0.08567413011093362,
+   "charge_ratio_spectrum": [
+    0.04473,
+    0.06487,
+    0.69522,
+    0.80455
+   ],
+   "charge_kappa": 0.29617843801429583,
+   "charge_mu_from_kappa": 2.524115156322353,
+   "lie": {
+    "per_generator_rel_residual": {
+     "tx": 0.1273,
+     "ty": 0.0928,
+     "rot": 0.1094,
+     "sx": 0.1467,
+     "sy": 0.1934,
+     "shear": 0.1092
+    },
+    "symmetry_spectrum_rel": [
+     0.0725,
+     0.1117,
+     0.1197,
+     0.1301,
+     0.1572,
+     0.1953
+    ]
+   }
+  },
+  "s0_untrained": {
+   "mu_spec_median": 3.8029229640960693,
+   "mu_spec_corr_true": -0.08686019414328915,
+   "mu_dec_median": 4.504021644592285,
+   "mu_dec_corr_true": 0.14850162286497098,
+   "spec_vs_dec_corr": -0.5822302815582594,
+   "charge_ratio_spectrum": [
+    0.89144,
+    0.91804,
+    0.93787,
+    0.994
+   ],
+   "charge_kappa": 0.2830302153506116,
+   "charge_mu_from_kappa": 2.6107600913015103,
+   "lie": {
+    "per_generator_rel_residual": {
+     "tx": 0.9995,
+     "ty": 1.0006,
+     "rot": 1.0935,
+     "sx": 1.0103,
+     "sy": 1.0924,
+     "shear": 1.0003
+    },
+    "symmetry_spectrum_rel": [
+     0.1127,
+     0.2945,
+     0.9969,
+     1.0107,
+     1.9155,
+     2.2595
+    ]
+   }
+  },
+  "s1_trained": {
+   "mu_spec_median": 0.7107490301132202,
+   "mu_spec_corr_true": 0.23813234590451263,
+   "mu_dec_median": 0.9644263982772827,
+   "mu_dec_corr_true": -0.08593744411138245,
+   "spec_vs_dec_corr": -0.017008284948363518,
+   "charge_ratio_spectrum": [
+    0.0398,
+    0.0858,
+    0.74033,
+    0.80596
+   ],
+   "charge_kappa": 0.29076678795741495,
+   "charge_mu_from_kappa": 2.5590711156061148,
+   "lie": {
+    "per_generator_rel_residual": {
+     "tx": 0.4453,
+     "ty": 0.0828,
+     "rot": 0.1223,
+     "sx": 0.1397,
+     "sy": 0.1651,
+     "shear": 0.1276
+    },
+    "symmetry_spectrum_rel": [
+     0.0779,
+     0.1142,
+     0.1228,
+     0.1413,
+     0.1677,
+     0.4648
+    ]
+   }
+  },
+  "s1_untrained": {
+   "mu_spec_median": 3.5802178382873535,
+   "mu_spec_corr_true": -0.09627369528459787,
+   "mu_dec_median": 3.589785575866699,
+   "mu_dec_corr_true": -0.029433918989193415,
+   "spec_vs_dec_corr": 0.1389649977912659,
+   "charge_ratio_spectrum": [
+    0.85754,
+    0.90662,
+    0.95345,
+    0.97188
+   ],
+   "charge_kappa": -0.5204137616243957,
+   "charge_mu_from_kappa": -2.3786091019860947,
+   "lie": {
+    "per_generator_rel_residual": {
+     "tx": 1.0015,
+     "ty": 1.0007,
+     "rot": 1.5907,
+     "sx": 0.8383,
+     "sy": 0.6258,
+     "shear": 1.6143
+    },
+    "symmetry_spectrum_rel": [
+     0.077,
+     0.401,
+     0.9972,
+     1.0284,
+     1.8833,
+     2.9046
+    ]
+   }
+  },
+  "s2_trained": {
+   "mu_spec_median": 0.7956692576408386,
+   "mu_spec_corr_true": 0.08589449314215847,
+   "mu_dec_median": 0.7716330885887146,
+   "mu_dec_corr_true": 0.03497071325438583,
+   "spec_vs_dec_corr": -0.04598099427939239,
+   "charge_ratio_spectrum": [
+    0.06428,
+    0.06559,
+    0.63632,
+    0.79992
+   ],
+   "charge_kappa": 0.19545145598272462,
+   "charge_mu_from_kappa": 3.3846507768046714,
+   "lie": {
+    "per_generator_rel_residual": {
+     "tx": 0.1345,
+     "ty": 0.095,
+     "rot": 0.1392,
+     "sx": 0.1183,
+     "sy": 0.2339,
+     "shear": 0.1472
+    },
+    "symmetry_spectrum_rel": [
+     0.0687,
+     0.0939,
+     0.1098,
+     0.127,
+     0.1981,
+     0.251
+    ]
+   }
+  },
+  "s2_untrained": {
+   "mu_spec_median": 3.6699678897857666,
+   "mu_spec_corr_true": 0.060549010723951316,
+   "mu_dec_median": 4.6239237785339355,
+   "mu_dec_corr_true": -0.11332300452918778,
+   "spec_vs_dec_corr": 0.11733463212433912,
+   "charge_ratio_spectrum": [
+    0.89487,
+    0.90074,
+    0.945,
+    0.97255
+   ],
+   "charge_kappa": 0.10692955588474831,
+   "charge_mu_from_kappa": 4.832562442442785,
+   "lie": {
+    "per_generator_rel_residual": {
+     "tx": 0.9996,
+     "ty": 1.0001,
+     "rot": 1.0724,
+     "sx": 0.9905,
+     "sy": 0.9758,
+     "shear": 1.0847
+    },
+    "symmetry_spectrum_rel": [
+     0.0917,
+     0.6174,
+     0.9956,
+     1.0258,
+     1.6679,
+     4.4228
+    ]
+   }
+  }
+ },
+ "true_mu_median_ok": 1.3655927716950456
+}

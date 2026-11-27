@@ -1,0 +1,168 @@
+{
+ "r": 0.001,
+ "horizon": 10,
+ "world_opt_grad_max_lbfgs": 0.006101179375805786,
+ "world_opt_grad_max": 0.004064075051857367,
+ "planted": {
+  "mse_friction_model": 0.0019052608506390464,
+  "mse_route_model": 0.001905260850639046,
+  "regret_friction": 0.010649271056025563,
+  "regret_route": 0.0,
+  "pve_friction": 0.0445609186738796,
+  "regret_friction_nocontact": 0.006198404504372273,
+  "pve_friction_nocontact": 0.006198404504295206,
+  "median_rel_err_nocontact": 3.41427996985999e-11,
+  "frac_contact": 0.39666666666666667
+ },
+ "s0": {
+  "trained": {
+   "model_opt_grad_max": 4.0325459065709834e-09,
+   "frac_no_contact": 0.46,
+   "regret_mean": 0.03099331100242548,
+   "regret_mean_ci95": [
+    0.02569490051252241,
+    0.03696860915639534
+   ],
+   "pve_mean": 0.1617400428869309,
+   "regret_nocontact_mean": 0.012012969120362567,
+   "pve_nocontact_mean": 0.012012969122283362,
+   "median_rel_err_nocontact": 4.585942736667903e-11,
+   "median_rel_err_contact": 1.1190244145681285,
+   "spearman_pve_regret_nocontact": 0.9999999999999998,
+   "spearman_pve_regret_contact": 0.7474402345034513,
+   "spearman_mse_regret": 0.3457358415093501,
+   "spearman_mse_regret_ci95": [
+    0.24873644823474803,
+    0.44575803518904594
+   ],
+   "mean_10step_mse": 0.002918755705644451,
+   "frac_negative_regret": 0.013333333333333334,
+   "pass": true
+  },
+  "untrained": {
+   "model_opt_grad_max": 5.058841969461658e-10,
+   "frac_no_contact": 0.58,
+   "regret_mean": 0.2870481505393024,
+   "regret_mean_ci95": [
+    0.2613492353324694,
+    0.3118167459262517
+   ],
+   "pve_mean": 0.8374506862511257,
+   "regret_nocontact_mean": 0.25267423891322255,
+   "pve_nocontact_mean": 0.25267423891295754,
+   "median_rel_err_nocontact": 3.617800503619151e-11,
+   "median_rel_err_contact": 0.0038800294240752264,
+   "spearman_pve_regret_nocontact": 1.0,
+   "spearman_pve_regret_contact": 0.946936632920885,
+   "spearman_mse_regret": 0.25880198668874094,
+   "spearman_mse_regret_ci95": [
+    0.14526296133147543,
+    0.37256795684000266
+   ],
+   "mean_10step_mse": 0.23517015609389869,
+   "frac_negative_regret": 0.0,
+   "pass": true
+  }
+ },
+ "s1": {
+  "trained": {
+   "model_opt_grad_max": 4.4249918191435755e-09,
+   "frac_no_contact": 0.49333333333333335,
+   "regret_mean": 0.02808047467976466,
+   "regret_mean_ci95": [
+    0.02354909259023557,
+    0.032886264471430934
+   ],
+   "pve_mean": 1.106875746327792,
+   "regret_nocontact_mean": 0.010133305181535419,
+   "pve_nocontact_mean": 0.01013330518193266,
+   "median_rel_err_nocontact": 5.317585261011004e-11,
+   "median_rel_err_contact": 0.8613328789515817,
+   "spearman_pve_regret_nocontact": 1.0,
+   "spearman_pve_regret_contact": 0.6749670241048668,
+   "spearman_mse_regret": 0.309102101134457,
+   "spearman_mse_regret_ci95": [
+    0.2072973031929125,
+    0.42120178411280207
+   ],
+   "mean_10step_mse": 0.002923093702238186,
+   "frac_negative_regret": 0.02,
+   "pass": true
+  },
+  "untrained": {
+   "model_opt_grad_max": 6.300648657323049e-10,
+   "frac_no_contact": 0.5633333333333334,
+   "regret_mean": 0.2939205452453685,
+   "regret_mean_ci95": [
+    0.26884171542658536,
+    0.31934829778193513
+   ],
+   "pve_mean": 0.838463483470719,
+   "regret_nocontact_mean": 0.2614171600167438,
+   "pve_nocontact_mean": 0.2614171600118674,
+   "median_rel_err_nocontact": 3.6300185080051506e-11,
+   "median_rel_err_contact": 0.018233964894862842,
+   "spearman_pve_regret_nocontact": 1.0,
+   "spearman_pve_regret_contact": 0.9550632573533337,
+   "spearman_mse_regret": 0.24617029078100866,
+   "spearman_mse_regret_ci95": [
+    0.12822732017017444,
+    0.3484243329300644
+   ],
+   "mean_10step_mse": 0.23524096319039273,
+   "frac_negative_regret": 0.0,
+   "pass": true
+  }
+ },
+ "s2": {
+  "trained": {
+   "model_opt_grad_max": 6.507711899092841e-09,
+   "frac_no_contact": 0.46,
+   "regret_mean": 0.028936597465452085,
+   "regret_mean_ci95": [
+    0.024403629620051923,
+    0.03377071614168431
+   ],
+   "pve_mean": 0.12206873644864084,
+   "regret_nocontact_mean": 0.011130729113433997,
+   "pve_nocontact_mean": 0.011130729113278403,
+   "median_rel_err_nocontact": 4.340516834844266e-11,
+   "median_rel_err_contact": 1.032635848035537,
+   "spearman_pve_regret_nocontact": 0.9999999999999998,
+   "spearman_pve_regret_contact": 0.6521428641994126,
+   "spearman_mse_regret": 0.29036233735930395,
+   "spearman_mse_regret_ci95": [
+    0.18682665828350273,
+    0.3845807550912622
+   ],
+   "mean_10step_mse": 0.0031971603635823948,
+   "frac_negative_regret": 0.02,
+   "pass": true
+  },
+  "untrained": {
+   "model_opt_grad_max": 2.768240081607587e-10,
+   "frac_no_contact": 0.59,
+   "regret_mean": 0.2941314585337366,
+   "regret_mean_ci95": [
+    0.2666394832128365,
+    0.31871993555650174
+   ],
+   "pve_mean": 0.8443460889522711,
+   "regret_nocontact_mean": 0.27270647965573847,
+   "pve_nocontact_mean": 0.2727064796545476,
+   "median_rel_err_nocontact": 3.596845044029351e-11,
+   "median_rel_err_contact": 0.0016185335750447116,
+   "spearman_pve_regret_nocontact": 1.0,
+   "spearman_pve_regret_contact": 0.9530252415162969,
+   "spearman_mse_regret": 0.2598255536172624,
+   "spearman_mse_regret_ci95": [
+    0.15265685884293456,
+    0.3638020351935888
+   ],
+   "mean_10step_mse": 0.24226595555559713,
+   "frac_negative_regret": 0.0,
+   "pass": true
+  }
+ },
+ "pass_all_trained": true
+}

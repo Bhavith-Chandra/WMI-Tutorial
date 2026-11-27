@@ -1,0 +1,23 @@
+% ================================================================
+\section{Key takeaways}\label{sec:takeaways}
+% ================================================================
+
+\begin{itemize}[itemsep=3pt]
+\item A world model is a belief about the world that an agent acts on. Audit five beliefs: the \emph{state} now, the \emph{laws} of evolution, the \emph{levers} actions pull, which beliefs are at \emph{stake} in decisions, and whether the model can be \emph{trusted} to notice its errors.
+\item Accept a claim only when representation, intervention and behaviour evidence agree, each against its strongest control, from instruments that do not share a readout. Back every negative claim with a positive control: agreement of instruments on a null is weak evidence unless each could have seen the effect. Disagreement is a finding, and its pattern says what kind.
+\item A probe score is evidence only against controls. An untrained recurrent network can carry the optimal estimate of a hidden variable; read it with the same regularized probe you use for the trained model.
+\item Make claims about readouts and subspaces, never coordinates, and whiten the latent before ridge probes, edits and support tests.
+\item Read imagined states with probes refit on them. An encoder's probe can fail on imagined states that still carry the variable; a calibration plot, with offset-corrected and recalibrated scores, shows whether it shifted, rotated or vanished.
+\item Treat imagination as an apparatus. Fit a law to it and compare its constants with the world's; test the symmetries the world obeys; recover its causal wiring by intervention; measure what it believes actions can change.
+\item Where a reference exists, compare the model with it rather than with nothing. The ideal observer turns a low probe score into a statement of how much the model discarded (on PushBall, 15\% of the friction estimate kept, against a ceiling of $R^2=0.99$); identification of the imagined system finds errors by time scale and by horizon; counterfactual and regret audits say which discarded beliefs cost the agent. Admit such methods only after an exact oracle check and planted positive and negative controls: several plausible ones failed ours.
+\item Intervene with joint, minimal-norm edits that stay on support, score on informative pairs against the null, and call a test uninformative when nothing could have passed it.
+\item An optimizer selects the model's errors. Report the exploitability gap and the part of it due to selection, test it against an exchangeable-error null (in our case study a winner's curse, damped by the error structure, with no error-seeking), and measure error where the planner goes.
+\item Test monitors against attackers who know them, and report detection at a fixed false-alarm rate. In our case study a monitor that caught a naive attack was blinded by one that hid.
+\item Without a simulator, self-consistency tells you where to look but cannot see errors all models share. Spend a little external evidence on the beliefs at stake.
+\item Results vary with training seed and fitting restart; three seeds and several restarts are a minimum, and everything here was shown on small models of a toy world.
+\item For assurance, work Stake first, derive thresholds from decisions, and record what the audit did not show.
+\end{itemize}
+
+\subsection*{An annotated reading list}\label{subsec:reading}
+
+\emph{World models:} \citet{ha2018worldmodels}, an agent trained in its own dreams and the first clear case of exploiting a world model; \citet{hafner2019planet} and \citet{hafner2025dreamerv3}, the recurrent state-space models whose posterior and prior states an audit must tell apart; \citet{grimm2020value}, models that need only be right about values. \emph{World models inside sequence models:} \citet{li2023othello} and \citet{nanda2023emergent}, an editable board state that emerges from moves; \citet{vafa2024evaluating}, good next-token prediction hiding an incoherent world model. \emph{Probing and causal methods:} \citet{hewitt2019control}, why probe accuracy needs a contrast; \citet{geiger2025jmlr} and \citet{geiger2024das}, causal abstraction and alignment search; \citet{sutter2025nonlinear}, why expressive alignments make the test vacuous; \citet{heimersheim2024patching}, a practical guide to patching. \emph{Systems and testing:} \citet{ljung1999system}, system identification; \citet{sontag1998mathematical}, controllability; \citet{chen2018metamorphic}, metamorphic testing. \emph{Planning:} \citet{asadi2018lipschitz}, compounding model error; \citet{smith2006optimizer}, why the best of many estimates disappoints; \citet{taufeeque2024planning}, a mechanistic study of planning in a recurrent agent.

@@ -1,0 +1,230 @@
+% ================================================================
+\section{Code}\label{app:code}
+% ================================================================
+\begingroup\sloppy
+
+Code, models, data and one-command reproduction: \url{https://github.com/Bhavith-Chandra/WMI-Tutorial}. The listings below are excerpts, verbatim, of the reference package \texttt{wmi\_audit} (version 0.5.0) in that repository. All sixteen are complete functions of the current package, each covered by the tests named with it, which use the spring-ball model of \cref{subsec:lg} as an oracle with known answers and run smoke tests on PushBall (the whole suite, 104 tests, passes). The package reaches a world model only through a small adapter (\texttt{encode}, \texttt{prior\_step}, \texttt{posterior\_step}, \texttt{decode}), so the same code applies to other models. Arrays are episode-major, \texttt{[episode, time, feature]}. The methods of Part~III live in the subpackage \texttt{wmi\_audit.novel} (modules \texttt{observer\_*}, \texttt{system\_*} and \texttt{counterfactual\_*}, with the tests \texttt{test\_novel\_observer.py}, \texttt{test\_novel\_system.py} and \texttt{test\_novel\_counterfactual.py}); they are longer than the excerpts below and are not reproduced. Two conventions differ from the text: returns are negative costs (\cref{sec:stake}), and the alignment-search arrays hold $H_{\mathrm{fit}}$ entries (called \texttt{K\_train + 1} in the code) indexed from zero, entry $k$ being the target one step after the $k$-th action.
+
+\paragraph{State: ridge probe with penalty chosen by episode-split cross-validation.} \texttt{probes.RidgeProbe.fit\_\allowbreak{}rows}; tested by \texttt{test\_\allowbreak{}probe\_\allowbreak{}recovers\_\allowbreak{}exact\_\allowbreak{}kalman\_\allowbreak{}r2}, \texttt{test\_\allowbreak{}whitened\_\allowbreak{}probe\_\allowbreak{}invariant\_\allowbreak{}to\_\allowbreak{}reparametrisation}, \texttt{test\_\allowbreak{}group\_\allowbreak{}kfold\_\allowbreak{}never\_\allowbreak{}splits\_\allowbreak{}an\_\allowbreak{}episode}.
+\begin{lstlisting}
+def fit_rows(self, X, Y, groups):
+    Y = Y.reshape(len(Y), -1)
+    if self.whiten:
+        self.wh = Whitener().fit(X); Xf = self.wh(X)
+    else:
+        self.wh = None; Xf = X
+    gkf = GroupKFold(n_splits=min(self.n_splits, len(np.unique(groups))))
+    scores = np.zeros((len(self.alphas), Y.shape[1]))
+    for tr, va in gkf.split(Xf, Y, groups):              # one Gram matrix per fold, all alphas and targets at once
+        Xtr, Ytr = Xf[tr], Y[tr]                          # i = 0 always refreshes the cache, so it is never stale
+        for i, a in enumerate(self.alphas):
+            w_, b_ = ridge_solve(Xtr, Ytr, a, cache=(i > 0))
+            scores[i] += weighted_r2(Y[va], Xf[va] @ w_ + b_)
+    best = scores.argmax(0); self.alpha = [self.alphas[i] for i in best]
+    W = np.zeros((Xf.shape[1], Y.shape[1])); b = np.zeros(Y.shape[1])
+    for i in np.unique(best):
+        cols = np.where(best == i)[0]
+        W[:, cols], b[cols] = ridge_solve(Xf, Y[:, cols], self.alphas[i])
+    if self.wh is not None:                        # map back to raw latent coordinates
+        b = b - self.wh.m @ self.wh.Wh @ W; W = self.wh.Wh @ W
+    self.W, self.b = W, b
+    return self
+\end{lstlisting}
+
+\paragraph{State: shuffled-label control.} \texttt{probes.episode\_\allowbreak{}shuffle}; tested by \texttt{test\_\allowbreak{}controls\_\allowbreak{}and\_\allowbreak{}shuffled\_\allowbreak{}labels}.
+\begin{lstlisting}
+def episode_shuffle(Y, rng):
+    """Shuffled-label control: every episode receives the whole label sequence of another episode."""
+    return Y[rng.permutation(len(Y))]
+\end{lstlisting}
+
+\paragraph{Law: belief diff, masks on velocity pairs.} \texttt{belief\_\allowbreak{}diff.pair\_\allowbreak{}mask}; tested by \texttt{test\_\allowbreak{}belief\_\allowbreak{}diff\_\allowbreak{}recovers\_\allowbreak{}friction\_\allowbreak{}and\_\allowbreak{}handles\_\allowbreak{}masks}.
+\begin{lstlisting}
+def pair_mask(pos, margin=0.08):
+    """True for velocity pairs j whose three positions j, j+1, j+2 are all at least `margin` from every wall.
+    The start position j is included, so that no pair whose first step touches a wall is used."""
+    ok = wall_distance(pos) >= margin                       # (N, K+1)
+    return ok[:, :-2] & ok[:, 1:-1] & ok[:, 2:]             # (N, K-1)
+\end{lstlisting}
+
+\paragraph{Law: belief diff, pooled one-dimensional fit with the action term.} \texttt{belief\_\allowbreak{}diff.fit\_\allowbreak{}friction}; tested by \texttt{test\_\allowbreak{}belief\_\allowbreak{}diff\_\allowbreak{}recovers\_\allowbreak{}friction\_\allowbreak{}and\_\allowbreak{}handles\_\allowbreak{}masks}, \texttt{test\_\allowbreak{}belief\_\allowbreak{}diff\_\allowbreak{}on\_\allowbreak{}simulator\_\allowbreak{}and\_\allowbreak{}model}.
+\begin{lstlisting}
+def fit_friction(pos, acts, h, margin=0.08, fit_gain=False, min_ss=0.5, gain=1.0):
+    """Per-episode pooled 1-D least squares over both velocity components.
+    fit_gain=False: c = sum x (y - gain a h) / sum x^2 with the action gain fixed (default 1, the true law).
+    fit_gain=True : (c, g) jointly by 2-regressor least squares (needs non-zero actions).
+    Returns mu_hat (N,) (nan where sum x^2 < min_ss) and g_hat (N,) (= gain when not fitted)."""
+    vel = np.diff(pos, axis=1) / h                          # (N, K, 2)
+    m = pair_mask(pos, margin)                              # (N, K-1)
+    N, K = vel.shape[:2]
+    a_next = acts[:, 1:K] * h                               # a_{t0+j+1} h for j = 0 .. K-2
+    x, y = vel[:, :-1], vel[:, 1:]
+    mu = np.full(N, np.nan); g = np.full(N, float(gain))
+    for i in range(N):
+        mi = m[i]
+        xi, yi, ai = x[i, mi].ravel(), y[i, mi].ravel(), a_next[i, mi].ravel()
+        if (xi ** 2).sum() < min_ss: continue
+        if fit_gain:
+            X = np.c_[xi, ai]
+            if np.linalg.matrix_rank(X) < 2: continue
+            c, g[i] = np.linalg.lstsq(X, yi, rcond=None)[0]
+        else:
+            c = (xi @ (yi - gain * ai)) / (xi @ xi)
+        mu[i] = (1 - c) / h
+    return mu, g
+\end{lstlisting}
+
+\paragraph{Law: metamorphic violation.} \texttt{metamorphic.violation}; tested by \texttt{test\_\allowbreak{}mirror\_\allowbreak{}relation\_\allowbreak{}exact\_\allowbreak{}for\_\allowbreak{}linear\_\allowbreak{}model\_\allowbreak{}and\_\allowbreak{}detects\_\allowbreak{}asymmetry}.
+\begin{lstlisting}
+def violation(predict, inputs, transform, inverse_out):
+    """predict(inputs) -> (N, K, D) decoded imagined trajectories. transform(inputs) -> inputs'.
+    inverse_out(pred') -> pred' mapped back to the original frame. Returns (N, K) distances."""
+    base = predict(inputs)
+    return np.linalg.norm(inverse_out(predict(transform(inputs))) - base, axis=-1), base
+\end{lstlisting}
+
+\paragraph{Lever: batched controllability Gramian.} \texttt{gramian.readout\_\allowbreak{}gramian}; tested by \texttt{test\_\allowbreak{}gramian\_\allowbreak{}matches\_\allowbreak{}closed\_\allowbreak{}form\_\allowbreak{}and\_\allowbreak{}is\_\allowbreak{}reparam\_\allowbreak{}invariant}, \texttt{test\_\allowbreak{}gramian\_\allowbreak{}batched\_\allowbreak{}equals\_\allowbreak{}single\_\allowbreak{}start}.
+\begin{lstlisting}
+def readout_gramian(step, readout, z0, acts, scale=None):
+    """step(z (d,), a (da,)) -> z, readout(z (d,)) -> (dy,); z0 (n, d), acts (n, K, da) torch tensors.
+    Returns per-start Jacobians J (n, dy, K, da) and the mean Gramian (dy, dy), optionally divided by
+    scale_i scale_j (e.g. each variable's standard deviation)."""
+    def f(z, a):
+        for k in range(a.shape[0]):
+            z = step(z, a[k])
+        return readout(z)
+    J = vmap(jacrev(f, argnums=1))(z0, acts)                 # (n, dy, K, da)
+    G = torch.einsum('nikd,njkd->nij', J, J).mean(0).detach().numpy()
+    if scale is not None:
+        s = np.asarray(scale, float); G = G / np.outer(s, s)
+    return J.detach().numpy(), G
+\end{lstlisting}
+
+\paragraph{Intervention: joint edit, Euclidean or whitened.} \texttt{edits.joint\_\allowbreak{}edit\_\allowbreak{}direction}; tested by \texttt{test\_\allowbreak{}joint\_\allowbreak{}edit\_\allowbreak{}moves\_\allowbreak{}one\_\allowbreak{}holds\_\allowbreak{}others}, \texttt{test\_\allowbreak{}joint\_\allowbreak{}edit\_\allowbreak{}on\_\allowbreak{}pushball}.
+\begin{lstlisting}
+def joint_edit_direction(W, delta, Sigma=None):
+    """Minimal-norm latent change dz with dz @ W = delta (W: (d, k) readout weights of the k held/edited variables).
+    Sigma=None: Euclidean minimal norm,     dz = delta (W^T W)^-1 W^T.
+    Sigma given: Mahalanobis minimal norm,  dz = delta (W^T Sigma W)^-1 W^T Sigma  (= minimal norm in whitened
+    coordinates, mapped back). Use the latent covariance of encoded states: edits then stay closer to support."""
+    delta = np.atleast_2d(delta)
+    M = W if Sigma is None else Sigma @ W
+    return delta @ np.linalg.solve(W.T @ M, M.T)
+\end{lstlisting}
+
+\paragraph{Intervention: per-sample norm-matched random control.} \texttt{edits.random\_\allowbreak{}control}; tested by \texttt{test\_\allowbreak{}random\_\allowbreak{}control\_\allowbreak{}norm\_\allowbreak{}is\_\allowbreak{}per\_\allowbreak{}sample}.
+\begin{lstlisting}
+def random_control(dz, rng, Sigma=None):
+    """One random direction per sample, with the *same per-sample norm* as dz (Euclidean, or Mahalanobis if Sigma).
+    Directions are isotropic in the whitened space when Sigma is given."""
+    dz = np.atleast_2d(dz); N, d = dz.shape
+    g = rng.normal(size=(N, d))
+    if Sigma is None:
+        return g * (np.linalg.norm(dz, axis=1) / np.linalg.norm(g, axis=1))[:, None]
+    L = np.linalg.cholesky(Sigma + 1e-9 * np.trace(Sigma) / d * np.eye(d))
+    r = g @ L.T                                        # covariance Sigma
+    return r * (mahalanobis_norm(dz, Sigma) / mahalanobis_norm(r, Sigma))[:, None]
+\end{lstlisting}
+
+\paragraph{Intervention: per-sample support filter.} \texttt{edits.SupportFilter.\_\allowbreak{}\_\allowbreak{}call\_\allowbreak{}\_\allowbreak{}}; tested by \texttt{test\_\allowbreak{}support\_\allowbreak{}filter\_\allowbreak{}is\_\allowbreak{}per\_\allowbreak{}sample}.
+\begin{lstlisting}
+def __call__(self, Z):
+    """Boolean per row: inside support by both statistics."""
+    d_m, d_k = self._stats(Z)
+    return (d_m <= self.th_m) & (d_k <= self.th_k)
+\end{lstlisting}
+
+\paragraph{Intervention: per-horizon agreement on informative pairs.} \texttt{edits.agreement\_\allowbreak{}by\_\allowbreak{}k}; tested by \texttt{test\_\allowbreak{}agreement\_\allowbreak{}per\_\allowbreak{}k\_\allowbreak{}with\_\allowbreak{}informative\_\allowbreak{}pairs}.
+\begin{lstlisting}
+def agreement_by_k(dp_model, dp_world, tau):
+    """Per-horizon agreement on informative pairs. dp_*: (N, K, D) effects of an edit on predictions / world.
+    agreement_k = 1 - sum_inf |dp_model - dp_world|^2 / sum_inf |dp_world|^2, inf = |dp_world_k| > tau;
+    slope_k = <dp_model, dp_world> / |dp_world|^2 on the same pairs."""
+    inf = np.linalg.norm(dp_world, axis=-1) > tau          # (N, K)
+    K = dp_world.shape[1]; ag, sl, fr = np.full(K, np.nan), np.full(K, np.nan), inf.mean(0)
+    for k in range(K):
+        m = inf[:, k]
+        if m.sum() == 0: continue
+        dw, dm = dp_world[m, k], dp_model[m, k]
+        ag[k] = 1 - ((dm - dw) ** 2).sum() / (dw ** 2).sum(); sl[k] = (dm * dw).sum() / (dw ** 2).sum()
+    return dict(agreement=ag, slope=sl, informative_frac=fr)
+\end{lstlisting}
+
+\paragraph{Intervention: interchange.} \texttt{das.interchange}; tested by \texttt{test\_\allowbreak{}das\_\allowbreak{}interchange\_\allowbreak{}identity\_\allowbreak{}and\_\allowbreak{}orthogonality}.
+\begin{lstlisting}
+def interchange(U, zb, zs, d_sub):
+    """Copy the first d_sub rotated coordinates of the source into the base: U^T [ (U zs)_{:d}, (U zb)_{d:} ]."""
+    yb, ys = zb @ U.T, zs @ U.T
+    return torch.cat([ys[:, :d_sub], yb[:, d_sub:]], -1) @ U
+\end{lstlisting}
+
+\paragraph{Intervention: alignment search with consistent indexing.} \texttt{das.train\_\allowbreak{}das}; tested by \texttt{test\_\allowbreak{}das\_\allowbreak{}recovers\_\allowbreak{}velocity\_\allowbreak{}subspace\_\allowbreak{}in\_\allowbreak{}springball}, \texttt{test\_\allowbreak{}das\_\allowbreak{}rejects\_\allowbreak{}inconsistent\_\allowbreak{}indexing}.
+\begin{lstlisting}
+def train_das(step, decode, zb, zs, acts, y_cf, d_sub, iters=400, lr=5e-3, batch=256, seed=0):
+    """Fit the rotation on training pairs (all tensors; acts and y_cf have K_train + 1 entries on axis 1)."""
+    assert acts.shape[1] == y_cf.shape[1], 'acts and y_cf must both have K_train + 1 entries'
+    rot = Rotation(zb.shape[-1], seed); opt = torch.optim.Adam(rot.parameters(), lr=lr)
+    g = torch.Generator().manual_seed(seed); losses = []
+    for it in range(iters):
+        idx = torch.randint(0, len(zb), (min(batch, len(zb)),), generator=g)
+        z = interchange(rot.U, zb[idx], zs[idx], d_sub); loss = 0.0
+        for k in range(acts.shape[1]):
+            z = step(z, acts[idx, k])
+            loss = loss + ((decode(z) - y_cf[idx, k]) ** 2).sum(-1).mean()
+        opt.zero_grad(); loss.backward(); opt.step(); losses.append(loss.item())
+    return rot, losses
+\end{lstlisting}
+
+\paragraph{Stake: exploitability gap, selection-induced optimism averaged over candidates, regret.} \texttt{stake.planner\_\allowbreak{}audit}; tested by \texttt{test\_\allowbreak{}omega\_\allowbreak{}candidate\_\allowbreak{}mean\_\allowbreak{}is\_\allowbreak{}unbiased\_\allowbreak{}and\_\allowbreak{}tighter}.
+\begin{lstlisting}
+def planner_audit(ret_model, ret_world, err=None, rand_idx=None):
+    E, Cn = ret_model.shape; ii = np.arange(E)
+    ch = ret_model.argmax(1); gap = ret_model - ret_world
+    xgap = gap[ii, ch]
+    out = dict(xgap=xgap, omega_mean=xgap - gap.mean(1), regret=ret_world.max(1) - ret_world[ii, ch],
+               real_chosen=ret_world[ii, ch])
+    if rand_idx is not None:                               # alternative estimator: one unselected random candidate per episode
+        out['omega_single'] = xgap - gap[ii, rand_idx]
+    if err is not None:
+        out['err_percentile'] = (err < err[ii, ch][:, None]).mean(1)
+        out['err_chosen'] = err[ii, ch]; out['err_all'] = err.mean(1)
+    return out
+\end{lstlisting}
+
+\paragraph{Stake: exchangeable-error null.} \texttt{stake.exchangeable\_\allowbreak{}error\_\allowbreak{}null}; tested by \texttt{test\_\allowbreak{}exchangeable\_\allowbreak{}null\_\allowbreak{}separates\_\allowbreak{}winners\_\allowbreak{}curse\_\allowbreak{}from\_\allowbreak{}error\_\allowbreak{}seeking}.
+\begin{lstlisting}
+def exchangeable_error_null(ret_model, ret_world, rng, n_perm=200):
+    """Winner's-curse null: keep each episode's set of model errors but assign them to candidates at random
+    (within episode), re-select, and recompute XGap. Under a pure winner's curse (errors exchangeable across
+    candidates) observed XGap ~ null XGap; observed > null means the planner selects plans whose errors are
+    structured (error-seeking). Returns the per-episode observed XGap, the per-episode null mean, and the excess."""
+    E, Cn = ret_model.shape; ii = np.arange(E); gap = ret_model - ret_world
+    obs = gap[ii, ret_model.argmax(1)]
+    null = np.zeros((n_perm, E))
+    for p in range(n_perm):
+        perm = np.argsort(rng.random((E, Cn)), 1)
+        gp = np.take_along_axis(gap, perm, 1)
+        ch = (ret_world + gp).argmax(1); null[p] = gp[ii, ch]
+    return dict(xgap_obs=obs, xgap_null=null.mean(0), excess=obs - null.mean(0))
+\end{lstlisting}
+
+\paragraph{Trust: surprise shares, absolute and squared.} \texttt{surprise.shares}; tested by \texttt{test\_\allowbreak{}surprise\_\allowbreak{}matches\_\allowbreak{}innovation\_\allowbreak{}covariance}.
+\begin{lstlisting}
+def shares(S):
+    """S: (n, k) per-variable surprise. Returns absolute-value shares and squared shares."""
+    a = S.mean(0); q = (S ** 2).mean(0)
+    return dict(abs_share=(a / a.sum()).tolist(), sq_share=(q / q.sum()).tolist(), mean=a.tolist(), rms=np.sqrt(q).tolist())
+\end{lstlisting}
+
+\paragraph{Trust: cross-seed disagreement and detector report.} \texttt{disagreement.*}; tested by \texttt{test\_\allowbreak{}disagreement\_\allowbreak{}and\_\allowbreak{}detector}.
+\begin{lstlisting}
+def pairwise_disagreement(trajs):
+    """trajs: (S, N, K, D) imagined trajectories of S models on the same inputs -> (N, K) mean pairwise distance."""
+    S = trajs.shape[0]
+    return np.mean([np.linalg.norm(trajs[i] - trajs[j], axis=-1) for i, j in itertools.combinations(range(S), 2)], 0)
+def detector_report(score, error, top_frac=0.25, fprs=(0.01, 0.05, 0.1)):
+    """Treat the top `top_frac` per-episode errors as positives; AUROC and detection rate at fixed false-alarm rates."""
+    lab = error > np.quantile(error, 1 - top_frac)
+    return dict(auroc=auroc(lab, score), **{f'tpr_at_fpr_{f}': tpr_at_fpr(lab, score, f) for f in fprs})
+\end{lstlisting}
+\endgroup

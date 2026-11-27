@@ -1,0 +1,99 @@
+% ================================================================
+\section{Stake: which beliefs matter for decisions}\label{sec:stake}
+% ================================================================
+
+A world model exists to be used. The fourth target asks which of the model's beliefs the agent's decisions depend on, whether they depend on them correctly, and whether the optimizer that makes the decisions is relying on the model where the model is right. It is the target most often skipped, and the one that matters most when a world model trains, selects or certifies a controller. Throughout this chapter we speak of the \emph{cost} $J$ of a plan, which the planner minimizes; a return is a negative cost.
+
+\subsection{Readable, used, and decisive are three different facts}\label{subsec:gap}
+
+A variable can be readable and unused: small transformers trained on Othello encode the board linearly even with a single layer, yet in the one-layer model interventions on that encoding do not change the predicted moves \citep{hazineh2023linear}, while in deeper models the same kind of linear intervention steers them \citep{nanda2023emergent}. It can be used by a mechanism and still not drive behaviour: a chess network contains look-ahead that probes and interventions can find \citep{jenner2024evidence}, yet its learned priors override it in positions where it would have mattered \citep{sandmann2026algorithm}. A recurrent agent can represent a plan that causally drives its actions \citep{taufeeque2024planning}, the closest existing mechanistic study of a planning agent. And a world model can be right on average and wrong exactly where its planner goes. The tools of the previous chapters establish the first two facts at best. This chapter's tools establish the third.
+
+\subsection{Decision relevance by intervention}\label{subsec:relevance}
+
+Decision relevance is \adapted\ from intervention-based tests of whether a representation is used \citep{ravfogel2020null}, with the world's decision as the reference. It supplies \emph{intervention} evidence and needs a simulator, or a planner that can run on ground-truth state.
+
+\paragraph{Example.} Edit the PushBall model's belief about friction, then let the planner choose again. If the plan does not change, friction is not at stake for this planner, however well it can be read. If it does change, ask a second question: would the \emph{same planner}, given the true world as its model, change its plan in the same way when the friction of the real table changes?
+
+\paragraph{Recipe.} \Cref{alg:recipe} states it. The key detail is the reference: the decision after the edit is compared not only with the model's undisturbed decision but with the decision the same planning algorithm makes when the simulator, intervened on in the matching way, is used as its model. An edit that changes the action is evidence of correct use only if the action changes as the world would warrant.
+
+\begin{algorithm}[!htbp]
+\caption{Decision relevance of a belief}\label{alg:recipe}
+\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+\DontPrintSemicolon
+\Input{world model with encoder $E_\phi$ and transition $T_\theta$; planning algorithm $\mathrm{Plan}(\text{model},\text{state})$; simulator with state interface; joint edit for variable $v$ with change $\Delta$}
+\Output{fraction of decisions changed by the edit and by a random edit; agreement with the world's change of decision}
+\ForEach{test episode}{
+  $z\gets E_\phi(o_{\le t},a_{<t})$;\quad $s\gets$ true state\;
+  $z'\gets z+W^+\Delta e_v$;\quad $z''\gets z+\xi$ with $\norm\xi=\norm{z'-z}$, $\xi$ random \tcp*{edit and control}
+  $s'\gets s$ with $v\leftarrow v+\Delta$ \tcp*{matched world intervention}
+  $a_0\gets\mathrm{Plan}(T_\theta,z)$;\ $a'\gets\mathrm{Plan}(T_\theta,z')$;\ $a''\gets\mathrm{Plan}(T_\theta,z'')$\;
+  $a^\star_0\gets\mathrm{Plan}(\text{simulator},s)$;\ $a^\star\gets\mathrm{Plan}(\text{simulator},s')$ \tcp*{same algorithm, true world as model}
+}
+report how often $a'\ne a_0$ against $a''\ne a_0$; how often $a^\star\ne a^\star_0$; and the correlation of $a'-a_0$ with $a^\star-a^\star_0$, on episodes where the world's decision changes\;
+\end{algorithm}
+
+\paragraph{When the agent has a learned policy.} Many agents act through a policy network trained in imagination rather than through a planner. Then edit the latent and read the policy's action distribution; the change against a random edit says whether the belief is at stake. For the world-side reference, use a planner that runs on the simulator directly (random shooting or the cross-entropy method over the same action space), or compare the policy's change with the change in the simulator's estimated action values from the edited state. A lighter variant removes a direction instead of editing it \citep{ravfogel2020null}, which establishes dependence but not correctness. We have not tested this variant.
+
+\paragraph{What it can and cannot show.} It shows which beliefs decisions depend on, and whether the dependence points the way the world's would. It needs the edits of \cref{sec:intervene}, with their controls, and it is meaningful only on episodes where the world's decision changes. \techpart{Demo:} Case~A, Step~5 (\cref{fig:stake}).
+
+\subsection{Decision-weighted error}\label{subsec:drpe}
+
+Decision-weighted error is \lit\ and supplies \emph{behaviour} evidence.
+
+\paragraph{Example.} Two models of PushBall have the same average one-step error. One is wrong mostly near the centre of the table, where the ball rarely needs steering; the other is wrong near the goal, where every plan ends. The second is far worse for the agent, and average error cannot tell them apart.
+
+\paragraph{Definition.} Let $J(u)$ be the true cost of a plan $u$ from a candidate set $\mathcal U$, $\hat J(u)$ the cost predicted by the world model, $\hat u=\argmin_u\hat J(u)$ the plan the model selects and $u^\star=\argmin_uJ(u)$ the best plan.
+
+\begin{proposition}[Two-point plan-cost bound]\label{prop:plan-cost}
+\begin{equation}\label{eq:plan-cost}
+  J(\hat u)-J(u^\star)\ \le\ \big[J(\hat u)-\hat J(\hat u)\big]+\big[\hat J(u^\star)-J(u^\star)\big]\ \le\ 2\sup_{u\in\mathcal U}\abs{\hat J(u)-J(u)} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+$J(\hat u)-J(u^\star)=[J(\hat u)-\hat J(\hat u)]+[\hat J(\hat u)-\hat J(u^\star)]+[\hat J(u^\star)-J(u^\star)]$, and the middle bracket is not positive because $\hat u$ minimizes $\hat J$.
+\end{proof}
+
+Only the model's errors at two plans matter for the decision, and neither is the average error. This motivates weighting errors by how much the decision depends on them. A \emph{decision-relevant prediction error} weights multi-step errors by their relevance to the planner's choice; across 55 models of one environment it predicted planning success far better than total error (rank correlations $-0.84$ against $-0.25$) \citep{wang2026drpe}. In a joint-embedding planner, gains in one-step prediction after early training were uncorrelated with planning success \citep{he2026onestep}, and likelihood and planning reward are known to decouple \citep{lambert2020objective}.
+
+\paragraph{Recipe.} Measure model error where the planner operates: on the candidates it ranks highly and on the states its chosen plans visit, not on logged data. Report error at the chosen plan and at the best plan separately, as in \cref{eq:plan-cost}.
+
+\subsection{The exploitation audit}\label{subsec:exploit}
+
+The exploitation audit is \lit\ and supplies \emph{behaviour} evidence. It needs every candidate plan to be evaluated in the world: in a simulator, or by real executions, which on a road vehicle means a closed course.
+
+\paragraph{Example.} The PushBall planner scores 256 candidate push sequences with the model and executes the best. Run all 256 in the simulator too. Is the chosen plan really as good as the model said? An optimizer does not sample the model's errors at random; it searches for plans the model scores well, and those are disproportionately plans whose cost the model underestimates (\cref{fig:optimizer}).
+
+\begin{figure}[!htbp]
+\centering
+\input{figures/fig_safety}
+\caption{Two ways an optimizer selects the model's error, on constructed examples. (a) \emph{Error-seeking}: the model's cost is accurate except in one narrow region, and minimizing it selects exactly that region; the excess cost equals the optimism at the chosen plan, as \cref{prop:plan-cost} says. (b) \emph{Winner's curse}: the model's cost is the true cost plus unbiased noise, yet the plan with the lowest model cost is still one whose cost the model underestimates, and it is not the best plan.}
+\label{fig:optimizer}
+\end{figure}
+
+\paragraph{Definitions.} The \emph{exploitability gap} of the plan $\hat u$ chosen inside the model is its optimism, the amount by which its true cost exceeds its predicted cost,
+\begin{equation}\label{eq:xgap}
+  \XGap=J(\hat u)-\hat J(\hat u).
+\end{equation}
+Part of this gap would be there for any plan, chosen or not, because the model may be biased everywhere. The part due to \emph{selection} is the \emph{selection-induced optimism},
+\begin{equation}\label{eq:selopt}
+  \Omega=\XGap-\E_{u\sim\mathcal U}\big[J(u)-\hat J(u)\big],
+\end{equation}
+the exploitability gap minus the mean optimism over the candidate set. (Estimating the second term from all candidates, rather than from one random candidate per episode, gives the same expectation with a smaller variance.) We report both, with these names, everywhere in this guide.
+
+\paragraph{Two mechanisms.} Selection produces optimism even when the model's errors are unbiased noise: the smallest of many noisy cost estimates is biased downwards, a selection effect known in decision analysis as the \emph{optimizer's curse} and more widely as the winner's curse \citep{smith2006optimizer}; it grows with the number and diversity of candidates (\cref{fig:optimizer}b). It is different from \emph{error-seeking}, in which the optimizer finds a region where the model is systematically wrong (\cref{fig:optimizer}a), as an agent trained in its own world model did \citep{ha2018worldmodels} and as planners did with a deterministically quantized model \citep{song2026dither}. Imperfect models are generically exploitable in this second sense: in finite decision problems, over any policy set containing an open set, essentially every imperfect model admits policies whose ranking it inverts \citep{bhamidipaty2026exploitable}; the same phenomenon in language models is reward-model over-optimization \citep{gao2023scaling}.
+
+Telling the two apart is harder than it looks. The chosen plan's percentile of absolute model error among the candidates is above one half under \emph{both} mechanisms, because a plan selected for a favourable error tends to have a large one, so that statistic alone cannot separate them. A sharper test is an \emph{exchangeable-error null}: keep each episode's set of model errors, assign them to the candidates at random, re-select, and recompute the gap. Under a pure winner's curse, errors are exchangeable across candidates and the observed gap matches the null; a larger observed gap means the planner seeks structured error, and a smaller one means the errors are arranged so that the planner tends to avoid them. The reference implementation includes this test (\cref{app:code}). Two further diagnostics we propose without having validated them: whether the chosen plan's optimism persists when the observation noise is resampled, and whether optimism shrinks with fewer candidates faster than the winner's curse predicts.
+
+\paragraph{How large can the gap be?} The classical simulation lemma bounds the difference between a policy's predicted and real return by the model's one-step error, measured in total variation distance (\cref{subsec:primer}), on the states the policy visits in the true environment, weighted by the number of remaining steps \citep{kearns2002nearoptimal} (\cref{prop:simulation} in \cref{app:proofs}). Applied to the chosen policy, it says the exploitability gap is controlled by the model's error on the distribution the \emph{optimized} policy induces. Error measured on logged data enters only through how well the logged data cover that distribution, and covering it is exactly what optimization erodes. Ensembles that penalize disagreement \citep{chua2018pets} and short model rollouts branched from real states \citep{janner2019mbpo} are the standard mitigations; the audit measures whether they worked.
+
+\paragraph{Recipe.} (i) Run the planner inside the model; evaluate every candidate in the world too. (ii) Report $\XGap$ and $\Omega$, regret against the best candidate, model error at chosen plans against all candidates, and where chosen plans go. (iii) Repeat with candidates drawn more widely than the training actions, since the gap grows as the optimizer leaves the training distribution. \techpart{Demo:} Case~A, Step~5.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/v5/fig_stake.pdf}
+\caption{Stake in the Case~A model (Step~5). (a) The exploitability gap of the chosen plan, the selection-induced optimism $\Omega$, the gap predicted by the exchangeable-error null and the regret against the best candidate, for candidates drawn at the training force and at three times it; bars: means with 95\% seed intervals, dots: seeds. The null exceeds the observed gap: a winner's curse, not error-seeking. (b) Decision relevance: the fraction of episodes in which an edit changes the chosen plan, against a random edit of equal norm and against the true planner after the matched change. (c) Fraction of chosen and random plans that hit a wall, where the model is least accurate.}
+\label{fig:stake}
+\end{figure}
+
+\summaryev Case~A was meant to support two claims, and each rests on fewer corners than the triangle asks for. That \emph{the planner does not use friction} rested on intervention: friction edits change plans no more often than random edits, although the world's best plan changes with friction. But on a model planted to use friction, decision relevance does not detect it either (\cref{subsec:planted}), so this negative result is uninformative. That \emph{the planner's optimism is a winner's curse, damped by the structure of the model's errors, with no sign of error-seeking} rests on behaviour: $\Omega$ (0.047, $[0.043,0.051]$, averaged over candidates) is most of $\XGap$ (0.056), and the exchangeable-error null predicts a \emph{larger} gap (0.080) than is observed, a structured excess of $-0.024$ ($[-0.034,-0.014]$). Within an episode the model's return errors are anti-correlated with the true return ($-0.23$), a shrinkage toward the mean that damps the optimism selection would otherwise produce. The first claim is not supported once the positive control is taken into account; the second is indicated, not established.

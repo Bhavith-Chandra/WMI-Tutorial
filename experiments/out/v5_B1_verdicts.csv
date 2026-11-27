@@ -1,0 +1,4 @@
+model,representation,behaviour,intervention_decision,intervention_graph_edges,intervention
+original,True,False,False,"{""k=1"": {""u<-mu"": false, ""w<-mu"": false}, ""k=4"": {""u<-mu"": false, ""w<-mu"": false}}",False
+mu_input,False,True,False,"{""k=1"": {""u<-mu"": false, ""w<-mu"": false}, ""k=4"": {""u<-mu"": true, ""w<-mu"": true}}",False
+vel_obs,True,False,False,"{""k=1"": {""u<-mu"": false, ""w<-mu"": false}, ""k=4"": {""u<-mu"": false, ""w<-mu"": false}}",False
