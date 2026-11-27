@@ -1,0 +1,30 @@
+% Figure system for TikZ / pgfplots figures (matches tools/style.py). \input at the top of every figure file;
+% all definitions are local to the figure's group, so the document's own colours are untouched.
+% Semantic palette (Okabe-Ito hues):
+\definecolor{wmModel}{HTML}{0072B2}% trained world model%
+\definecolor{wmModelDark}{HTML}{00446B}% second quantity / seed of the model%
+\definecolor{wmModelLight}{HTML}{56B4E9}% third quantity / seed of the model%
+\definecolor{wmWorld}{HTML}{1A1A1A}% true world / simulator / oracle%
+\definecolor{wmWorldMid}{HTML}{5C5C5C}%
+\definecolor{wmTwin}{HTML}{8C8C8C}% untrained twin, null controls%
+\definecolor{wmBayes}{HTML}{009E73}% ideal (Bayes) observer, Kalman filter%
+\definecolor{wmPlanted}{HTML}{E69F00}% planted positive control%
+\definecolor{wmPlantedDark}{HTML}{A86F00}%
+\definecolor{wmRandom}{HTML}{BDBDBD}% random / shuffled controls (with hatching or dashes)%
+\definecolor{wmAlt}{HTML}{CC79A7}% another trained model (transformer, Case B)%
+\definecolor{wmShift}{HTML}{D55E00}% stress: held-out, shift, attack, failure%
+\definecolor{wmBand}{HTML}{E6E6E6}%
+% Diagram roles used by the preamble's TikZ styles (latent, imagined, truestate, obs):
+\colorlet{encC}{wmModel}\colorlet{imgC}{wmModel}\colorlet{trueC}{wmWorld}\colorlet{headC}{wmAlt!85!black}\colorlet{greyC}{wmTwin}%
+% The five audit targets (schematic diagrams only; categorical, Okabe-Ito):
+\colorlet{tgtState}{wmModel}\colorlet{tgtLaw}{wmShift}\colorlet{tgtLever}{wmPlanted!85!black}\colorlet{tgtStake}{wmAlt!85!black}\colorlet{tgtTrust}{wmBayes}%
+% Text sizes: 8 pt labels and titles, 7 pt ticks and legends (the figure is never rescaled).
+\providecommand{\wmseven}{\fontsize{7}{8.2}\selectfont}%
+\pgfplotsset{wmaxis/.style={%
+  tick label style={font=\wmseven}, label style={font=\scriptsize}, every axis label/.append style={font=\scriptsize},%
+  title style={font=\scriptsize, at={(0,1)}, anchor=south west, xshift=-2pt, yshift=-1pt},%
+  legend style={font=\wmseven, draw=none, fill=white, fill opacity=0.9, text opacity=1, row sep=-1pt, inner sep=1.5pt},%
+  legend cell align=left, axis x line*=bottom, axis y line*=left, axis line style={line width=0.45pt},%
+  every tick/.style={line width=0.45pt, black}, major tick length=2.5pt, minor tick length=1.5pt,%
+  tick align=outside, grid=none, every axis plot/.append style={line width=1.0pt},%
+  error bars/error bar style={line width=0.5pt, black!80}, error bars/error mark options={rotate=90, mark size=1.5pt, line width=0.5pt}}}%

@@ -1,31 +1,31 @@
+\input{figures/wm_palette}%
 \begin{tikzpicture}[baseline=(cur.base), scale=1.3]
   \coordinate (cur) at (0,0);
   \def\th{60}
   % level sets of g2 (parallel to p1 = x-axis)
-  \foreach \c in {-1.2,-0.6,0,0.6,1.2} \draw[headC!45, densely dashed] (-2.0,{\c*sin(\th)}) -- (2.6,{\c*sin(\th)});
-  \node[font=\scriptsize, text=headC!80!black, anchor=west] at (2.6,{1.2*sin(\th)}) {$g_2=$ const};
+  \foreach \c in {-1.2,-0.6,0,0.6,1.2} \draw[wmTwin!70, densely dashed] (-2.0,{\c*sin(\th)}) -- (2.6,{\c*sin(\th)});
+  \node[font=\scriptsize, text=wmWorldMid, anchor=west] at (2.6,{1.2*sin(\th)}) {$g_2=$ const};
   \fill (0,0) circle (1.6pt) node[below left, font=\scriptsize]{$z$};
-  \draw[->, very thick, encC] (0,0) -- (1.6,0) node[below, font=\scriptsize]{$p_1$};
-  \draw[->, very thick, encC] (0,0) -- ({1.6*cos(\th)},{1.6*sin(\th)}) node[left, font=\scriptsize]{$p_2$};
-  % dual w1 orthogonal to p2: direction (sin th, -cos th)
-  \draw[->, thick, headC] (0,0) -- ({1.15*sin(\th)},{-1.15*cos(\th)}) node[below left=0pt, font=\scriptsize]{$w_1$};
-  % probe-direction edit: along w1, length so that g1 changes by Delta=1.3 => moves 1.3*sin th along w1-dir
-  \draw[->, line width=1.4pt, imgC] (0,0) ++(0,0.04) -- ({1.3*sin(\th)*sin(\th)},{-1.3*sin(\th)*cos(\th)}) node[right, font=\scriptsize, text=imgC, xshift=2pt]{probe edit};
-  \draw[->, line width=1.4pt, trueC] (0,0) -- (1.3,0.0);
-  \node[font=\scriptsize, text=trueC, anchor=south] at (1.15,0.03) {joint edit};
-  \node[font=\scriptsize, align=left, anchor=north west] at (-2.0,-1.05) {(a) latent plane, $z=s_1p_1+s_2p_2$};
+  \draw[->, very thick, wmWorld] (0,0) -- (1.6,0) node[below, font=\scriptsize]{$p_1$};
+  \draw[->, very thick, wmWorld] (0,0) -- ({1.6*cos(\th)},{1.6*sin(\th)}) node[left, font=\scriptsize]{$p_2$};
+  % dual w1 orthogonal to p2
+  \draw[->, thick, wmWorldMid] (0,0) -- ({1.15*sin(\th)},{-1.15*cos(\th)}) node[below left=0pt, font=\scriptsize]{$w_1$};
+  % probe-direction edit (the naive edit): stress colour
+  \draw[->, line width=1.4pt, wmShift] (0,0) ++(0,0.04) -- ({1.3*sin(\th)*sin(\th)},{-1.3*sin(\th)*cos(\th)}) node[right, font=\scriptsize, text=wmShift, xshift=2pt, fill=white, inner sep=1pt]{probe edit};
+  \draw[->, line width=1.4pt, wmModel] (0,0) -- (1.3,0.0);
+  \node[font=\scriptsize, text=wmModel, anchor=south] at (1.15,0.03) {joint edit};
+  \node[font=\scriptsize, align=left, anchor=north west] at (-2.0,-1.05) {\textbf{(a)} latent plane, $z=s_1p_1+s_2p_2$};
 \end{tikzpicture}\hfill
 \begin{tikzpicture}[baseline=(cur.base)]
-\begin{axis}[name=ax, width=0.46\linewidth, height=4.6cm, xmin=0, xmax=40, ymin=-0.9, ymax=1.6,
+\begin{axis}[wmaxis, name=ax, width=0.47\linewidth, height=4.6cm, xmin=0, xmax=40, ymin=-0.9, ymax=1.6,
   xlabel={imagined step $k$}, ylabel={position change $\Delta p_k/\Delta$},
-  tick label style={font=\footnotesize}, label style={font=\small}, grid=major, grid style={gray!20},
-  title={(b) effect of a position edit}, title style={font=\footnotesize},
-  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, at={(0.5,-0.3)}, anchor=north, legend columns=2}]
+  title={\textbf{(b)} effect of a position edit},
+  legend style={at={(0.5,-0.3)}, anchor=north, /tikz/every even column/.append style={column sep=6pt}}, legend columns=2]
   \coordinate (cur) at (axis cs:0,-0.9);
-  \addplot[very thick, trueC] table[x=k,y=world]{figures/lg/edit_leak.dat}; \addlegendentry{world $=$ joint edit}
-  \addplot[thick, imgC] table[x=k,y=lp50]{figures/lg/edit_leak.dat}; \addlegendentry{leak $\ell=+0.5$}
-  \addplot[thick, imgC, dashed] table[x=k,y=lp25]{figures/lg/edit_leak.dat}; \addlegendentry{$\ell=+0.25$}
-  \addplot[thick, encC, dashed] table[x=k,y=lm25]{figures/lg/edit_leak.dat}; \addlegendentry{$\ell=-0.25$}
-  \addplot[thick, encC] table[x=k,y=lm50]{figures/lg/edit_leak.dat}; \addlegendentry{$\ell=-0.5$ (the $60^\circ$ case of (a))}
+  \addplot[wmWorld, line width=1.4pt] table[x=k,y=world]{figures/lg/edit_leak.dat}; \addlegendentry{world $=$ joint edit ($\ell=0$)}
+  \addplot[wmTwin] table[x=k,y=lp50]{figures/lg/edit_leak.dat}; \addlegendentry{leak $\ell=+0.5$}
+  \addplot[wmTwin, dashed] table[x=k,y=lp25]{figures/lg/edit_leak.dat}; \addlegendentry{$\ell=+0.25$}
+  \addplot[wmShift, dashed] table[x=k,y=lm25]{figures/lg/edit_leak.dat}; \addlegendentry{$\ell=-0.25$}
+  \addplot[wmShift] table[x=k,y=lm50]{figures/lg/edit_leak.dat}; \addlegendentry{$\ell=-0.5$ (the probe edit of (a))}
 \end{axis}
 \end{tikzpicture}

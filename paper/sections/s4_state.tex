@@ -53,7 +53,7 @@ For several probes stacked as the rows of $W$, the smallest change that moves th
 \begin{figure}[!htbp]
 \centering
 \input{figures/fig_lg_edit}
-\caption{Probe directions are not encoding directions (spring-ball model). (a) In a latent plane with encoding directions $p_1,p_2$ at $60^\circ$, the probe $w_1$ is orthogonal to $p_2$. The single-probe edit (red) crosses the level sets of variable 2 (dashed), so it changes variable 2; the joint edit along $p_1$ (green) does not. (b) Imagined position change after a position edit, in a model whose transition is exact, for edits that leak $\ell$ units of velocity per unit of position. Notice that only the joint edit ($\ell=0$) reproduces the world.}
+\caption{Probe directions are not encoding directions (spring-ball model). (a) In a latent plane with encoding directions $p_1,p_2$ at $60^\circ$, the probe $w_1$ is orthogonal to $p_2$. The single-probe edit (vermillion) crosses the level sets of variable 2 (dashed), so it changes variable 2; the joint edit along $p_1$ (blue) does not. (b) Imagined position change after a position edit, in a model whose transition is exact, for edits that leak $\ell$ units of velocity per unit of position. In (b), vermillion curves are leaks of the probe-edit sign, grey the opposite sign. Notice that only the joint edit ($\ell=0$) reproduces the world.}
 \label{fig:lg-edit}
 \end{figure}
 
@@ -76,7 +76,7 @@ This is a cross-distribution probe-transfer test, \adapted\ from probe transfer 
 \begin{figure}[!htbp]
 \centering
 \input{figures/fig_lg_transfer}
-\caption{Transfer versus refit in the spring-ball model, exact. Velocity $R^2$ of readouts of a model's predictions $k$ steps ahead, in a model whose transition is exact but whose predicted states use coordinates rotated by $\theta$ relative to encoded ones. Dotted: encoded states. Solid green: refit on predicted states, which equals the best possible and falls with $k$ because the future is uncertain. Red: the encoder's probe transferred. Notice that a rotation that loses nothing makes the transferred probe fail.}
+\caption{Transfer versus refit in the spring-ball model, exact. Velocity $R^2$ of readouts of a model's predictions $k$ steps ahead, in a model whose transition is exact but whose predicted states use coordinates rotated by $\theta$ relative to encoded ones. Green dotted: encoded states (the Kalman filter). Black: refit on predicted states, which equals the best possible and falls with $k$ because the future is uncertain. Blue: the encoder's probe transferred. Notice that a rotation that loses nothing makes the transferred probe fail.}
 \label{fig:lg-transfer}
 \end{figure}
 

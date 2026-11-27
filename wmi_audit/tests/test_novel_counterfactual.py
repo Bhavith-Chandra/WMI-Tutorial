@@ -173,3 +173,19 @@ def test_voe_summary_twin_identities():
     assert ideal['specificity'] == pytest.approx(1.0) and ideal['dprime_twin'] == pytest.approx(ideal['dprime_violation'])
     ign = CC.voe_summary(sv, sv.copy(), s0)                       # action-ignoring: twin == violation path by path
     assert ign['dprime_twin'] == 0.0 and ign['specificity'] == pytest.approx(0.0)
+
+
+def test_gated_shuffle_and_psi_minus_one():
+    """v6: an independent copy with the law of Delta gives Psi ~ -1; a shuffle whose units leave the gate does not,
+    and gating restores it."""
+    rng = np.random.default_rng(0)
+    mu = rng.uniform(0.5, 2, 4000); f = lambda m: 1.0 / m                      # contrast depends only on mu
+    D = f(mu)
+    perm, keep = CC.gated_shuffle(mu, lambda m: np.ones(len(m), bool), rng)
+    assert abs(CC.abduction_score(f(perm), D)['A'] + 1) < 0.1
+    # broken gate: shuffled units with low mu 'hit a wall' and their contrast jumps
+    broken = np.where(perm < 0.6, f(perm) + 5.0, f(perm))
+    assert CC.abduction_score(broken, D)['A'] < -2
+    perm2, keep2 = CC.gated_shuffle(mu, lambda m: m >= 0.6, np.random.default_rng(1))
+    Dk, Pk = D[keep2], f(perm2)[keep2]
+    assert abs(CC.abduction_score(Pk, Dk)['A'] + 1) < 0.25

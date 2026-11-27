@@ -1,6 +1,8 @@
 % Schematics of five world-model families, redrawn (not copied) after the cited papers' architecture figures.
-% Colours: blue = state computed from observations (encoded), red = state computed by the transition (imagined),
-% grey = observations, purple = heads / outputs.
+% Colours (figures/wm_palette.tex): blue solid = state computed from observations (encoded), blue dashed = state computed
+% by the transition (imagined), grey = observations, purple = heads / outputs, black = actions. Two rows, drawn at print size
+% (natural width = \linewidth, so the \resizebox in s2_picture.tex does not shrink it); smallest text 7 pt.
+\input{figures/wm_palette}%
 \begin{tikzpicture}[x=1cm,y=1cm, font=\scriptsize,
   st/.style={circle, draw=encC, fill=encC!12, thick, minimum size=6.5mm, inner sep=0pt},
   im/.style={circle, draw=imgC, fill=imgC!10, thick, dashed, minimum size=6.5mm, inner sep=0pt},
@@ -9,11 +11,12 @@
   hd/.style={rectangle, rounded corners=1pt, draw=headC, fill=headC!10, minimum height=5mm, inner sep=1.5pt},
   nn/.style={rectangle, rounded corners=2pt, draw=black!70, fill=white, thick, minimum height=6mm, inner sep=2pt, align=center},
   a/.style={->, >={Stealth[length=1.6mm]}, thin},
-  ttl/.style={font=\footnotesize\bfseries, anchor=north west, align=left},
-  sub/.style={font=\scriptsize, anchor=north west, align=left, text=black!70}]
+  ttl/.style={font=\scriptsize, anchor=north west, align=left},
+  sub/.style={font=\wmseven, anchor=north west, align=left, text=black!70},
+  pan/.style={xscale=1.32, yscale=1.0}]
 % ---------- (a) RSSM ----------
-\begin{scope}[shift={(0,0)}]
-\node[ttl] at (-0.2,3.55) {(a) recurrent state-space};
+\begin{scope}[shift={(0.3,0)}, pan]
+\node[ttl] at (-0.2,3.55) {\textbf{(a)} recurrent state-space};
 \node[sub] at (-0.2,3.15) {PlaNet, Dreamer};
 \node[dt] (h1) at (0.3,1.6) {$h_{t-1}$}; \node[dt] (h2) at (2.1,1.6) {$h_t$};
 \node[st] (s1) at (0.3,0.4) {$s_{t-1}$}; \node[st] (s2) at (2.1,0.4) {$s_t$};
@@ -25,8 +28,8 @@
 \draw[a, headC] (s2) -- (d2); \draw[a, headC] (h2) -- (d2);
 \end{scope}
 % ---------- (b) value-equivalent ----------
-\begin{scope}[shift={(4.3,0)}]
-\node[ttl] at (-0.2,3.55) {(b) value-equivalent};
+\begin{scope}[shift={(6.3,0)}, pan]
+\node[ttl] at (-0.2,3.55) {\textbf{(b)} value-equivalent};
 \node[sub] at (-0.2,3.15) {MuZero, TD-MPC2};
 \node[ob] (o) at (0.1,-0.8) {$o_{\le t}$};
 \node[st] (s0) at (0.1,0.55) {$s^0$}; \node[im] (s1) at (1.35,0.55) {$s^1$}; \node[im] (s2) at (2.6,0.55) {$s^2$};
@@ -36,15 +39,15 @@
 \node[font=\scriptsize, text=black!60, align=center] at (1.95,-0.75) {no decoder};
 \end{scope}
 % ---------- (c) token sequence ----------
-\begin{scope}[shift={(8.45,0)}]
-\node[ttl] at (-0.2,3.55) {(c) token sequence};
+\begin{scope}[shift={(12.1,0)}, pan]
+\node[ttl] at (-0.2,3.55) {\textbf{(c)} token sequence};
 \node[sub] at (-0.2,3.15) {IRIS, Genie};
-\node[ob] (x1) at (0.1,-0.8) {$x_t$}; \node[nn, font=\tiny, inner sep=1pt] (tok) at (0.1,0.25) {tokenizer};
+\node[ob] (x1) at (0.1,-0.8) {$x_t$}; \node[nn, font=\wmseven, inner sep=1pt] (tok) at (0.1,0.25) {tokenizer};
 \draw[a] (x1) -- (tok);
 \node[nn, minimum width=2.6cm, draw=imgC, fill=imgC!5] (tf) at (1.6,1.35) {causal transformer};
 \foreach \i/\x in {1/-0.15, 2/0.2, 3/0.55}{ \node[rectangle, draw=encC, fill=encC!20, minimum size=2.6mm, inner sep=0pt] (z\i) at (\x+1.05,0.25) {}; }
-\node[rectangle, draw=orange!80!black, fill=orange!25, minimum size=2.6mm, inner sep=0pt] (at) at (1.95,0.25) {};
-\node[font=\tiny] at (1.95,-0.08) {$a_t$}; \node[font=\tiny] at (1.25,-0.1) {$z_t^{1..K}$};
+\node[rectangle, draw=wmWorld, fill=wmWorld!20, minimum size=2.6mm, inner sep=0pt] (at) at (1.95,0.25) {};
+\node[font=\wmseven] at (1.95,-0.08) {$a_t$}; \node[font=\wmseven] at (1.25,-0.1) {$z_t^{1..K}$};
 \draw[a] (tok) -- (0.8,0.25);
 \foreach \i in {1,2,3}{ \draw[a] (z\i) -- (z\i |- tf.south); } \draw[a] (at) -- (at |- tf.south);
 \node[hd] (out) at (1.6,2.45) {$\hat z_{t+1}^{1..K},\ \hat r_t$};
@@ -52,32 +55,34 @@
 \node[font=\scriptsize, text=black!60] at (2.5,0.25) {$\cdots$};
 \end{scope}
 % ---------- (d) JEPA ----------
-\begin{scope}[shift={(12.75,0)}]
-\node[ttl] at (-0.2,3.55) {(d) joint-embedding (JEPA)};
+\begin{scope}[shift={(2.6,-5.2)}, pan]
+\node[ttl] at (-0.2,3.55) {\textbf{(d)} joint-embedding (JEPA)};
 \node[sub] at (-0.2,3.15) {V-JEPA 2};
 \node[ob] (xa) at (0.2,-0.8) {$x_t$}; \node[ob] (xb) at (2.4,-0.8) {$x_{t+1}$};
-\node[nn, font=\tiny] (ea) at (0.2,0.2) {encoder}; \node[nn, font=\tiny, fill=softgrey] (eb) at (2.4,0.2) {encoder};
+\node[nn, font=\wmseven] (ea) at (0.2,0.2) {encoder}; \node[nn, font=\wmseven, fill=softgrey] (eb) at (2.4,0.2) {encoder};
 \node[st] (ezt) at (0.2,1.3) {$e_t$}; \node[st] (ez2) at (2.4,1.3) {$e_{t+1}$};
-\node[nn, font=\tiny, draw=imgC] (pr) at (1.3,2.05) {predictor};
+\node[nn, font=\wmseven, draw=imgC] (pr) at (1.3,2.05) {predictor};
 \node[im] (eh) at (2.4,2.55) {$\hat e_{t+1}$};
 \draw[a] (xa) -- (ea); \draw[a] (xb) -- (eb); \draw[a, encC] (ea) -- (ezt); \draw[a, encC] (eb) -- (ez2);
 \draw[a, imgC] (ezt) |- (pr); \draw[a, imgC] (pr) -| (eh);
-\node[font=\tiny, orange!70!black] at (0.75,2.35) {$a_t$};
-\draw[<->, >={Stealth[length=1.4mm]}, thick, black!60] (eh) -- node[right, align=left, font=\tiny]{loss in\\embedding\\space} (ez2);
-\node[font=\tiny, text=black!60] at (1.3,0.2) {(frozen / EMA)};
+\node[font=\wmseven, wmWorld] at (0.75,2.35) {$a_t$};
+\draw[<->, >={Stealth[length=1.4mm]}, thick, black!60] (eh) -- node[right=4pt, pos=0.6, align=left, font=\wmseven]{loss in\\embedding\\space} (ez2);
+\node[font=\wmseven, text=black!60] at (1.3,0.2) {(frozen / EMA)};
 \end{scope}
 % ---------- (e) generative video ----------
-\begin{scope}[shift={(17.1,0)}]
-\node[ttl] at (-0.2,3.55) {(e) generative video};
+\begin{scope}[shift={(10.2,-5.2)}, pan]
+\node[ttl] at (-0.2,3.55) {\textbf{(e)} generative video};
 \node[sub] at (-0.2,3.15) {DIAMOND};
-\node[ob] (xp) at (0.15,-0.8) {$x_{\le t}$}; \node[font=\tiny, orange!70!black] (ap) at (1.05,-0.8) {$a_{\le t}$};
+\node[ob] (xp) at (0.15,-0.8) {$x_{\le t}$}; \node[font=\wmseven, wmWorld] (ap) at (1.05,-0.8) {$a_{\le t}$};
 \node[ob, fill=white, dashed] (xn) at (2.05,-0.8) {$x^{\sigma}_{t+1}$};
 \node[nn, draw=imgC, fill=imgC!5, minimum width=2.4cm] (den) at (1.1,0.45) {denoiser $D_\theta$};
 \node[im] (xo) at (1.1,1.75) {$\hat x_{t+1}$};
-\node[font=\tiny, text=black!60, align=center] at (1.1,2.45) {next frame};
+\node[font=\wmseven, text=black!60, align=center] at (1.1,2.45) {next frame};
 \draw[a] (xp) -- (xp |- den.south); \draw[a] (ap) -- (ap |- den.south); \draw[a] (xn) -- (xn |- den.south);
 \draw[a, imgC] (den) -- (xo);
-\draw[a, imgC, dashed] (den.east) to[out=0, in=0, looseness=1.6] node[right, font=\tiny, align=left]{repeat\\over\\noise\\levels} ($(den.east)+(0,-0.05)$);
-\node[hd, align=center, font=\tiny] (rw) at (2.75,1.75) {$\hat r_t$: separate\\model};
+\draw[a, imgC, dashed] (den.east) to[out=0, in=0, looseness=1.6] node[right, font=\wmseven, align=left]{repeat\\over\\noise\\levels} ($(den.east)+(0,-0.05)$);
+\node[hd, align=center, font=\wmseven] (rw) at (2.75,1.75) {$\hat r_t$: separate\\model};
 \end{scope}
+% fix the bounding-box width to the text width (17.53 cm), so the figure is printed at 100%
+\path (-0.05,3.7) -- (17.48,3.7);
 \end{tikzpicture}

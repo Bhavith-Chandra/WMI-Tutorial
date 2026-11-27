@@ -36,7 +36,7 @@
   "world, free": 1.0,
   "2-physics, forced": 1.999999999999997,
   "2-physics, free": 1.0,
-  "half fric., forced": 0.49999999999981304,
+  "half friction, forced": 0.49999999999981304,
   "lesion (3 seeds)": 0.8000000132951756
  },
  "frf_oracle": {

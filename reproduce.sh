@@ -2,7 +2,7 @@
 # One-command reproduction for "World Model Interpretability: A Practical Guide".
 # Run from anywhere; everything executes from the repository root. CPU only.
 #
-#   ./reproduce.sh tests      # ~1 min   : 104 pytest tests (oracle checks with exact answers + smoke tests)
+#   ./reproduce.sh tests      # ~1 min   : 106 pytest tests (oracle checks with exact answers + smoke tests)
 #   ./reproduce.sh toolkit    # ~1 h     : Part II numbers (T1-T6, B1-B5, C6, cost table) from saved models
 #   ./reproduce.sh novel      # several h: Part III (ideal observer incl. SMC Bayes filter ~30 min,
 #                             #            imagined system incl. 3 retrains, counterfactuals & planner)

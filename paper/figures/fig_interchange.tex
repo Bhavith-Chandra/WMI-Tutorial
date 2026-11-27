@@ -1,3 +1,4 @@
+\input{figures/wm_palette}%
 \begin{tikzpicture}[x=1cm,y=1cm,
   ctx/.style={draw, rounded corners=2pt, fill=softgrey, font=\footnotesize, align=center, minimum width=1.7cm, minimum height=7mm},
   vec/.style={draw, minimum width=3mm, minimum height=11mm, inner sep=0pt}]
@@ -6,13 +7,13 @@
   \node[ctx] (bctx) at (0.3,2.85) {base\\context};
   \node[ctx] (sctx) at (0.3,1.65) {source\\context};
   \node[latent] (zb) at (2.3,2.85) {$z^{\mathrm b}$};
-  \node[latent,fill=imgC!25] (zs) at (2.3,1.65) {$z^{\mathrm{src}}$};
+  \node[latent,fill=wmShift!25] (zs) at (2.3,1.65) {$z^{\mathrm{src}}$};
   \draw[arr,encC] (bctx) -- node[above,lbl]{$E_\phi$} (zb);
   \draw[arr,encC] (sctx) -- node[above,lbl]{$E_\phi$} (zs);
   % swap block: rotated coordinates
   \begin{scope}[shift={(4.2,2.25)}]
     \fill[encC!20] (0,-0.55) rectangle (0.3,0.55);
-    \fill[imgC!35] (0.3,-0.55) rectangle (0.6,0.55);
+    \fill[wmShift!40] (0.3,-0.55) rectangle (0.6,0.55);
     \fill[encC!20] (0.6,-0.55) rectangle (0.9,0.55);
     \draw (0,-0.55) rectangle (0.9,0.55);
     \draw (0.3,-0.55) -- (0.3,0.55) (0.6,-0.55) -- (0.6,0.55);
@@ -20,9 +21,9 @@
     \coordinate (swapL) at (0,0); \coordinate (swapR) at (0.9,0);
   \end{scope}
   \draw[arr,encC] (zb) -- (4.15,2.45);
-  \draw[arr,imgC] (zs) -- (4.15,2.05);
-  \node[font=\footnotesize, align=center, text=black!80] at (4.65,3.55) {rotate by $\Ual$; copy the\\swapped block (red) from the source};
-  \node[imagined,fill=imgC!20,solid] (z0) at (6.25,2.25) {$\zhat_{0}$};
+  \draw[arr,wmShift] (zs) -- (4.15,2.05);
+  \node[font=\footnotesize, align=center, text=black!80] at (4.65,3.55) {rotate by $\Ual$; copy the\\swapped block (shaded) from the source};
+  \node[imagined,fill=wmShift!25,solid] (z0) at (6.25,2.25) {$\zhat_{0}$};
   \draw[arr] (5.15,2.25) -- node[above,lbl]{$\Ual^{\top}$} (z0);
   \node[imagined] (z1) at (8.05,2.25) {$\zhat_{1}$};
   \node[imagined] (z2) at (9.85,2.25) {$\zhat_{2}$};
@@ -35,10 +36,10 @@
   % ---- simulator side ----
   \node[font=\small\bfseries, text=trueC, anchor=west] at (-0.6,-0.45) {simulator};
   \node[truestate] (sb) at (2.3,-1.25) {$s^{\mathrm b}_{t_0}$};
-  \node[truestate,fill=imgC!20] (ss) at (2.3,-2.35) {$s^{\mathrm{src}}_{t_0}$};
+  \node[truestate,fill=wmShift!25] (ss) at (2.3,-2.35) {$s^{\mathrm{src}}_{t_0}$};
   \node[draw, rounded corners=2pt, font=\footnotesize, align=center, fill=white] (set) at (4.2,-1.25) {copy the variable\\from the source state};
   \draw[arr,trueC] (sb) -- (set);
-  \draw[arr,imgC] (ss) -| (set);
+  \draw[arr,wmShift] (ss) -| (set);
   \node[truestate] (s0) at (6.25,-1.25) {$s_{0}$};
   \node[truestate] (s1) at (8.05,-1.25) {$s_{1}$};
   \node[truestate] (s2) at (9.85,-1.25) {$s_{2}$};

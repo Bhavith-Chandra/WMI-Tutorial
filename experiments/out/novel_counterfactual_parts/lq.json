@@ -156,9 +156,9 @@
  "contrastive_lq": {
   "n_pairs": 50,
   "quadrature_points": 1,
-  "completeness_model_max": 2.6645352591003757e-15,
-  "completeness_world_max": 3.1086244689504383e-15,
-  "error_split_max": 5.551115123125783e-15
+  "completeness_model_max": 1.7763568394002505e-15,
+  "completeness_world_max": 3.552713678800501e-15,
+  "error_split_max": 2.220446049250313e-15
  },
  "abduction_lg": {
   "K4": {

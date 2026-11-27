@@ -21,6 +21,15 @@ class AuxFrictionWM(P.WorldModel):
         return MU_C + MU_S * self.mu_head(h)[..., 0]
 
 
+class AuxFrictionWMNonlinear(AuxFrictionWM):
+    """v6 positive control with a NONLINEAR friction head (64 -> 32 tanh -> 1). The loss-minimising head output is
+    still the Bayes posterior mean, but the state need only hold it in a form that a small MLP can read, so a
+    linear probe is no longer guaranteed to reach the head's R^2 (expert review M8)."""
+    def __init__(self, H=64, E=32, S=5.0, width=32):
+        super().__init__(H=H, E=E, S=S)
+        self.mu_head = nn.Sequential(nn.Linear(H, width), nn.Tanh(), nn.Linear(width, 1))
+
+
 def pred_loss(model, obs, mask, acts, span_rng=None, span_p=0.5, span_min=4, span_max=16):
     """Same next-step objective (with random imagination spans) as the paper's PushBall models; also returns h."""
     in_mask = mask.clone()
@@ -40,7 +49,7 @@ def pred_loss(model, obs, mask, acts, span_rng=None, span_p=0.5, span_min=4, spa
     return (err * vis).sum() / vis.sum(), h
 
 
-def load_aux(path, S=5.0):
-    m = AuxFrictionWM(S=S); m.load_state_dict(torch.load(path)); m.eval()
+def load_aux(path, S=5.0, nonlinear=False):
+    m = (AuxFrictionWMNonlinear if nonlinear else AuxFrictionWM)(S=S); m.load_state_dict(torch.load(path)); m.eval()
     for p in m.parameters(): p.requires_grad_(False)
     return m

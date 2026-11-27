@@ -190,3 +190,16 @@ def test_pushball_rows_shapes():
     assert (st['clear'] <= st['visible']).all()
     G = OP.gain_rows(h, hp, d); t = OP.gain_table(G['post'], G['prior'], G['truth'], G['e'])
     assert set(t) == set(OP.VARS)
+
+
+def test_nonlinear_aux_head_shapes():
+    """v6 positive control with a nonlinear friction head: forward pass, head shape, load/save round trip."""
+    import torch, tempfile, os
+    from wmi_audit.novel.observer_models import AuxFrictionWMNonlinear, load_aux
+    m = AuxFrictionWMNonlinear(S=5.0)
+    h = torch.zeros(3, 7, 64)
+    assert m.mu_hat(h).shape == (3, 7)
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'm.pt'); torch.save(m.state_dict(), p)
+        m2 = load_aux(p, nonlinear=True)
+        assert torch.allclose(m2.mu_hat(h), m.mu_hat(h))

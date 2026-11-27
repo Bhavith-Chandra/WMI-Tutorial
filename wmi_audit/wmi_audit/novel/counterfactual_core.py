@@ -1,7 +1,10 @@
 """Group C ("Counterfactuals and the planner"): model-agnostic estimators.
 
 Everything here works on arrays produced by any world model + planner; nothing is PushBall-specific.
-  abduction_score            rung-3 audit  A = 1 - E(D_hat - D)^2 / E(D_bar - D)^2  (+ gain, corr, bias split)
+  abduction_score            per-episode effect (PEHE skill) score Psi = 1 - E(D_hat - D)^2 / E(D_bar - D)^2
+                             (+ gain, corr, bias split). An interventional query conditioned on the history
+                             (Pearl's rung 2); named 'abduction' in v5 (key kept for compatibility).
+  gated_shuffle              shuffled-exogenous control restricted to units that stay inside the gate
   voe_summary                action-explained violation of expectation: d', specificity vs lawful twins
   shapley_values             exact Shapley values of a set function (efficiency/dummy hold by construction)
   shapley_interaction        Shapley interaction index (Grabisch & Roubens) for all pairs
@@ -16,7 +19,7 @@ import numpy as np
 import torch
 
 
-# ----------------------------------------------------------------- abduction (rung 3)
+# ----------------------------------------------------------------- per-episode effect score (rung 2 given history)
 def abduction_score(d_model, d_true, d_pop=None):
     """d_model, d_true: unit-level contrasts (n,) or (n,k). d_pop: the population (no-abduction) predictor of the
     contrast; default = mean of d_true (correct when the contrast does not depend on observables, e.g. PushBall off
@@ -36,6 +39,24 @@ def abduction_score(d_model, d_true, d_pop=None):
     A_cal = 1.0 - (((dm_cal - dt) ** 2).sum(1).mean()) / den
     return dict(A=float(A), A_gain_calibrated=float(A_cal), gain=gain, corr_unit=float(c),
                 bias_term=float(bias), var_term=float(var), n=int(len(dt)))
+
+
+def gated_shuffle(values, gate_fn, rng, max_tries=50):
+    """Shuffled-exogenous control that respects the gate. An independent copy has Psi = -1 only if the shuffled
+    contrast has the law of the true one; units pushed out of the gated region by the shuffle (e.g. into a wall)
+    break that (v6 review M3b). Iterate: permute the values among the currently kept units, drop units whose shuffled
+    rollout fails gate_fn, repeat until every kept unit passes. Both the true and the shuffled contrasts are then
+    evaluated on the same kept set. gate_fn(values (n,)) -> bool mask (n,), evaluated per unit with the value it is
+    given. Returns (permuted values (n,), keep mask (n,))."""
+    v = np.asarray(values, float); keep = np.ones(len(v), bool); perm = v.copy()
+    for _ in range(max_tries):
+        idx = np.where(keep)[0]
+        perm = v.copy(); perm[idx] = v[idx][rng.permutation(len(idx))]
+        ok = np.asarray(gate_fn(perm), bool)
+        if ok[idx].all():
+            break
+        keep &= ok
+    return perm, keep
 
 
 # ----------------------------------------------------------------- violation of expectation

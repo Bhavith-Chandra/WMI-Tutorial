@@ -5,10 +5,12 @@ sys.path.insert(0, os.path.join(HERE, '..'))           # tools/style.py
 from style import *                                     # noqa: F401,F403  (plt, palette, panel)
 import numpy as np
 
-EXP = 'experiments/out'
-AUD = 'wmi_audit/out'
-TOOLS = 'paper/tools'
-FIG = 'paper/figures/v5'
+PAPER = os.path.normpath(os.path.join(HERE, '..', '..'))                 # paper_v4
+EXP = os.path.normpath(os.path.join(PAPER, '..', 'experiments', 'out'))  # experiments/out
+AUD = os.path.join(PAPER, 'code', 'wmi_audit', 'out')
+CODE = os.path.normpath(os.path.join(PAPER, '..', 'experiments', 'code'))
+TOOLS = os.path.join(PAPER, 'tools')
+FIG = os.path.join(PAPER, 'figures', 'v5')
 SOURCES = []
 
 def src(path):
@@ -29,8 +31,7 @@ def kv(path, key='key', val='mean'):
     return {r[key]: r for r in rows(path)}
 
 def save(fig, name):
-    out = os.path.join(FIG, name)
-    fig.savefig(out); plt.close(fig); print('  wrote:', out)
+    savefig(fig, os.path.join(FIG, name))
 
 def tci(x, conf=0.95):
     """Mean and t-interval across seeds (as in the paper's seed intervals)."""

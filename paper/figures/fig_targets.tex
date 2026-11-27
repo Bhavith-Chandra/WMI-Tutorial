@@ -1,9 +1,10 @@
+\input{figures/wm_palette}%
 \begin{tikzpicture}[x=1cm,y=1cm,
   mod/.style={draw, thick, rounded corners=2pt, minimum height=8mm, minimum width=11mm, align=center, font=\small},
   tgt/.style={rounded corners=5pt, inner sep=4pt},
   tlab/.style={font=\footnotesize\bfseries, align=center},
   tq/.style={font=\scriptsize\itshape, align=center}]
-  \colorlet{leverC}{orange!80!black}
+  \colorlet{leverC}{tgtLever}
   % model row
   \node[obs] (o) at (0,0) {$o_{\le t}$};
   \node[mod, draw=encC, fill=encC!10] (E) at (1.6,0) {$E_\phi$};
@@ -20,7 +21,7 @@
   \draw[arr] (pi.south) -- ++(0,-2.35) -| node[pos=0.25,below,font=\scriptsize]{chosen actions} (a.south);
   % observation arriving later
   \node[obs] (onew) at (7.4,-1.8) {$o_{t+1}$};
-  \draw[->,thick,trueC!70!black,densely dashed] (onew) -- node[left,font=\scriptsize,text=trueC!70!black,pos=0.4]{surprise?} (z1);
+  \draw[->,thick,tgtTrust!80!black,densely dashed] (onew) -- node[left,font=\scriptsize,text=tgtTrust!80!black,pos=0.4]{surprise?} (z1);
   % world row
   \node[truestate] (s) at (3.2,2.2) {$s_t$};
   \node[truestate] (s1) at (6.8,2.2) {$s_{t+1}$};
@@ -29,20 +30,20 @@
   \draw[arr,trueC,dashed] (s1) -- (sH);
   \draw[->,thick,greyC,dash dot] (z) -- (s); \draw[->,thick,greyC,dash dot] (z1) -- (s1); \draw[->,thick,greyC,dash dot] (zH) -- (sH);
   \begin{scope}[on background layer]
-    \node[tgt, fill=encC!8, fit=(E)(z)(s)] (P1) {};
-    \node[tgt, fill=imgC!8, fit=(z1)(zH)(s1)(sH)] (P2) {};
+    \node[tgt, fill=tgtState!9, fit=(E)(z)(s)] (P1) {};
+    \node[tgt, fill=tgtLaw!8, fit=(z1)(zH)(s1)(sH)] (P2) {};
     \node[tgt, fill=leverC!10, fit=(a)(T)] (P3) {};
-    \node[tgt, fill=headC!9, fit=(pi)] (P4) {};
-    \node[tgt, fill=trueC!9, fit=(onew)] (P5) {};
+    \node[tgt, fill=tgtStake!10, fit=(pi)] (P4) {};
+    \node[tgt, fill=tgtTrust!10, fit=(onew)] (P5) {};
   \end{scope}
-  \node[tlab, text=encC, anchor=south] at (P1.north) {1 State};
+  \node[tlab, text=tgtState, anchor=south] at (P1.north) {1 State};
   \node[tq, anchor=north] at ($(P1.south)+(-0.4,-0.05)$) {what is true now?};
-  \node[tlab, text=imgC, anchor=south] at (P2.north) {2 Law};
+  \node[tlab, text=tgtLaw, anchor=south] at (P2.north) {2 Law};
   \node[tq, anchor=south, text width=4.2cm] at ($(P2.north)+(0,0.35)$) {how does the world evolve on its own?};
   \node[tlab, text=leverC, anchor=north east] at ($(P3.south west)+(0,0.1)$) {3 Lever};
   \node[tq, anchor=north east, text width=2.6cm, align=right] at ($(P3.south west)+(0,-0.25)$) {what do my actions do?};
-  \node[tlab, text=headC, anchor=south] at (P4.north) {4 Stake};
+  \node[tlab, text=tgtStake, anchor=south] at (P4.north) {4 Stake};
   \node[tq, anchor=south, text width=2.4cm] at ($(P4.north)+(0,0.35)$) {which beliefs drive decisions?};
-  \node[tlab, text=trueC!70!black, anchor=west] at ($(P5.east)+(0.1,0.42)$) {5 Trust};
+  \node[tlab, text=tgtTrust!80!black, anchor=west] at ($(P5.east)+(0.1,0.42)$) {5 Trust};
   \node[tq, anchor=west, align=left, text width=2.6cm] at ($(P5.east)+(0.1,-0.12)$) {does it know when it is wrong?};
 \end{tikzpicture}

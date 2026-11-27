@@ -93,3 +93,52 @@ Backup before this pass: `../paper_v4_bak_preintegrate`.
 - §13 (counterfactual) has no fill script; ~45 headline numbers verified by key, the rest not individually traced.
 - Fig. 14 and Fig. 18(b) still plot earlier-pipeline data (captioned).
 - Author/affiliation/contact/acknowledgment placeholders and competing-interests wording still to confirm.
+
+## v6 revision pass (27 Nov 2026)
+Backup before this pass: `../paper_v4_bak_v6pre`. Build: 122 pages, 0 errors, 0 undefined refs/cites, 0 overfull boxes.
+New scripts: /home/claude/experiments/novel/v6/; outputs /home/claude/experiments/out/v6_*.json, models out/v6_models/.
+Package: `wmi_audit.novel.counterfactual_core.gated_shuffle` (iterative gated shuffled control), `observer_models.AuxFrictionWMNonlinear`
+(+ `load_aux(..., nonlinear=True)`); two new tests; full suite 106 passed. All new numbers traced in NUMBER_AUDIT.md §D.
+
+**Science (expert review).**
+- Novelty rescoped (abstract, §1 contributions, new §10 "What is old and what is new", every "Prior work and what is new",
+  takeaways): classical cores named and cited; contribution = (i) world references, (ii) WM-specific constructions,
+  (iii) admission protocol, (iv) findings. New verified bib: Hsu+ 2004, Schoppe+ 2016, Beck+ 2012, Orhan & Ma 2017,
+  Geisler 2011, Kakade & Langford 2002, Beechey+ 2023 (SVERL), Covert+ 2020 (SAGE), Hill 2011, Riochet+ (IntPhys, arXiv),
+  Piloto+ 2022 (PLATO), Amos & Yarats 2020 (DCEM); lambert2020objective full names.
+- Abduction → "per-episode effect" score Ψ (PEHE skill score, rung 2 given history), renamed in text/proofs/tables. Rung-3
+  Bayes ceiling computed (0.992→0.997 at K=8): history already identifies friction, so a model-side rung-3 audit was not built.
+  Shuffled control: K=12 −2.72 explained (9/82 shuffled rollouts hit walls, 65% of squared error); permutation-averaged
+  −1.02/−1.80/−2.60; gated shuffle −0.97/−0.99/−0.95 (≈ theory).
+- Free–forced: reframed as non-conjugacy / no LTI model; quadratic-drag counterexample (one-step 0.78 vs 1.56; estimators
+  0.31 vs 0.48), script freeforced_nonlinear.py.
+- Occluder: 3-seed no-occluder and 3-seed off-centre-band retrains + wall-distance regression/matching. Claim withdrawn: the
+  near-band contrast is wall geometry (no-occluder 0.25–0.45; off-centre −0.06–0.08, CIs include 0; matched original seeds
+  0.10/0.07/−0.04). σ2/σ1 anisotropy persists without occluder (0.72–0.81).
+- Same-pipeline replicas (3 seeds) show the retraining code does not reproduce Case A (G1 0.90–0.95 vs 0.80–0.86). Consequence:
+  the white-noise "decisive test" is withdrawn as decisive (10 AR(1) same-pipeline models: high-band error 0.52–2.82; 4/10 have
+  no phase lag).
+- Flag conditions on the future: stated; causal flag rerun (93% rows; S_μ 0.127; identity residual ≤0.004). Pre-specification
+  not documented (stated).
+- Prop. contrastive fixed (m<0 condition); VoE oracle sentence fixed; VoE admitted for impulse twins only (β=0.5 magnitude
+  miss and friction-family failure disclosed). Ljung prop restricted to OE/FIR; Spearman sentence dropped; phase lead at low ω
+  mentioned. Use term: 10-fold residual refit gives use 0.03/0.05 (clear), 3.4 of 10.0 at first-visible p_x.
+- Shapley M7 test: prior-averaged friction 0.056 (no better), Bayes-filter friction 0.039 ≈ true 0.038 → not a plug-in
+  artefact. Planted head: linear-head caveat stated; nonlinear-head control (S_lin 0.805 vs head 0.821, kNN 0.638) and planted
+  spiral code (kNN finds only 0.28 when appended to the state) → friction claim now "linearly readable"; kNN cannot prove absence.
+- Decision Jacobian: only velocity (0.40 / 0.35) and friction (0.20) claimed. PVE demoted to diagnostic identity (perf.-diff.
+  lemma). Other errata (m1–m10) fixed.
+
+**Reader.** Title block anonymous ("Anonymous Author(s)"), no revision line; acknowledgments "Withheld for anonymous review";
+TOC short Part III title, References in TOC; \clearpage before every \part; reading-list self-ref fixed; display-math bug fixed;
+abstract 248 words, no "nothing about control" promise; §12 primer (five ideas, spring-ball); MPPI/ESS/LQ/L-BFGS/planted model
+defined in §13 intro; "Case A Step k" and "planted model" defined in §2.4; symbols: surprise Σ, coalition 𝒞, stratum 𝒜, score Ψ;
+"rung" only for Pearl's ladder ("level" for Fig. 7); italic verdict + one headline per PushBall result; friction headline in
+full only in abstract and §11.2; Part III template announced in §10 and in "How to read"; "What did not work" now §14 (closing
+Part III, idea/why/lesson items, "Lessons about process"); App. C tables 21–23 at ≥8 pt with stacked intervals; algorithms use
+\KwIn/\KwOut uniformly. All caption edits of CAPTION_CHANGES_V6.md applied.
+
+**Open.** Page count grew 114→122 (primer, failures section, larger bibliography font, part breaks). Notation appendix still
+lacks Part III symbols. Code-availability URL and competing-interests line still identify the first author (not anonymous).
+Fig. 7 TikZ style is named "rung" internally (not printed). Figures agent: abduction figure labels may still say "abduction"/
+"half-abducting"; text now says "per-episode effect", "half-shrunk".

@@ -18,10 +18,10 @@ Decision relevance is \adapted\ from intervention-based tests of whether a repre
 
 \begin{algorithm}[!htbp]
 \caption{Decision relevance of a belief}\label{alg:recipe}
-\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}
+
 \DontPrintSemicolon
-\Input{world model with encoder $E_\phi$ and transition $T_\theta$; planning algorithm $\mathrm{Plan}(\text{model},\text{state})$; simulator with state interface; joint edit for variable $v$ with change $\Delta$}
-\Output{fraction of decisions changed by the edit and by a random edit; agreement with the world's change of decision}
+\KwIn{world model with encoder $E_\phi$ and transition $T_\theta$; planning algorithm $\mathrm{Plan}(\text{model},\text{state})$; simulator with state interface; joint edit for variable $v$ with change $\Delta$}
+\KwOut{fraction of decisions changed by the edit and by a random edit; agreement with the world's change of decision}
 \ForEach{test episode}{
   $z\gets E_\phi(o_{\le t},a_{<t})$;\quad $s\gets$ true state\;
   $z'\gets z+W^+\Delta e_v$;\quad $z''\gets z+\xi$ with $\norm\xi=\norm{z'-z}$, $\xi$ random \tcp*{edit and control}

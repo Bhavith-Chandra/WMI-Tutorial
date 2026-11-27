@@ -1,0 +1,70 @@
+{
+ "description": "v6 (expert review S3): one nonlinear friction law gives different free and forced poles.\nWorld: PushBall-like ball without walls and with a single speed-dependent (quadratic) drag law,\n    q' = q - h c q |q| + h a,   p' = p + h q'.\nThere is ONE physical law, yet the free (coasting) decay and the forced (Jacobian / push-response) decay differ:\nfree ratio q'/q = 1 - h c |q|, Jacobian of the step d q'/d q = 1 - 2 h c |q| (along the direction of motion).\nWe run the paper's own estimators (wmi_audit.novel.system_realization: autodiff Markov parameters on a zero-action\nnominal path, order-2 Ho-Kalman on the displacement Markov parameters = forced pole; order-2 Ho-Kalman on the\ndisplacement of zero-action rollout = free pole; K = 12, h = 0.1) and report mu_forced, mu_free.\nWrites /home/claude/experiments/out/v6_freeforced_nonlinear.json",
+ "cases": [
+  {
+   "c": 1.28,
+   "speed": 0.78,
+   "law": "linear",
+   "first_step_free_ratio": 0.872,
+   "first_step_jacobian_ratio_along_motion": 0.872,
+   "mu_forced_median": 1.279999999999999,
+   "mu_free_median": 1.28,
+   "forced_minus_free": -1.1102230246251565e-15,
+   "along_x": false,
+   "mu_forced_along_motion": null,
+   "mu_forced_across_motion": null
+  },
+  {
+   "c": 1.28,
+   "speed": 0.78,
+   "law": "linear",
+   "first_step_free_ratio": 0.872,
+   "first_step_jacobian_ratio_along_motion": 0.872,
+   "mu_forced_median": 1.279999999999999,
+   "mu_free_median": 1.28,
+   "forced_minus_free": -1.1102230246251565e-15,
+   "along_x": true,
+   "mu_forced_along_motion": 1.279999999999999,
+   "mu_forced_across_motion": 1.279999999999999
+  },
+  {
+   "c": 1.0,
+   "speed": 0.78,
+   "law": "quadratic",
+   "first_step_free_ratio": 0.9219999999999999,
+   "first_step_jacobian_ratio_along_motion": 0.844,
+   "mu_forced_median": 0.4776944345458889,
+   "mu_free_median": 0.3097248166709887,
+   "forced_minus_free": 0.16796961787490017,
+   "along_x": false,
+   "mu_forced_along_motion": null,
+   "mu_forced_across_motion": null
+  },
+  {
+   "c": 1.0,
+   "speed": 0.78,
+   "law": "quadratic",
+   "first_step_free_ratio": 0.9219999999999999,
+   "first_step_jacobian_ratio_along_motion": 0.844,
+   "mu_forced_median": 0.5133103002557604,
+   "mu_free_median": 0.30972481667091656,
+   "forced_minus_free": 0.20358548358484385,
+   "along_x": true,
+   "mu_forced_along_motion": 0.7057868099098163,
+   "mu_forced_across_motion": 0.32083379060170447
+  },
+  {
+   "c": 2.0,
+   "speed": 0.5,
+   "law": "quadratic",
+   "first_step_free_ratio": 0.9,
+   "first_step_jacobian_ratio_along_motion": 0.8,
+   "mu_forced_median": 0.5642144461592363,
+   "mu_free_median": 0.3638965783266396,
+   "forced_minus_free": 0.20031786783259675,
+   "along_x": false,
+   "mu_forced_along_motion": null,
+   "mu_forced_across_motion": null
+  }
+ ]
+}

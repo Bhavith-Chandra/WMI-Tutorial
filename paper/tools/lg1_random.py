@@ -1,6 +1,8 @@
 # Exact R^2 of the best linear readout of velocity from an UNTRAINED random linear RNN driven by the
 # observations of the linear-Gaussian spring-ball. Population (infinite-data) readouts from stationary
 # covariances, without and with a ridge penalty alpha = rel * tr(Szz)/d (a realistic probe).
+import os, sys
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import numpy as np
 from lgcore import *
 mu,sw,sv=1.0,0.1,0.02
@@ -22,7 +24,7 @@ def readout_r2(X,rel):
     err=vq-2*(w.T@Szs)[0,0]+(w.T@Szz@w)[0,0]
     return 1-err/vq
 ds=[1,2,3,4,6,8,12,16,24,32,48,64]; rels=[0,1e-3,1e-2]
-out=open('../figures/lg/random_rnn.dat','w'); out.write('d r05 r09 r099 r05r3 r05r2 g05 g05r3 g05r2 cond\n')
+out=open(os.path.join(HERE,'..','figures','lg/random_rnn.dat'),'w'); out.write('d r05 r09 r099 r05r3 r05r2 g05 g05r3 g05r2 cond\n')
 for d in ds:
     vals={(rho,rel):[] for rho in [0.5,0.9,0.99] for rel in rels}; conds=[]
     for _ in range(50):
@@ -36,6 +38,6 @@ for d in ds:
     row=[d,m((0.5,0)),m((0.9,0)),m((0.99,0)),m((0.5,1e-3)),m((0.5,1e-2))]
     row+= [max(1-row[1]/kf[1],1e-5),max(1-row[4]/kf[1],1e-5),max(1-row[5]/kf[1],1e-5),float(np.median(conds))]
     out.write(' '.join(f'{x:.8g}' for x in row)+'\n'); print(np.round(row,4), 'range05', np.round([min(vals[(0.5,0)]),max(vals[(0.5,0)])],4))
-open('../figures/lg/random_rnn_refs.tex','w').write(
+open(os.path.join(HERE,'..','figures','lg/random_rnn_refs.tex'),'w').write(
  f'\\def\\lgKF{{{kf[1]:.3f}}}\\def\\lgWtwo{{{w2[1]:.3f}}}\\def\\lgWeight{{{w8[1]:.4f}}}\\def\\lgPosKF{{{kf[0]:.3f}}}\\def\\lgKFgapW{{{1-w8[1]/kf[1]:.2e}}}\n')
 print('KF eig mod', np.abs(np.linalg.eigvals((np.eye(2)-K@C)@A)))

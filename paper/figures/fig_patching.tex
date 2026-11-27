@@ -1,13 +1,13 @@
+\input{figures/wm_palette}%
 \begin{tikzpicture}
-\begin{axis}[width=0.86\linewidth, height=5.2cm, ybar, bar width=9pt, ymin=-0.25, ymax=1.45,
+\begin{axis}[wmaxis, width=0.86\linewidth, height=5.2cm, ybar, bar width=9pt, ymin=-0.25, ymax=1.45,
   symbolic x coords={res0,res1,allL1,top,other,l0}, xtick={res0,res1,allL1,top,other,l0}, xmin=res0, xmax=l0,
   xticklabels={{residual,\\layer-0 input},{residual,\\layer-1 input},{all layer-1\\heads},{top head\\(output, or\\K,V only)},{other layer-1\\heads (mean)},{layer-0\\heads (range)}},
-  xticklabel style={align=center, font=\scriptsize}, ylabel={fraction of effect recovered},
-  tick label style={font=\footnotesize}, label style={font=\small}, grid=major, grid style={gray!20},
-  enlarge x limits=0.08, extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, grid style={black, thick}}, nodes near coords, nodes near coords style={font=\scriptsize},
+  xticklabel style={align=center, font=\wmseven}, xtick style={draw=none}, ylabel={fraction of effect recovered},
+  enlarge x limits=0.08, extra y ticks={0}, extra y tick labels={}, extra y tick style={grid=major, grid style={black, thick}}, nodes near coords, nodes near coords style={font=\wmseven},
   every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=2}]
-  \addplot[fill=encC!55, draw=encC] coordinates {(res0,1.000) (res1,0.955) (allL1,0.955) (top,1.00) (other,-0.013)};
-  \draw[semithick, imgC, xshift=8pt, |-|] (axis cs:top,0.72) -- (axis cs:top,1.28);
-  \draw[very thick, greyC] (axis cs:l0,-0.12) -- (axis cs:l0,0.04);
+  \addplot[fill=wmAlt, draw=none] coordinates {(res0,1.000) (res1,0.955) (allL1,0.955) (top,1.00) (other,-0.013)};
+  \draw[semithick, wmWorld, xshift=8pt, |-|] (axis cs:top,0.72) -- (axis cs:top,1.28);
+  \draw[very thick, wmTwin] (axis cs:l0,-0.12) -- (axis cs:l0,0.04);
 \end{axis}
 \end{tikzpicture}

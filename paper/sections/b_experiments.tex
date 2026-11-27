@@ -83,7 +83,7 @@ Bayes $+\,\psi$, $c=1$ & -- & -- & -- & 2.000 / -- & 0.000 & 0.500\\
 \end{table}
 
 \begin{table}[!htbp]
-\centering\scriptsize
+\centering\footnotesize
 \caption{Belief sufficiency on PushBall. Main rows: 550 unflagged test episodes, $t\ge8$, three seeds; mean and 95\% hierarchical-bootstrap interval (seeds, then episodes). Probes are affine ridge, cross-fitted over two halves of the episodes. The $k$NN row gives in parentheses the same estimator applied to the ideal observer's own belief. Held-out rows: 564 unflagged episodes with $\mu\in[2.5,3.5]$, observer run with that prior. Last rows: all 600 test episodes, including the 50 the truth-free flag marks as observer failures.}
 \label{tab:obs-pb}
 \setlength{\tabcolsep}{3pt}
@@ -91,29 +91,29 @@ Bayes $+\,\psi$, $c=1$ & -- & -- & -- & 2.000 / -- & 0.000 & 0.500\\
 \toprule
  & $p_x$ & $p_y$ & $q_x$ & $q_y$ & $\mu$\\
 \midrule
-ideal observer $R^2_B$ & 1.000\,{\tiny[1.000,\,1.000]} & 1.000\,{\tiny[1.000,\,1.000]} & 0.991\,{\tiny[0.989,\,0.992]} & 0.992\,{\tiny[0.991,\,0.993]} & 0.989\,{\tiny[0.988,\,0.990]} \\
-$S$, trained & 1.000\,{\tiny[1.000,\,1.000]} & 0.999\,{\tiny[0.999,\,0.999]} & 0.880\,{\tiny[0.873,\,0.888]} & 0.866\,{\tiny[0.857,\,0.875]} & 0.150\,{\tiny[0.129,\,0.170]} \\
-$S$, friction head (planted) & 0.999\,{\tiny[0.999,\,0.999]} & 0.998\,{\tiny[0.997,\,0.998]} & 0.794\,{\tiny[0.789,\,0.800]} & 0.762\,{\tiny[0.749,\,0.775]} & 0.816\,{\tiny[0.807,\,0.827]} \\
-$S$, untrained twin & 0.998\,{\tiny[0.998,\,0.999]} & 0.966\,{\tiny[0.962,\,0.969]} & 0.622\,{\tiny[0.590,\,0.647]} & 0.462\,{\tiny[0.433,\,0.498]} & 0.045\,{\tiny[0.032,\,0.061]} \\
+ideal observer $R^2_B$ & \makecell{1.000\\[-2pt]{\scriptsize[1.000,\,1.000]}} & \makecell{1.000\\[-2pt]{\scriptsize[1.000,\,1.000]}} & \makecell{0.991\\[-2pt]{\scriptsize[0.989,\,0.992]}} & \makecell{0.992\\[-2pt]{\scriptsize[0.991,\,0.993]}} & \makecell{0.989\\[-2pt]{\scriptsize[0.988,\,0.990]}} \\
+$S$, trained & \makecell{1.000\\[-2pt]{\scriptsize[1.000,\,1.000]}} & \makecell{0.999\\[-2pt]{\scriptsize[0.999,\,0.999]}} & \makecell{0.880\\[-2pt]{\scriptsize[0.873,\,0.888]}} & \makecell{0.866\\[-2pt]{\scriptsize[0.857,\,0.875]}} & \makecell{0.150\\[-2pt]{\scriptsize[0.129,\,0.170]}} \\
+$S$, friction head (planted) & \makecell{0.999\\[-2pt]{\scriptsize[0.999,\,0.999]}} & \makecell{0.998\\[-2pt]{\scriptsize[0.997,\,0.998]}} & \makecell{0.794\\[-2pt]{\scriptsize[0.789,\,0.800]}} & \makecell{0.762\\[-2pt]{\scriptsize[0.749,\,0.775]}} & \makecell{0.816\\[-2pt]{\scriptsize[0.807,\,0.827]}} \\
+$S$, untrained twin & \makecell{0.998\\[-2pt]{\scriptsize[0.998,\,0.999]}} & \makecell{0.966\\[-2pt]{\scriptsize[0.962,\,0.969]}} & \makecell{0.622\\[-2pt]{\scriptsize[0.590,\,0.647]}} & \makecell{0.462\\[-2pt]{\scriptsize[0.433,\,0.498]}} & \makecell{0.045\\[-2pt]{\scriptsize[0.032,\,0.061]}} \\
 $R^2(v\mid z)$ measured / identity, trained & 1.000 / 1.000 & 0.999 / 0.999 & 0.870 / 0.872 & 0.860 / 0.859 & 0.149 / 0.148 \\
-$\iota$, trained & -- & -- & 0.43\,{\tiny[0.42,\,0.45]} & 0.41\,{\tiny[0.38,\,0.43]} & 0.04\,{\tiny[0.03,\,0.04]} \\
-$\iota$, friction head & -- & -- & 0.33\,{\tiny[0.32,\,0.34]} & 0.29\,{\tiny[0.28,\,0.31]} & 0.36\,{\tiny[0.35,\,0.38]} \\
+$\iota$, trained & -- & -- & \makecell{0.43\\[-2pt]{\scriptsize[0.42,\,0.45]}} & \makecell{0.41\\[-2pt]{\scriptsize[0.38,\,0.43]}} & \makecell{0.04\\[-2pt]{\scriptsize[0.03,\,0.04]}} \\
+$\iota$, friction head & -- & -- & \makecell{0.33\\[-2pt]{\scriptsize[0.32,\,0.34]}} & \makecell{0.29\\[-2pt]{\scriptsize[0.28,\,0.31]}} & \makecell{0.36\\[-2pt]{\scriptsize[0.35,\,0.38]}} \\
 $S_{k\mathrm{NN}}$, trained (estimator ceiling) & 0.995 (0.941) & 0.991 (0.939) & 0.827 (0.902) & 0.799 (0.900) & 0.117 (0.913) \\
 $S$ occluded, trained / twin & 0.729 / 0.158 & 0.991 / 0.626 & 0.960 / 0.885 & 0.718 / -0.178 & 0.037 / -0.004 \\
 \midrule
-\emph{held-out $\mu$:} $R^2_B$ & 1.000\,{\tiny[1.000,\,1.000]} & 1.000\,{\tiny[1.000,\,1.000]} & 0.990\,{\tiny[0.989,\,0.992]} & 0.993\,{\tiny[0.992,\,0.994]} & 0.962\,{\tiny[0.959,\,0.965]} \\
-\quad $S$, trained & 0.999\,{\tiny[0.999,\,1.000]} & 0.999\,{\tiny[0.998,\,0.999]} & 0.849\,{\tiny[0.843,\,0.855]} & 0.823\,{\tiny[0.812,\,0.830]} & -0.002\,{\tiny[-0.008,\,-0.001]} \\
-\quad $S$, friction head & 0.999\,{\tiny[0.999,\,0.999]} & 0.998\,{\tiny[0.998,\,0.999]} & 0.773\,{\tiny[0.764,\,0.782]} & 0.747\,{\tiny[0.731,\,0.756]} & 0.023\,{\tiny[-0.004,\,0.043]} \\
-\quad $S$, untrained twin & 0.999\,{\tiny[0.999,\,0.999]} & 0.971\,{\tiny[0.969,\,0.973]} & 0.740\,{\tiny[0.724,\,0.753]} & 0.633\,{\tiny[0.594,\,0.670]} & -0.000\,{\tiny[-0.006,\,-0.000]} \\
+\emph{held-out $\mu$:} $R^2_B$ & \makecell{1.000\\[-2pt]{\scriptsize[1.000,\,1.000]}} & \makecell{1.000\\[-2pt]{\scriptsize[1.000,\,1.000]}} & \makecell{0.990\\[-2pt]{\scriptsize[0.989,\,0.992]}} & \makecell{0.993\\[-2pt]{\scriptsize[0.992,\,0.994]}} & \makecell{0.962\\[-2pt]{\scriptsize[0.959,\,0.965]}} \\
+\quad $S$, trained & \makecell{0.999\\[-2pt]{\scriptsize[0.999,\,1.000]}} & \makecell{0.999\\[-2pt]{\scriptsize[0.998,\,0.999]}} & \makecell{0.849\\[-2pt]{\scriptsize[0.843,\,0.855]}} & \makecell{0.823\\[-2pt]{\scriptsize[0.812,\,0.830]}} & \makecell{-0.002\\[-2pt]{\scriptsize[-0.008,\,-0.001]}} \\
+\quad $S$, friction head & \makecell{0.999\\[-2pt]{\scriptsize[0.999,\,0.999]}} & \makecell{0.998\\[-2pt]{\scriptsize[0.998,\,0.999]}} & \makecell{0.773\\[-2pt]{\scriptsize[0.764,\,0.782]}} & \makecell{0.747\\[-2pt]{\scriptsize[0.731,\,0.756]}} & \makecell{0.023\\[-2pt]{\scriptsize[-0.004,\,0.043]}} \\
+\quad $S$, untrained twin & \makecell{0.999\\[-2pt]{\scriptsize[0.999,\,0.999]}} & \makecell{0.971\\[-2pt]{\scriptsize[0.969,\,0.973]}} & \makecell{0.740\\[-2pt]{\scriptsize[0.724,\,0.753]}} & \makecell{0.633\\[-2pt]{\scriptsize[0.594,\,0.670]}} & \makecell{-0.000\\[-2pt]{\scriptsize[-0.006,\,-0.000]}} \\
 \midrule
-\emph{flagged kept:} $R^2_B$ & 0.995\,{\tiny[0.993,\,0.997]} & 0.992\,{\tiny[0.988,\,0.995]} & 0.956\,{\tiny[0.943,\,0.968]} & 0.962\,{\tiny[0.950,\,0.972]} & 0.966\,{\tiny[0.956,\,0.974]} \\
-\quad $S$, trained & 0.995\,{\tiny[0.993,\,0.996]} & 0.991\,{\tiny[0.988,\,0.994]} & 0.850\,{\tiny[0.838,\,0.863]} & 0.840\,{\tiny[0.828,\,0.851]} & 0.134\,{\tiny[0.110,\,0.154]} \\
+\emph{flagged kept:} $R^2_B$ & \makecell{0.995\\[-2pt]{\scriptsize[0.993,\,0.997]}} & \makecell{0.992\\[-2pt]{\scriptsize[0.988,\,0.995]}} & \makecell{0.956\\[-2pt]{\scriptsize[0.943,\,0.968]}} & \makecell{0.962\\[-2pt]{\scriptsize[0.950,\,0.972]}} & \makecell{0.966\\[-2pt]{\scriptsize[0.956,\,0.974]}} \\
+\quad $S$, trained & \makecell{0.995\\[-2pt]{\scriptsize[0.993,\,0.996]}} & \makecell{0.991\\[-2pt]{\scriptsize[0.988,\,0.994]}} & \makecell{0.850\\[-2pt]{\scriptsize[0.838,\,0.863]}} & \makecell{0.840\\[-2pt]{\scriptsize[0.828,\,0.851]}} & \makecell{0.134\\[-2pt]{\scriptsize[0.110,\,0.154]}} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[!htbp]
-\centering\scriptsize
+\centering\footnotesize
 \caption{Excess innovation ratio $\mathsf X$ on PushBall, own prediction / refitted readout, for ($p_x$, $p_y$); three-seed means (intervals in \texttt{novel\_observer.json}). ``Clear'': previous observation visible and the observer's prediction at least 0.08 from the occluder centre (fixed by the past). ``Visible'' and ``first visible after occlusion'' select on time-$t$ events and are descriptive. Planted predictor (Bayes $+\,\delta$, expected 2): 1.98, 1.99 (training range), 1.98, 1.99 (held-out).}
 \label{tab:obs-innov}
 \setlength{\tabcolsep}{3pt}
@@ -133,19 +133,19 @@ held-out $\mu$ & untrained twin & 5234, 4341 / 8.62, 13.41 & 4974, 4269 / 8.97, 
 \end{table}
 
 \begin{table}[!htbp]
-\centering\scriptsize
+\centering\footnotesize
 \caption{Simulator-free orthogonality on PushBall: held-out $R^2$ (5-fold, folds by episode) of the trained model's one-step residual (mean over $p_x,p_y$), and of the ideal observer's innovation under the identical protocol (must be $\le0$). Three seeds; hierarchical-bootstrap intervals. Rows on all 600 episodes include the 50 failed-observer episodes, which make the observer's own innovation predictable. The full grid (5 selections $\times$ 5 feature sets $\times$ 2 fold types $\times$ 2 episode sets) is in \texttt{novel\_observer\_conflict.csv}.}
 \label{tab:obs-conflict}
 \begin{tabular}{lllcc}
 \toprule
 features of the past & rows & episodes & model residual & observer innovation\\
 \midrule
-raw window of 8 steps & visible, $t\ge8$ & 550 & 0.002\,{\tiny[0.001,\,0.003]} & $-$0.002\,{\tiny[$-$0.002,\,$-$0.002]} \\
-residual lags, velocity, actions, walls & clear & 550 & 0.018\,{\tiny[0.015,\,0.021]} & $-$0.002\,{\tiny[$-$0.002,\,$-$0.001]} \\
-the two families together & clear & 550 & 0.019\,{\tiny[0.016,\,0.022]} & $-$0.002\,{\tiny[$-$0.003,\,$-$0.002]} \\
-residual lags, velocity, actions, walls & visible pair, no contact & 600 & 0.014\,{\tiny[0.011,\,0.017]} & 0.832\,{\tiny[0.764,\,0.852]} \\
-$o_t-o_{t-1}$ (contains $o_t$) & visible pair, no contact & 600 & 0.072\,{\tiny[0.063,\,0.080]} & 0.003\,{\tiny[0.000,\,0.005]} \\
-residual lags etc.\ $+\,(o_t-o_{t-1})$ & visible pair, no contact & 600 & 0.297\,{\tiny[0.282,\,0.310]} & 0.857\,{\tiny[0.797,\,0.873]} \\
+raw window of 8 steps & visible, $t\ge8$ & 550 & \makecell{0.002\\[-2pt]{\scriptsize[0.001,\,0.003]}} & \makecell{$-$0.002\\[-2pt]{\scriptsize[$-$0.002,\,$-$0.002]}} \\
+residual lags, velocity, actions, walls & clear & 550 & \makecell{0.018\\[-2pt]{\scriptsize[0.015,\,0.021]}} & \makecell{$-$0.002\\[-2pt]{\scriptsize[$-$0.002,\,$-$0.001]}} \\
+the two families together & clear & 550 & \makecell{0.019\\[-2pt]{\scriptsize[0.016,\,0.022]}} & \makecell{$-$0.002\\[-2pt]{\scriptsize[$-$0.003,\,$-$0.002]}} \\
+residual lags, velocity, actions, walls & visible pair, no contact & 600 & \makecell{0.014\\[-2pt]{\scriptsize[0.011,\,0.017]}} & \makecell{0.832\\[-2pt]{\scriptsize[0.764,\,0.852]}} \\
+$o_t-o_{t-1}$ (contains $o_t$) & visible pair, no contact & 600 & \makecell{0.072\\[-2pt]{\scriptsize[0.063,\,0.080]}} & \makecell{0.003\\[-2pt]{\scriptsize[0.000,\,0.005]}} \\
+residual lags etc.\ $+\,(o_t-o_{t-1})$ & visible pair, no contact & 600 & \makecell{0.297\\[-2pt]{\scriptsize[0.282,\,0.310]}} & \makecell{0.857\\[-2pt]{\scriptsize[0.797,\,0.873]}} \\
 \bottomrule
 \end{tabular}
 \end{table}

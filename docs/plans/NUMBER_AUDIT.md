@@ -207,3 +207,87 @@ Remaining hits are legitimate: `0.016` (only as "an earlier pipeline's 0.016" in
   coverage 0.87–0.91). Their sources are listed in AUTHOR_NOTES.md / FIGURE_SOURCES.md.
 - Figures 14 (belief diff scatter) and 18(b) (Gramian eigenvalues) still plot the earlier pipeline's data (tech.pkl / tech_T3.csv);
   captions now say so.
+
+
+## D. v6 revision (27 Nov 2026): new numbers, all from scripts run in this pass
+Scripts: /home/claude/experiments/novel/v6/ (abduction_v6.py, freeforced_nonlinear.py, occluder_v6.py, frequency_v6.py,
+shapley_dyn_v6.py + shapley_dyn_aggregate.py, observer_v6.py [parts use, plant, auxnl, causal], retrain_occ.py, train_aux_nl.py).
+Outputs: /home/claude/experiments/out/v6_*.json (models in out/v6_models/). Each row below was regenerated from the JSON by a
+check script (values printed to 4 s.f.; status OK = rounds to the printed value or lies in the printed range).
+
+| Location | Quantity | Printed | Source = value |
+|---|---|---|---|
+| §13.1 | rung-3 ceiling K=8 | 0.997 | v6_abduction.json:/K8/rung3_with_post_action_evidence_ceiling/A = 0.9974 |
+| §13.1 | rung-2 ceiling K=4 | 0.991 | v6_abduction.json:/K4/rung2_history_ceiling/A = 0.9914 |
+| §13.1 | rung-3 ceiling K=4 | 0.994 | /K4/rung3_.../A = 0.9939 |
+| §13.1 | rung-3 ceiling K=12 | 0.997 | /K12/rung3_.../A = 0.9967 |
+| §13.1 | K=12 shuffled-rollout wall units | 9 of 82 | /K12/original_perm/n_shuffled_rollout_touches_wall = 9 |
+| §13.1 | share of sq. error from wall units | 65% | /K12/original_perm/share_of_squared_error_from_wall_units = 0.6509 |
+| §13.1 | perm-avg shuffled K=4 | -1.02 | /K4/perm200/A_mean = -1.015 |
+| §13.1 | perm-avg shuffled K=8 | -1.80 | /K8/perm200/A_mean = -1.795 |
+| §13.1 | perm-avg shuffled K=12 | -2.60 | /K12/perm200/A_mean = -2.604 |
+| §13.1 | gated shuffle K=4 | -0.97 | /K4/gated_shuffle_50/A_mean = -0.9742 |
+| §13.1 | gated shuffle K=8 | -0.99 | /K8/gated_shuffle_50/A_mean = -0.9933 |
+| §13.1 | gated shuffle K=12 | -0.95 | /K12/gated_shuffle_50/A_mean = -0.948 |
+| §13.1 | gated kept units K=4 | 236 | /K4/gated_shuffle_50/n_kept_mean = 236.3 |
+| §13.1 | gated kept units K=8 | 120 | /K8/gated_shuffle_50/n_kept_mean = 119.8 |
+| §13.1 | gated kept units K=12 | 53 | /K12/gated_shuffle_50/n_kept_mean = 53.34 |
+| §12.1/§14 | quadratic drag: mu_free (estimator) | 0.31 | v6_freeforced_nonlinear.json:/cases[3]/mu_free_median = 0.3097 |
+| §12.1/§14 | quadratic drag: mu_forced (estimator) | 0.48 | /cases[2]/mu_forced_median = 0.4777 |
+| §12.1 | one-step free ratio | 0.922 (mu 0.78) | /cases[2]/first_step_free_ratio = 0.922 |
+| §12.1 | one-step Jacobian ratio | 0.844 (mu 1.56) | /cases[2]/first_step_jacobian_ratio_along_motion = 0.844 |
+| §12.1 | no-occluder contrast s0 | 0.25 | v6_occluder.json:/noocc_s0/contrast_near_minus_far[0] = 0.2546 |
+| §12.1 | no-occluder contrast s1 | 0.45 | v6_occluder.json:/noocc_s1/contrast_near_minus_far[0] = 0.4497 |
+| §12.1 | no-occluder contrast s2 | 0.27 | v6_occluder.json:/noocc_s2/contrast_near_minus_far[0] = 0.2675 |
+| §12.1 | off-centre contrast s0 | 0.08 | /xoff_s0/contrast_near_minus_far[0] = 0.0833 |
+| §12.1 | off-centre contrast s1 | 0.05 | /xoff_s1/contrast_near_minus_far[0] = 0.04839 |
+| §12.1 | off-centre contrast s2 | -0.06 | /xoff_s2/contrast_near_minus_far[0] = -0.05779 |
+| §12.1 | matched contrast trained s0 | 0.10 | /trained_s0/contrast_matched_on_band_axis_wall_dist[0] = 0.1001 |
+| §12.1 | matched contrast trained s1 | 0.07 | /trained_s1/contrast_matched_on_band_axis_wall_dist[0] = 0.0725 |
+| §12.1 | matched contrast trained s2 | -0.04 | /trained_s2/contrast_matched_on_band_axis_wall_dist[0] = -0.04445 |
+| §14 | replica G1 s0 | 0.90-0.95 | /replica_s0/g1_median[0] = 0.949 |
+| §14 | replica G1 s1 | 0.90-0.95 | /replica_s1/g1_median[0] = 0.9493 |
+| §14 | replica G1 s2 | 0.90-0.95 | /replica_s2/g1_median[0] = 0.9049 |
+| §14 | replica contrast s0 | 0.34-0.48 | /replica_s0/contrast_near_minus_far[0] = 0.473 |
+| §14 | replica contrast s1 | 0.34-0.48 | /replica_s1/contrast_near_minus_far[0] = 0.3413 |
+| §14 | replica contrast s2 | 0.34-0.48 | /replica_s2/contrast_near_minus_far[0] = 0.4819 |
+| §12.1 | replica matched s0 | 0.10-0.27 | /replica_s0/contrast_matched...[0] = 0.2635 |
+| §12.1 | replica matched s1 | 0.10-0.27 | /replica_s1/contrast_matched...[0] = 0.1029 |
+| §12.1 | replica matched s2 | 0.10-0.27 | /replica_s2/contrast_matched...[0] = 0.2658 |
+| §12.2 | same-pipeline AR(1) high band min | 0.52 | v6_frequency.json:min band_high over 10 models = 0.5182 |
+| §12.2 | ... max | 2.82 | max = 2.823 |
+| §12.2 | phase at w=3, 4 smallest |.| | -0.44..-0.04 | sorted phases = -0.4418 |
+| §12.2 | white-noise high band | 0.81 | /white_s0/band_high[0] = 0.8137 |
+| §13.3 | regret model | see text | v6_shapley_dyn.json:/pooled/model[0] = 0.0496 |
+| §13.3 | regret dyn_point | see text | v6_shapley_dyn.json:/pooled/dyn_point[0] = 0.05329 |
+| §13.3 | regret dyn_prior_avg | see text | v6_shapley_dyn.json:/pooled/dyn_prior_avg[0] = 0.05617 |
+| §13.3 | regret dyn_bayes_mean | see text | v6_shapley_dyn.json:/pooled/dyn_bayes_mean[0] = 0.0389 |
+| §13.3 | regret dyn_true_mu | see text | v6_shapley_dyn.json:/pooled/dyn_true_mu[0] = 0.03794 |
+| §11.2 | use term 10-fold clear p_x | 0.03 | v6_observer_use.json:/clear/mean[use_10fold][0] = 0.02889 |
+| §11.2 | ... p_y | 0.05 | [1] = 0.04504 |
+| §11.2 | use 10-fold first-visible p_x | 3.4 | /first_visible/mean[4][0] = 3.358 |
+| §11.2 | ... p_y | 0.13 | [4][1] = 0.132 |
+| §11.1 | planted spiral pair_lin | 0.105 | v6_observer_plant.json:/pair_lin/mean = 0.1046 |
+| §11.1 | planted spiral pair_knn | 1.000 | v6_observer_plant.json:/pair_knn/mean = 1 |
+| §11.1 | planted spiral aug_lin | 0.230 | v6_observer_plant.json:/aug_lin/mean = 0.2301 |
+| §11.1 | planted spiral aug_knn | 0.276 | v6_observer_plant.json:/aug_knn/mean = 0.2759 |
+| §11.1 | nonlinear head head_r2 | 0.821 | v6_observer_auxnl.json:/head_r2/mean = 0.8212 |
+| §11.1 | nonlinear head lin | 0.805 | v6_observer_auxnl.json:/lin/mean = 0.8053 |
+| §11.1 | nonlinear head knn | 0.638 | v6_observer_auxnl.json:/knn/mean = 0.6378 |
+| §11.1 | nonlinear head twin_lin | 0.045 | v6_observer_auxnl.json:/twin_lin/mean = 0.04506 |
+| §11.1 | causal flag rows kept | 31105 | v6_observer_causal.json:/rows_kept = 3.11e+04 |
+| §11.1 | causal S_mu | 0.127 | /mean[1][4] = 0.1271 |
+| §11.1 | causal ceiling | 0.986 | /mean[0][4] = 0.9863 |
+| §11.1 | causal max identity residual | 0.004 | /max_abs_identity_residual = 0.004196 |
+
+
+Interval values in the text (e.g. off-centre contrasts [-0.04,0.21], [-0.10,0.19], [-0.19,0.07]; causal S_mu [0.107,0.145];
+use term CIs; Shapley pooled CIs [0.051,0.062], [0.035,0.043]; spiral [0.203,0.253], [0.256,0.292]; nonlinear head
+[0.784,0.833]; frequency phase lead +0.25 [0.20,0.32], +0.09 from novel_system_parts/frequency.json across_seeds) were read
+from the same files by hand and re-checked. Decision-Jacobian finite-difference ratios (0.35 [0.31,0.38], 0.20 [0.12,0.27];
+position 1.03 / 0.73) are from novel_counterfactual.json /decision_jacobian/across/fd_1e-2. Monitor numbers at budget 0.02
+(0.087-0.098 vs 0.072-0.079) from novel_counterfactual_parts/monitor_s*.json.
+
+Removed in v6 (no longer printed): "two frictions"; "the occluder causes a position-dependent push gain"; the Spearman
+"-0.89---0.79"; "prediction is confirmed where the input power rose"; "efficiency to 1e-16" as evidence; abduction
+"rung-3" label; decision-Jacobian position ratios as a finding.

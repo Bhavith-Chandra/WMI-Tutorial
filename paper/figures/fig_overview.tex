@@ -1,71 +1,45 @@
-% Overview of the guide: the world model in use (top), the five audit targets, and the technique map by
-% target x corner (rows coloured as in the triangulation figure); bottom: the references used by Part III.
-\begin{tikzpicture}[x=1cm,y=1cm, font=\small,
-  comp/.style={draw, thick, rounded corners=2pt, align=center, minimum height=9mm, inner sep=2pt, fill=white},
-  tgt/.style={rounded corners=2pt, align=center, font=\footnotesize\bfseries, minimum width=3.05cm, minimum height=6.5mm, inner sep=1pt},
-  cell/.style={align=left, font=\scriptsize, text width=2.95cm, inner sep=2pt, anchor=north west, execute at begin node=\raggedright\setlength{\baselineskip}{8.5pt}},
-  tag/.style={font=\scriptsize\bfseries, rounded corners=1.5pt, inner sep=1.5pt},
-  rowlab/.style={rotate=90, font=\scriptsize\bfseries, align=center},
-  refbox/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=2.5pt, fill=white, text width=3.0cm}]
-% ---------------- pipeline ----------------
-\node[comp, draw=trueC, fill=trueC!10, minimum width=2.2cm] (world) at (0.2,0) {world\\[-2pt]{\scriptsize state $s_t$}};
-\node[comp, draw=greyC, fill=softgrey, minimum width=1.6cm] (obs) at (2.9,0) {observations\\[-2pt]{\scriptsize $o_{\le t}$}};
-\node[comp, draw=encC, minimum width=1.6cm] (enc) at (5.3,0) {encoder\\[-2pt]{\scriptsize $E_\phi$}};
-\node[comp, draw=encC, fill=encC!12, circle, minimum size=12mm, inner sep=0pt] (z) at (7.6,0) {belief\\[-3pt]$z_t$};
-\node[comp, draw=imgC, minimum width=2.4cm] (T) at (10.4,0) {imagination\\[-2pt]{\scriptsize $\hat z_{t+k}=T_\theta(\hat z_{t+k-1},a)$}};
-\node[comp, draw=headC, fill=headC!10, minimum width=1.9cm] (pi) at (14.6,0) {planner / policy\\[-2pt]{\scriptsize $\pi$}};
-\draw[arr] (world) -- (obs); \draw[arr] (obs) -- (enc); \draw[arr] (enc) -- (z); \draw[arr] (z) -- (T);
-\draw[arr, dashed, imgC] (T) -- (pi);
-\draw[arr] (pi.south) -- ++(0,-0.75) -| node[pos=0.3, above, font=\scriptsize]{action $a_t$ executed} (world.south);
-\draw[arr, headC] ($(pi.north)+(-0.3,0)$) -- ++(0,0.45) -| node[pos=0.25, above, font=\scriptsize, text=black]{candidate actions} ($(T.north)+(0.4,0)$);
-\draw[arr, densely dotted, greyC] ($(obs.north)+(0.2,0)$) -- ++(0,0.45) -| node[pos=0.2, above, font=\scriptsize, text=black]{next observation: surprise} ($(T.north)-(0.5,0)$);
-\node[tag, fill=encC!18, anchor=north] at ($(z.south)+(0,-0.05)$) {State};
-\node[tag, fill=imgC!16, anchor=north east] at ($(T.south)+(-0.05,-0.05)$) {Law};
-\node[tag, fill=orange!22, anchor=north west] at ($(T.south)+(0.05,-0.05)$) {Lever};
-\node[tag, fill=headC!18, anchor=north] at ($(pi.south)+(-0.55,-0.05)$) {Stake};
-\node[tag, fill=trueC!18, anchor=west] at (6.55,0.9) {Trust};
-% ---------------- targets ----------------
-\def\ytg{-2.05}
-\node[tgt, fill=encC!18]   (tS) at (2.75,\ytg) {State \S\ref{sec:state}};
-\node[tgt, fill=imgC!16]   (tL) at (5.95,\ytg) {Law \S\ref{sec:law}};
-\node[tgt, fill=orange!22] (tV) at (9.15,\ytg) {Lever \S\ref{sec:lever}};
-\node[tgt, fill=headC!18]  (tK) at (12.35,\ytg) {Stake \S\ref{sec:stake}};
-\node[tgt, fill=trueC!18]  (tT) at (15.55,\ytg) {Trust \S\ref{sec:trust}};
-\node[font=\scriptsize\itshape, align=center, anchor=east] at (1.1,\ytg) {five audit\\targets};
-% ---------------- technique map ----------------
-\def\xa{1.22} \def\cw{3.2}
-\foreach \r/\c/\y/\h/\lab in {0/encC/-2.45/1.6/representation, 1/imgC/-4.05/1.8/intervention, 2/trueC/-5.85/1.65/behaviour}{
-  \fill[\c!7] (\xa,\y) rectangle ++(5*\cw,-\h);
-  \draw[\c!60, thick] (\xa,\y) -- ++(0,-\h);
-  \node[rowlab, text=\c!80!black] at (\xa-0.3,\y-\h/2) {\lab};
+% Overview of the guide (conceptual map of the four contributions). It deliberately does not repeat the
+% world-model pipeline (Figure "anatomy") or the technique-by-corner assignment (Table tab:corners).
+% Drawn at print size: natural width = \linewidth (17.5 cm); smallest text 7 pt. Colours: figures/wm_palette.tex.
+\input{figures/wm_palette}%
+\begin{tikzpicture}[x=1cm,y=1cm, font=\scriptsize,
+  rowlab/.style={anchor=north west, align=left, text width=2.25cm, font=\scriptsize},
+  tgt/.style={draw, line width=0.8pt, rounded corners=2pt, align=center, minimum width=2.75cm, text width=2.6cm, minimum height=1.25cm, inner sep=2pt, fill=white},
+  corner/.style={draw=wmWorldMid, rounded corners=2pt, fill=wmWorld!6, align=center, minimum width=2.75cm, minimum height=0.62cm, inner sep=2pt},
+  ref/.style={draw=wmWorldMid, rounded corners=2pt, fill=white, align=center, text width=2.6cm, minimum width=2.75cm, minimum height=0.95cm, inner sep=2pt},
+  up/.style={->, >={Stealth[length=1.8mm]}, thick, wmWorldMid}]
+\def\xs{2.55} \def\dx{2.97}
+% ---------------- (i) standard of evidence ----------------
+\node[rowlab] at (0,0.45) {\textbf{(i) standard of evidence}\\ \wmseven \S\ref{sec:understand}};
+\node[corner] (cR) at (\xs+1.375,0) {representation\\[-1pt]{\wmseven what can be read}};
+\node[corner] (cI) at (\xs+1.375+\dx,0) {intervention\\[-1pt]{\wmseven what changes under edits}};
+\node[corner] (cB) at (\xs+1.375+2*\dx,0) {behaviour\\[-1pt]{\wmseven what imagination does}};
+\node[draw, circle, thick, font=\scriptsize\bfseries, inner sep=1pt, minimum size=9mm] (cl) at (\xs+1.375+3*\dx,0) {claim};
+\foreach \n in {cR,cI,cB}{ \draw[wmWorldMid, thick] (\n.north) -- ++(0,0.18); }
+\draw[->, >={Stealth[length=1.8mm]}, thick, wmWorldMid] (cR.north) ++(0,0.18) -| (cl.north);
+\node[anchor=west, align=left, text width=2.75cm, font=\wmseven] at (\xs+4*\dx,0) {accepted only when two corners with different failure modes agree (Table~\ref{tab:corners})};
+% ---------------- (ii) five audit targets ----------------
+\def\yt{-1.55}
+\node[rowlab] at (0,\yt+0.6) {\textbf{(ii) five audit targets}\\ \wmseven Part~\ref{part:toolkit}: borrowed tools, adapted};
+\foreach \i/\c/\name/\q/\s in {0/tgtState/State/{what is true now?}/sec:state, 1/tgtLaw/Law/{how does the world evolve?}/sec:law,
+  2/tgtLever/Lever/{what do my actions do?}/sec:lever, 3/tgtStake/Stake/{which beliefs drive decisions?}/sec:stake,
+  4/tgtTrust/Trust/{does it know when it is wrong?}/sec:trust}{
+  \node[tgt, draw=\c, fill=\c!8] (t\i) at (\xs+1.375+\i*\dx,\yt) {{\small\bfseries\color{\c!85!black}\name}~{\wmseven\S\ref{\s}}\\[1pt]\textit{\q}};
 }
-\foreach \i in {1,...,4}{ \draw[white, line width=1.2pt] (\xa+\i*\cw,-2.45) -- ++(0,-5.05); }
-% representation row
-\node[cell] at (\xa+0*\cw,-2.5) {probes with controls \S\ref{subsec:probing}\\ transfer vs.\ refit \S\ref{subsec:transfer}\\ surprise decomposition \S\ref{subsec:surprise}\\ attention patterns \S\ref{subsec:caseB}};
-\node[cell, text=greyC] at (\xa+1*\cw,-2.5) {(read through State's probes)};
-\node[cell, text=greyC] at (\xa+2*\cw,-2.5) {--};
-\node[cell, text=greyC] at (\xa+3*\cw,-2.5) {--};
-\node[cell, text=greyC] at (\xa+4*\cw,-2.5) {--};
-% intervention row
-\node[cell] at (\xa+0*\cw,-4.1) {joint edit \S\ref{subsec:jointedit}\\ edits with matched world intervention \S\ref{subsec:edits}\\ interchange and DAS \S\ref{subsec:interchange}};
-\node[cell] at (\xa+1*\cw,-4.1) {latent causal graph \S\ref{subsec:graph}\\ ablation and patching \S\ref{subsec:patching}};
-\node[cell] at (\xa+2*\cw,-4.1) {action counterfactuals \S\ref{subsec:actioncf}\\ action Jacobian \S\ref{subsec:actionjac}\\ controllability Gramian \S\ref{subsec:controllability}};
-\node[cell] at (\xa+3*\cw,-4.1) {decision relevance \S\ref{subsec:relevance}};
-\node[cell] at (\xa+4*\cw,-4.1) {adaptive attacks on monitors \S\ref{subsec:monitors}};
-% behaviour row
-\node[cell] at (\xa+0*\cw,-5.9) {--};
-\node[cell] at (\xa+1*\cw,-5.9) {rollout error and its bound \S\ref{subsec:rollout}\\ belief diff \S\ref{subsec:physid}\\ metamorphic tests \S\ref{subsec:metamorphic}};
-\node[cell, text=greyC] at (\xa+2*\cw,-5.9) {(rollouts under the logged pushes)};
-\node[cell] at (\xa+3*\cw,-5.9) {exploitation audit \S\ref{subsec:exploit}\\ decision-weighted error \S\ref{subsec:drpe}};
-\node[cell] at (\xa+4*\cw,-5.9) {monitors on natural failures and shift \S\ref{subsec:monitors}, \S\ref{subsec:shift}\\ cross-seed disagreement \S\ref{subsec:crossseed}};
-% ---------------- references of Part III ----------------
-\def\yr{-8.3}
-\node[font=\scriptsize\itshape, align=center, anchor=east] at (1.1,\yr) {references\\the world\\supplies};
-\node[refbox, draw=encC] (r1) at (2.82,\yr) {\textbf{ideal observer}\\ Bayes filter of the same observations};
-\node[refbox, draw=imgC] (r2) at (6.02,\yr) {\textbf{true system}\\ input--output behaviour, coordinate-free};
-\node[refbox, draw=orange!80!black] (r3) at (9.22,\yr) {\textbf{counterfactuals}\\ what the world would have done};
-\node[refbox, draw=headC] (r4) at (12.42,\yr) {\textbf{planner's regret}\\ measurable cost of a belief};
-\foreach \n in {r1,r2,r3,r4}{ \draw[->, greyC, thick] (\n.north) -- ++(0,0.32); }
-\draw[->, greyC, thick] (r2.north east) -- (8.3,-7.55);
-\node[font=\scriptsize, text=greyC, anchor=west] at (14.1,\yr) {Part~\ref{part:newmethods}};
-\end{tikzpicture}
+% ---------------- (iii) references the world supplies ----------------
+\def\yr{-3.55}
+\node[rowlab] at (0,\yr+0.55) {\textbf{(iii) references the world supplies}\\ \wmseven Part~\ref{part:newmethods}: new methods};
+\node[ref] (r0) at (\xs+1.375,\yr) {\textbf{ideal observer}\\[-1pt]{\wmseven Bayes filter of the same observations}};
+\node[ref] (r1) at (\xs+1.375+\dx,\yr) {\textbf{true system}\\[-1pt]{\wmseven input--output behaviour, coordinate-free}};
+\node[ref] (r2) at (\xs+1.375+2*\dx,\yr) {\textbf{counterfactuals}\\[-1pt]{\wmseven what the world would have done}};
+\node[ref] (r3) at (\xs+1.375+3*\dx,\yr) {\textbf{planner's regret}\\[-1pt]{\wmseven measurable cost of a belief}};
+\draw[up] (r0) -- (t0); \draw[up] (r1) -- (t1); \draw[up] (r1.north east) -- (t2.south west); \draw[up] (r2) -- (t2); \draw[up] (r3) -- (t3);
+\node[anchor=west, align=left, text width=2.75cm, font=\wmseven] at (\xs+4*\dx,\yr) {each admitted only with a proof, an exact oracle check and planted controls};
+% ---------------- (iv) practice ----------------
+\def\yp{-5.15}
+\node[rowlab] at (0,\yp+0.3) {\textbf{(iv) practice}\\ \wmseven Part~\ref{part:practice}};
+\node[draw=wmWorldMid, rounded corners=2pt, fill=wmWorld!6, align=center, minimum height=0.62cm, text width=14.55cm, inner sep=2pt] at (\xs+1.375+2*\dx,\yp)
+  {protocol with costs and decision-derived thresholds (\S\ref{sec:playbook}) \,$\cdot$\, without a simulator (\S\ref{sec:nosim}) \,$\cdot$\, two case studies (\S\ref{sec:cases})};
+% fix the bounding-box width to the text width (17.5 cm), so the figure is printed at 100%
+\path (-0.02,0.7) -- (17.45,0.7);
+\end{tikzpicture}%

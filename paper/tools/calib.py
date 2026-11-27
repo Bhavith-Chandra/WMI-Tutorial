@@ -1,5 +1,7 @@
 # Calibration of the encoded-state velocity probe on encoded (visible / occluded) and imagined (k=1) states.
-import sys, json; sys.path.insert(0,'experiments/code')
+import os, sys, json; sys.path.insert(0,os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','experiments','code')))
+import os, sys
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 import numpy as np, torch
 import common as C
 from analysis import Ridge, flat, load_models, filt, T0
@@ -19,6 +21,6 @@ for seed in [0,1,2]:
     for g,(r,t) in groups.items():
         sl,ic=np.polyfit(t,r,1); res[g]=dict(slope=sl,intercept=ic,r2=float(C.r2(t,r)[0]),n=len(t))
         rng=np.random.default_rng(seed); idx=rng.choice(len(t),min(400,len(t)),replace=False)
-        np.savetxt(f'../figures/exp1/calib_s{seed}_{g}.dat',np.c_[t[idx],r[idx]],header='t r',comments='',fmt='%.4f')
+        np.savetxt(os.path.join(HERE,'..','figures','exp1',f'calib_s{seed}_{g}.dat'),np.c_[t[idx],r[idx]],header='t r',comments='',fmt='%.4f')
     out[seed]=res; print(seed,{g:{k:round(v,3) for k,v in d.items()} for g,d in res.items()})
-json.dump(out,open('calib.json','w'),indent=1)
+json.dump(out,open(os.path.join(HERE,'calib.json'),'w'),indent=1)

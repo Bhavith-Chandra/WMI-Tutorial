@@ -13,7 +13,7 @@ Action counterfactuals are \adapted\ from counterfactual evaluation of driving m
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\linewidth]{figures/v5/fig_lever.pdf}
-\caption{Action counterfactuals in the Case~A model. (a, b) From one encoded state ($t_0=24$, seed~0), eight push sequences drawn from the action prior are imagined for eight steps by the model (red dashed, decoded positions) and run in the simulator from the true state (green); grey dots: the last observations. On the open table the two fans nearly coincide; near a wall the model's fan is less faithful. (c) Counterfactual correlation and ratio (\cref{eq:cf-ratio}) by imagined step, for all starts (band: range over three seeds), starts near a wall and on the open table, and for the transformer of Case~B; 1 is correct, and a ratio of 0 means actions are ignored.}
+\caption{Action counterfactuals in the Case~A model. (a, b) From one encoded state ($t_0=24$, seed~0), eight push sequences drawn from the action prior are imagined for eight steps by the model (blue dashed, decoded positions) and run in the simulator from the true state (black); grey dots: the last observations. On the open table the two fans nearly coincide; near a wall the model's fan is less faithful. (c) Counterfactual correlation and (d) ratio (\cref{eq:cf-ratio}) by imagined step, for all starts (band: range over three seeds), starts near a wall and on the open table (Case A, blue), and for the transformer of Case~B (purple); 1 is correct, and a ratio of 0 means actions are ignored.}
 \label{fig:lever}
 \end{figure}
 
